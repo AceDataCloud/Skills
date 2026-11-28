@@ -1,6 +1,6 @@
 ---
 name: ace-music
-description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, reference-audio upload, cover, two-source mashup, or retrieving ACE Music task results. Supports acemusic-v1.1 and acemusic-v1.
+description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two-source mashups, MIDI/image/video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -72,6 +72,35 @@ Use the platform **audio ID** in a successful task's `response.data`, not its gr
 
 For a mashup, change `action` to `mashup` and replace `audio_id` with `"mashup_audio_ids":["OWNED_AUDIO_A","OWNED_AUDIO_B"]`. Every submission has its own task ID; poll that same ID. Complete two-track generation groups and successful single-track imports are billed under the current service rules; final failed/partial generation groups and failed imports are free.
 
+### Import or reuse a MIDI, image or video asset
+
+Use the caller's application key with ACE Music assets permission. Types are enabled independently. Check the service's current availability and price for the selected type. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
+
+| Operation | Endpoint | JSON body |
+| --- | --- | --- |
+| Import | `POST /acemusic/assets` | `{"action":"upload","type":"midi","url":"https://example.com/melody.mid","name":"Chorus","async":true}` |
+| Read asset | `POST /acemusic/assets` | `{"action":"retrieve","id":"PLATFORM_ASSET_ID"}` |
+| List asset history | `POST /acemusic/assets` | `{"action":"retrieve","page":1,"page_size":20}` |
+| List image assets | `POST /acemusic/assets` | `{"action":"retrieve","type":"image","page":1,"page_size":20}` |
+
+Use a public HTTPS URL for a file the user may use. Send `type` as `midi`, `image` or `video`. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. If the import is asynchronous, query `/acemusic/tasks` with its original task ID. On success, use the asset's `response.data.id` and `response.data.type` from the task. Free asset detail returns an object in `data`; free history returns `items` and `count`. Expired assets can appear in history. Choose an available item for new generation.
+
+Send the asset ID and type together to the existing idea generator. Replace the ID and prompt for the user's request:
+
+```json
+{
+  "action": "generate",
+  "model": "acemusic-v1.1",
+  "custom": false,
+  "prompt": "Make an acoustic folk song from this melody",
+  "asset_id": "PLATFORM_ASSET_ID",
+  "asset_type": "midi",
+  "async": true
+}
+```
+
+The example targets `POST /acemusic/audios` and returns a new song task. MIDI guides the melody. Images and videos guide the subject or mood of the song. Wait for the complete two-track result using that song task ID.
+
 ### Lyrics assistant
 
 Send `POST /acemusic/lyrics` with `{"prompt":"A song about returning home","style":"Warm folk"}`. The response includes a title and text in `data`. Show or edit those lyrics, then submit a separate custom music task only when requested.
@@ -99,6 +128,6 @@ For batches use `{"action":"retrieve_batch","ids":["TASK_A","TASK_B"]}`. History
 
 ## Supported boundary
 
-The API supports generation, lyrics, explicit URL upload, cover and two-source mashup. Continuation, voices, stems, WAV, MIDI, video export, pure-instrumental controls and style-strength sliders are not part of this contract. Do not infer support from similarly named Suno or Producer parameters.
+The API supports generation, lyrics, explicit URL upload, cover and two-source mashup. Continuation, voices, stems, WAV export, MIDI export, video export, pure-instrumental controls and style-strength sliders are not part of this contract. Do not infer support from similarly named Suno or Producer parameters.
 
-The companion MCP tools are `acemusic_generate_music`, `acemusic_generate_custom_music`, `acemusic_upload_audio`, `acemusic_cover_audio`, `acemusic_mashup_audio`, `acemusic_generate_lyrics`, `acemusic_get_task`, `acemusic_get_tasks_batch`, `acemusic_list_tasks`, `acemusic_list_models` and `acemusic_get_capabilities`. The `mcp-acemusic` package and hosted endpoint are release targets; verify publication before recommending installation. API, package and hosted availability are separate checks.
+The companion MCP tools are `acemusic_upload_asset`, `acemusic_get_asset`, `acemusic_list_assets`, `acemusic_generate_music`, `acemusic_generate_custom_music`, `acemusic_upload_audio`, `acemusic_cover_audio`, `acemusic_mashup_audio`, `acemusic_generate_lyrics`, `acemusic_get_task`, `acemusic_get_tasks_batch`, `acemusic_list_tasks`, `acemusic_list_models` and `acemusic_get_capabilities`. The `mcp-acemusic` package and hosted endpoint are release targets; verify publication before recommending installation. API, package and hosted availability are separate checks.

@@ -167,7 +167,7 @@
     {
       "name": "ace-music-by-ace-data-cloud",
       "displayName": "ACE Music",
-      "description": "Generate ACE Music songs and lyrics, upload reference audio, cover or blend owned tracks, and retrieve the original task.",
+      "description": "Create ACE Music songs and lyrics, import MIDI, image or video references, cover or blend tracks, and look up assets and tasks.",
       "source": "./claude-plugins/ace-music-by-ace-data-cloud",
       "author": {
         "name": "Ace Data Cloud",
