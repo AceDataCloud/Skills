@@ -229,7 +229,7 @@ Filters: `api_id`, `application_id`, `status_code`, `created_at_from`,
   "host": null, "created_at": "2026-06-28T09:15:44Z" } ] }
 ```
 
-- **Create** — `POST /credentials/` `{ "application_id": "<app>", "name": "ci", "limited_amount": 100, "expired_at": "2026-12-31T00:00:00Z" }` → returns the credential incl. the new `token`. Save it; it is shown in full only at creation.
+- **Create** — `POST /credentials/` `{ "application_id": "<app>", "name": "ci", "limited_amount": 100, "expired_at": "2026-12-31T00:00:00Z" }` → returns the credential incl. the new `token`. Save it privately at creation. Current list/detail responses can also contain plaintext tokens; do not rely on that behavior or log those responses. See the [API key guide](https://platform.acedata.cloud/documents/platform-credential-create).
 - **Delete** — `DELETE /credentials/{id}` → `204 No Content`
 - Filters: `application_id`, `host`, `granted` (`true`/`false`), `user_id` (superuser).
 - To "rotate" a key, delete it and create a new one.

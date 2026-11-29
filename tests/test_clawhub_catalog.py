@@ -55,7 +55,12 @@ class NativeCatalogTests(unittest.TestCase):
                 for lang in ("README.md", "README.zh-CN.md"):
                     readme = (target / lang).read_text()
                     self.assertIn("get-api-key-en.png", readme)
-                    self.assertIn("create-api-key-en.png", readme)
+                    self.assertNotIn("create-api-key-en.png", readme)
+                    self.assertIn("/documents/platform-credential-create", readme)
+                    first_run = readme.split("## 2.", 1)[1].split("## 3.", 1)[0]
+                    self.assertNotIn("Manage Keys → Create", first_run)
+                    self.assertIn("Manage Keys → Create", readme)
+                    self.assertLess(readme.index("## 4."), readme.index("Manage Keys → Create"))
                     self.assertIn("platform-", readme)
                     self.assertIn("General application", readme)
                     self.assertIn("429", readme)
