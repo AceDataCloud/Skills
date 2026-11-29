@@ -1,0 +1,288 @@
+[
+  {
+    "id": "gpt-image",
+    "name": "GPT Image",
+    "tasks": "/openai/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/openai.json",
+    "icon": "https://raw.githubusercontent.com/AceDataCloud/GPTImageDify/6916f7f1ee7fdb9531abf1c3ef1c57a34061eaf7/_assets/icon.png",
+    "operations": {
+      "generate": {
+        "path": "/openai/images/generations",
+        "fields": [
+          "prompt",
+          "background",
+          "model",
+          "moderation",
+          "n",
+          "output_compression",
+          "output_format",
+          "partial_images",
+          "size",
+          "quality",
+          "response_format",
+          "style",
+          "callback_url",
+          "async",
+          "frame_count",
+          "frame_duration_ms",
+          "complexity"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "modelPrefix": "gpt-image-",
+        "async": true
+      },
+      "edit": {
+        "path": "/openai/images/edits",
+        "fields": [
+          "image",
+          "prompt",
+          "model",
+          "n",
+          "background",
+          "input_fidelity",
+          "output_format",
+          "output_compression",
+          "quality",
+          "size",
+          "response_format",
+          "callback_url",
+          "async",
+          "frame_count",
+          "frame_duration_ms",
+          "complexity",
+          "markup"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "image",
+          "prompt"
+        ],
+        "modelPrefix": "gpt-image-",
+        "async": true
+      }
+    },
+    "lookupModelPrefix": "gpt-image-"
+  },
+  {
+    "id": "ace-music",
+    "name": "ACE Music",
+    "tasks": "/acemusic/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/acemusic.json",
+    "icon": "https://cdn.acedata.cloud/acemusic-icon-52deddfc87b9.png",
+    "operations": {
+      "audio": {
+        "path": "/acemusic/audios",
+        "fields": [
+          "action",
+          "model",
+          "custom",
+          "prompt",
+          "lyric",
+          "style",
+          "title",
+          "async",
+          "callback_url",
+          "audio_url",
+          "name",
+          "audio_id",
+          "mashup_audio_ids",
+          "audio_influence",
+          "asset_id",
+          "asset_type"
+        ],
+        "paid": true,
+        "required": [
+          "action"
+        ],
+        "actions": [
+          "generate",
+          "upload",
+          "cover",
+          "mashup"
+        ],
+        "async": true
+      },
+      "lyrics": {
+        "path": "/acemusic/lyrics",
+        "fields": [
+          "prompt",
+          "style"
+        ],
+        "paid": true,
+        "required": [
+          "prompt"
+        ]
+      },
+      "import_reference": {
+        "path": "/acemusic/assets",
+        "fields": [
+          "action",
+          "type",
+          "url",
+          "name",
+          "async",
+          "callback_url",
+          "id",
+          "page",
+          "page_size"
+        ],
+        "paid": true,
+        "action": "upload",
+        "required": [
+          "type",
+          "url"
+        ],
+        "async": true
+      },
+      "read_reference": {
+        "path": "/acemusic/assets",
+        "fields": [
+          "id"
+        ],
+        "action": "retrieve",
+        "required": [
+          "id"
+        ]
+      },
+      "list_references": {
+        "path": "/acemusic/assets",
+        "fields": [
+          "type",
+          "page",
+          "page_size"
+        ],
+        "action": "retrieve"
+      }
+    }
+  },
+  {
+    "id": "nano-banana",
+    "name": "Nano Banana",
+    "tasks": "/nano-banana/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/nano-banana.json",
+    "icon": "https://raw.githubusercontent.com/AceDataCloud/NanoBananaMCP/c2c2c53e4da509dbc591b552757c82bf0baf1eb4/vscode/icon.png",
+    "operations": {
+      "generate": {
+        "path": "/nano-banana/images",
+        "fields": [
+          "action",
+          "model",
+          "prompt",
+          "image_urls",
+          "count",
+          "aspect_ratio",
+          "resolution",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "prompt"
+        ],
+        "action": "generate",
+        "async": true
+      },
+      "edit": {
+        "path": "/nano-banana/images",
+        "fields": [
+          "action",
+          "model",
+          "prompt",
+          "image_urls",
+          "count",
+          "aspect_ratio",
+          "resolution",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "prompt",
+          "image_urls"
+        ],
+        "action": "edit",
+        "async": true
+      }
+    }
+  },
+  {
+    "id": "seedance",
+    "name": "Seedance",
+    "tasks": "/seedance/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/seedance.json",
+    "icon": "https://raw.githubusercontent.com/AceDataCloud/SeedanceMCP/f8a63f2870bb29732a92728856f7efb3d5e22a3e/vscode/icon.png",
+    "operations": {
+      "generate": {
+        "path": "/seedance/videos",
+        "fields": [
+          "model",
+          "content",
+          "resolution",
+          "ratio",
+          "duration",
+          "frames",
+          "seed",
+          "camerafixed",
+          "watermark",
+          "generate_audio",
+          "callback_url",
+          "async",
+          "return_last_frame",
+          "execution_expires_after",
+          "omni_reference_task_type",
+          "output_format",
+          "tools",
+          "priority",
+          "safety_identifier"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "content"
+        ],
+        "async": true
+      }
+    },
+    "resultContent": true
+  },
+  {
+    "id": "veo",
+    "name": "Veo",
+    "tasks": "/veo/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/veo.json",
+    "icon": "https://raw.githubusercontent.com/AceDataCloud/VeoMCP/47062c1c255f968c6e4ce77df3422ace9c9ac030/vscode/icon.png",
+    "operations": {
+      "video": {
+        "path": "/veo/videos",
+        "fields": [
+          "model",
+          "resolution",
+          "action",
+          "prompt",
+          "video_id",
+          "translation",
+          "aspect_ratio",
+          "image_urls",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "action"
+        ],
+        "actions": [
+          "text2video",
+          "image2video",
+          "ingredients2video",
+          "get1080p"
+        ],
+        "async": true
+      }
+    }
+  }
+]
