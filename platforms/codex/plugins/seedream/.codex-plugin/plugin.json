@@ -1,0 +1,38 @@
+{
+  "name": "seedream",
+  "version": "0.1.0",
+  "description": "Generate, edit, or decompose Seedream images and retrieve the original task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud",
+    "url": "https://github.com/AceDataCloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/codex/plugins/seedream",
+  "repository": "https://github.com/AceDataCloud/Skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "seedream",
+    "acedatacloud",
+    "creativity"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Seedream",
+    "shortDescription": "Seedream image creation and layer edits",
+    "longDescription": "Generate, edit, or decompose Seedream images and retrieve the original task.",
+    "developerName": "Ace Data Cloud",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://platform.acedata.cloud/services/seedream?utm_source=codex&utm_medium=referral&utm_campaign=evergreen",
+    "defaultPrompt": [
+      "List the Seedream models and sizes."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "screenshots": []
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "seedream": {
+      "url": "https://seedream.mcp.acedata.cloud/mcp",
+      "bearer_token_env_var": "ACEDATACLOUD_SEEDREAM_TOKEN",
+      "enabled_tools": [
+        "seedream_list_models",
+        "seedream_list_sizes",
+        "seedream_generate_image",
+        "seedream_edit_image",
+        "seedream_decompose_image",
+        "seedream_get_task"
+      ]
+    }
+  }
+}

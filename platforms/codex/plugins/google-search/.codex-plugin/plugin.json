@@ -1,0 +1,37 @@
+{
+  "name": "google-search",
+  "version": "0.1.0",
+  "description": "Search the public web with Google and control country and language for results.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud",
+    "url": "https://github.com/AceDataCloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/codex/plugins/google-search",
+  "repository": "https://github.com/AceDataCloud/Skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "google-search",
+    "acedatacloud",
+    "productivity"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Google Search",
+    "shortDescription": "Localized Google web results",
+    "longDescription": "Search the public web with Google and control country and language for results.",
+    "developerName": "Ace Data Cloud",
+    "category": "Productivity",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://platform.acedata.cloud/services/serp?utm_source=codex&utm_medium=referral&utm_campaign=evergreen",
+    "defaultPrompt": [
+      "List the supported Google Search countries."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "screenshots": []
+  }
+}

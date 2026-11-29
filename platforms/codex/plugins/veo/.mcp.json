@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "veo": {
+      "url": "https://veo.mcp.acedata.cloud/mcp",
+      "bearer_token_env_var": "ACEDATACLOUD_VEO_TOKEN",
+      "enabled_tools": [
+        "veo_list_models",
+        "veo_text_to_video",
+        "veo_image_to_video",
+        "veo_get_task"
+      ]
+    }
+  }
+}
