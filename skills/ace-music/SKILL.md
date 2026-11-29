@@ -1,6 +1,6 @@
 ---
 name: ace-music
-description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two-source mashups, MIDI/image/video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
+description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two-source mashups, MIDI or video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -72,7 +72,7 @@ Use the platform **audio ID** in a successful task's `response.data`, not its gr
 
 For a mashup, change `action` to `mashup` and replace `audio_id` with `"mashup_audio_ids":["OWNED_AUDIO_A","OWNED_AUDIO_B"]`. Every submission has its own task ID; poll that same ID. Complete two-track generation groups and successful single-track imports are billed under the current service rules; final failed/partial generation groups and failed imports are free.
 
-### Import or reuse a MIDI, image or video asset
+### Import or retrieve a reference asset
 
 Use the caller's application key with ACE Music assets permission. MIDI and video support both import and reference generation. Image imports and generation from an image currently return HTTP 503. Existing image assets can still be retrieved by ID or listed in history. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
 

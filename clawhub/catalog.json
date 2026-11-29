@@ -128,7 +128,7 @@
       "source": "skills/ace-music",
       "slug": "ace-music",
       "display_name": "ACE Music by Ace Data Cloud",
-      "description": "Create ACE Music songs and lyrics, upload reference audio, cover one owned track or blend two, and retrieve the original task through Ace Data Cloud.",
+      "description": "Create ACE Music songs and lyrics, import MIDI or video references, upload reference audio, cover or blend owned tracks, and retrieve assets and tasks through Ace Data Cloud.",
       "categories": [
         "creative"
       ],
@@ -140,6 +140,7 @@
       "emoji": "🎵",
       "routes": [
         "/acemusic/audios",
+        "/acemusic/assets",
         "/acemusic/lyrics",
         "/acemusic/tasks"
       ],
