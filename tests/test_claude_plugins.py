@@ -22,10 +22,11 @@ EXPECTED = {
     "seedream": "seedream",
     "kling": "kling",
     "veo": "veo",
+    "wan": "wan",
 }
 
 def install_name(service):
-    return service if service in {"kling","veo"} else f"{service}-by-ace-data-cloud"
+    return service if service in {"kling", "veo", "wan"} else f"{service}-by-ace-data-cloud"
 
 
 
@@ -62,7 +63,7 @@ class ClaudeServicePluginTests(unittest.TestCase):
         provenance = json.loads((PLUGIN_ROOT / "assets-sources.json").read_text())
         declared = {item["file"]: item for item in provenance["service_icons"]}
         hashes = set()
-        for service in ("suno", "seedance", "happyhorse", "gpt-image", "nano-banana"):
+        for service in ("suno", "seedance", "happyhorse", "gpt-image", "nano-banana", "wan"):
             folder = PLUGIN_ROOT / install_name(service)
             manifest = json.loads((folder / ".claude-plugin/plugin.json").read_text())
             icon = folder / manifest["icon"]
@@ -80,7 +81,7 @@ class ClaudeServicePluginTests(unittest.TestCase):
                 self.assertEqual(parse_qs(url.query), {
                     "utm_source": ["claude"], "utm_medium": ["referral"], "utm_campaign": ["evergreen"],
                 })
-        self.assertEqual(len(hashes), 5)
+        self.assertEqual(len(hashes), 6)
 
     def test_tokens_are_explicit_sensitive_options_for_the_own_service(self):
         for service, host in EXPECTED.items():
@@ -104,9 +105,10 @@ class ClaudeServicePluginTests(unittest.TestCase):
                 )
                 self.assertNotIn("url", server)
                 self.assertNotIn("headers", server)
-            elif service in {"kling", "veo"}:
+            elif service in {"kling", "veo", "wan"}:
                 self.assertEqual(server["command"], "uvx")
-                self.assertEqual(server["args"], [f"mcp-{service}==2026.11.27.0"])
+                version = {"kling": "2026.11.27.0", "veo": "2026.11.27.0", "wan": "2026.11.28.0"}[service]
+                self.assertEqual(server["args"], [f"mcp-{service}=={version}"])
                 self.assertEqual(server["env"], {"ACEDATACLOUD_API_TOKEN": "${user_config.api_token}"})
                 self.assertNotIn("url", server)
             else:
