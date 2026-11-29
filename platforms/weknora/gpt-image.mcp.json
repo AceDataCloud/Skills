@@ -3,7 +3,7 @@
     "GPT Image by Ace Data Cloud": {
       "type": "http",
       "url": "https://openai.mcp.acedata.cloud/mcp",
-      "description": "GPT Image integration provided by Ace Data Cloud. Inspect current tools, obtain user approval for billable generation, submit once and query the same task ID until successful. Never include a key in this JSON."
+      "description": "Hosted OpenAI toolset provided by Ace Data Cloud. For a GPT Image workflow, enable only the image generation, edit, model list, and task tools. Query the original task ID after an approved generation."
     }
   }
 }

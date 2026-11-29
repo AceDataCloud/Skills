@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "Veo by Ace Data Cloud": {
+      "type": "http",
+      "url": "https://veo.mcp.acedata.cloud/mcp",
+      "description": "Generate a video with Veo, then retrieve the result using its original task ID. Review the selected model and generation cost before submitting."
+    }
+  }
+}

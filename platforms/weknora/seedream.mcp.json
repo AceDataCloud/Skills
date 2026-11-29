@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "Seedream by Ace Data Cloud": {
+      "type": "http",
+      "url": "https://seedream.mcp.acedata.cloud/mcp",
+      "description": "Generate or edit images with Seedream and retrieve the original task. Review the selected model and generation cost before submitting."
+    }
+  }
+}

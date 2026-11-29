@@ -16,7 +16,7 @@ The latest stable release checked on 2026-11-07 is [WeKnora v0.9.0](https://gith
 
 [Issue #4167](https://github.com/Tencent/WeKnora/issues/4167) was completed by [#4196](https://github.com/Tencent/WeKnora/pull/4196) on 2026-10-26; v0.9.0 includes it. An unfederated skills.sh listing still returns HTTP 400, now with explicit instructions to use its GitHub folder URL. This fixes the error guidance, not federation or remote marketplace search. All five sandbox installation lists remained empty: importing a definition does not install or execute it in a sandbox.
 
-The native Ace Provider and five MCP presets remain proposed in [#4163](https://github.com/Tencent/WeKnora/pull/4163), now reconciled with current upstream; they are absent from unchanged v0.9.0. The v0.8.2 images and earlier tasks below retain their original dates. This API verification supplies no new browser screenshots or paid-generation result.
+The v0.8.2 images and earlier tasks below retain their original dates. This API verification supplies no new browser screenshots or paid-generation result.
 
 The latest stable release checked on 2026-10-17 is [WeKnora **v0.8.3**](https://github.com/Tencent/WeKnora/releases/tag/v0.8.3). The UI walkthrough and dated Agent examples below were captured with v0.8.2; they have not been repeated end to end on v0.8.3. WeKnora can import public ClawHub, SkillHub, Git, and ZIP skills and connect Streamable HTTP MCP servers. The released v0.8.2 Toolbox has no remote marketplace search or service-list search field. A later development build adds filtering of items already registered in the workspace, which still does not search remote registries. For a first real call, use the hosted Suno MCP server below. A Skill supplies instructions; an MCP server supplies callable tools.
 
@@ -30,11 +30,11 @@ The real v0.8.3 Agent engine then called `suno_list_models` and queried the **ex
 
 The GitHub `suno-music` directory registered with HTTP 201, while the skills.sh page still returned HTTP 400 with a federated-copy 404. The sandbox list and the Skill's installation list were empty. The stable backend still did not contain the named Ace provider. UI installation, Skill sandbox execution, and the other 15 services' main actions remain unverified. The screenshots below keep their original v0.8.2 dates.
 
-## Native service-name discovery: submitted, not released
+## Install one service in WeKnora v0.9.1
 
-The [Ace native integration PR](https://github.com/Tencent/WeKnora/pull/4163) proposes two separate product entries: **Ace Data Cloud** in the model Provider picker, and five independent presets in **Toolbox → MCP Services → Add Service**. Search `Suno`, `Seedance`, `HappyHorse`, `GPT Image` or `Nano Banana`; each is labeled **by Ace Data Cloud**, not an official app from that model brand. Choose one, paste your own key in the private Token field, save and sync tools. The preset adds the Bearer prefix, so copy only the key value. Each service remains a separate connection; a general Ace collection is not required.
+In [WeKnora v0.9.1](https://github.com/Tencent/WeKnora/releases/tag/v0.9.1), open **Toolbox → MCP Services → Add Service → Import from Code** and paste the JSON for the service you need. Select **Bearer Token**, paste the raw key in the private credential field, and test the connection before selecting the service in your Agent. If you choose **API Key / Token** instead, set the header to `Authorization` and enter `Bearer <key>`.
 
-**This PR is not merged or in v0.8.3.** Current releases still use manual MCP JSON import. The independent files below are the supported fallback, not proof of official search/install:
+[#4163](https://github.com/Tencent/WeKnora/pull/4163) is the upstream model Provider proposal. The independent files below use the released manual MCP import flow.
 
 | Service | Separate MCP configuration | Existing canonical Skill |
 | --- | --- | --- |
@@ -44,13 +44,19 @@ The [Ace native integration PR](https://github.com/Tencent/WeKnora/pull/4163) pr
 | HappyHorse by Ace Data Cloud | [happyhorse.mcp.json](happyhorse.mcp.json) | [happyhorse-video](../../skills/happyhorse-video/SKILL.md) |
 | GPT Image by Ace Data Cloud | [gpt-image.mcp.json](gpt-image.mcp.json) | [gpt-image-2-5](../../skills/gpt-image-2-5/SKILL.md) |
 | Nano Banana by Ace Data Cloud | [nano-banana.mcp.json](nano-banana.mcp.json) | [nano-banana-image](../../skills/nano-banana-image/SKILL.md) |
+| Veo by Ace Data Cloud | [veo.mcp.json](veo.mcp.json) | [veo-video](../../skills/veo-video/SKILL.md) |
+| Google Search by Ace Data Cloud | [google-search.mcp.json](google-search.mcp.json) | [google-search](../../skills/google-search/SKILL.md) |
+| Seedream by Ace Data Cloud | [seedream.mcp.json](seedream.mcp.json) | [seedream-image](../../skills/seedream-image/SKILL.md) |
+| Wan by Ace Data Cloud | [wan.mcp.json](wan.mcp.json) | [wan-video](../../skills/wan-video/SKILL.md) |
 
-WeKnora's official [MCP guide](https://weknora.weixin.qq.com/docs/03-features/08-mcp) supports saved connections and [Skill sources](https://weknora.weixin.qq.com/docs/03-features/22-skills-sandbox) from ClawHub/SkillHub/Git/ZIP. It does not provide an independent MCP marketplace submission API. A published external Skill or manual source is not an official WeKnora listing. The pending presets request a native product entry through the normal upstream source contribution process.
+For GPT Image, the connection uses the full hosted OpenAI endpoint. In WeKnora's tool list, select only `openai_generate_image`, `openai_edit_image`, `openai_get_task`, `openai_list_tasks` and `openai_list_image_models` for an image workflow. Midjourney access is restricted and has no public installation preset here.
+
+WeKnora documents [manual MCP connections](https://weknora.weixin.qq.com/docs/03-features/08-mcp) and [Skill sources](https://weknora.weixin.qq.com/docs/03-features/22-skills-sandbox) from ClawHub, SkillHub, Git and ZIP. To import a listed Skill, use its GitHub directory URL and select a configured sandbox for installation.
 
 ## 1. Get an Ace Data Cloud key
 
 1. [Register or sign in to Ace Data Cloud](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Open **Applications → General application**; initialize it if prompted. Copy an existing API key or use **Manage Keys → Create** for a separate WeKnora key. Confirm access to the selected service, balance, expiration and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). For a chat model, the key also needs AI Chat access.
-2. Copy the **key value only**. A platform-management token is not the generation API key. In the proposed preset, paste it into the private Token field and the Bearer prefix is added on save. In the released manual API Key/Token form, set header `Authorization` and enter `Bearer <key>` as explained below.
+2. Copy the **application API key**. In the private Bearer Token field, paste the key by itself. In the manual API Key/Token form, set header `Authorization` and enter `Bearer <key>`.
 3. Keep the key out of chat, example JSON, screenshots and Git. For restricted keys, allow both the chosen generation endpoint and its task-query endpoint. Generation is billable; first use can be limited to free model/info listing where available or an existing task read.
 
 ![Copy a key or open Manage Keys in the real Ace console](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -123,7 +129,7 @@ Use the same Skill source pattern for each service below, replacing `suno-music`
 | Google Search | [google-search](../../skills/google-search/SKILL.md) |
 | Grok Video | [grok-video](../../skills/grok-video/SKILL.md) |
 | Face Transform | [face-transform](../../skills/face-transform/SKILL.md) |
-| Midjourney | [midjourney-image](../../skills/midjourney-image/SKILL.md) |
+| Midjourney (restricted access) | [midjourney-image](../../skills/midjourney-image/SKILL.md) |
 | Flux | [flux-image](../../skills/flux-image/SKILL.md) |
 | MiniMax H3 | [minimax-video](../../skills/minimax-video/SKILL.md) |
 | Wan | [wan-video](../../skills/wan-video/SKILL.md) |

@@ -16,7 +16,7 @@
 
 [#4167](https://github.com/Tencent/WeKnora/issues/4167) 已由 [#4196](https://github.com/Tencent/WeKnora/pull/4196) 于 2026-10-26 关闭，v0.9.0 已包含修复。未被联合收录的 skills.sh 页面仍返回 HTTP 400，但会明确引导使用页面提供的 GitHub 文件夹 URL；这修复的是错误指引，没有补齐联合收录或远端市场搜索。五项沙箱安装列表仍为空：导入定义不等于沙箱安装或执行。
 
-Ace 原生 Provider 与五个 MCP 预设仍在 [#4163](https://github.com/Tencent/WeKnora/pull/4163) 投稿，已完成与当前上游的冲突修复，未进入原版 v0.9.0。下方 v0.8.2 图片和旧任务保留原日期；本轮 API 验证没有新增浏览器截图或收费生成结果。
+下方 v0.8.2 图片和旧任务保留原日期。本轮 API 验证没有新增浏览器截图或收费生成结果。
 
 2026-10-17 查询到的最新稳定版为 [WeKnora **v0.8.3**](https://github.com/Tencent/WeKnora/releases/tag/v0.8.3)。下方界面步骤和带日期的 Agent 样例来自 v0.8.2，尚未在 v0.8.3 完整重跑。WeKnora 能从 ClawHub、SkillHub、Git、ZIP 导入公开技能，也能连接 Streamable HTTP MCP 服务。已发布的 v0.8.2「工具箱」没有远端市场搜索，实测也没有服务列表搜索框；后续开发构建只增加对本空间已登记条目的过滤，仍不搜索远端目录。首次真实调用建议使用下方已托管的 Suno MCP。Skill 提供操作说明，MCP 提供可调用的工具。
 
@@ -30,11 +30,11 @@ Ace 原生 Provider 与五个 MCP 预设仍在 [#4163](https://github.com/Tencen
 
 GitHub `suno-music` 目录登记返回 HTTP 201，skills.sh 页面仍因联合收录副本 404 返回 HTTP 400；沙箱列表和该 Skill 的安装列表均为空。原版后端仍不含 Ace 命名服务商。完整界面安装、Skill 沙箱执行及其余 15 项主要动作仍待验证；下方截图保留原 v0.8.2 日期。
 
-## 按服务名原生发现：已投稿，尚未发行
+## 在 WeKnora v0.9.1 安装单个服务
 
-[Ace 原生集成 PR](https://github.com/Tencent/WeKnora/pull/4163) 提供两种独立产品入口：模型服务商列表中的 **Ace Data Cloud**，以及**工具箱 → MCP 服务 → 添加服务**中的五项独立预设。搜索 `Suno`、`Seedance`、`HappyHorse`、`GPT Image` 或 `Nano Banana`，每项标注 **by Ace Data Cloud**，不冒充对应模型品牌的官方应用。选择后在私密 Token 栏粘贴自己的 Key，再保存并同步工具；预设会补 Bearer 前缀，只需复制 Key 原值。每项是独立连接，不要求安装 Ace 通用合集。
+在 [WeKnora v0.9.1](https://github.com/Tencent/WeKnora/releases/tag/v0.9.1) 打开 **工具箱 → MCP 服务 → 添加服务 → 从代码导入**，粘贴所需服务的 JSON。选择 **Bearer Token**，将 Key 原值填入私密凭据字段。测试连接后在 Agent 中选择该服务。若选择 **API Key / Token**，Header 填 `Authorization`，凭据值填 `Bearer <key>`。
 
-**该 PR 尚未合并，也未进入 v0.8.3。** 当前发行版仍需手动导入下列独立 MCP JSON；这些备用文件不等于官方搜索安装成功：
+[#4163](https://github.com/Tencent/WeKnora/pull/4163) 是模型 Provider 的上游提案。下表文件使用正式版的手动 MCP 导入入口。
 
 | 服务 | 独立 MCP 配置 | 既有 canonical Skill |
 | --- | --- | --- |
@@ -44,13 +44,19 @@ GitHub `suno-music` 目录登记返回 HTTP 201，skills.sh 页面仍因联合�
 | HappyHorse by Ace Data Cloud | [happyhorse.mcp.json](happyhorse.mcp.json) | [happyhorse-video](../../skills/happyhorse-video/SKILL.md) |
 | GPT Image by Ace Data Cloud | [gpt-image.mcp.json](gpt-image.mcp.json) | [gpt-image-2-5](../../skills/gpt-image-2-5/SKILL.md) |
 | Nano Banana by Ace Data Cloud | [nano-banana.mcp.json](nano-banana.mcp.json) | [nano-banana-image](../../skills/nano-banana-image/SKILL.md) |
+| Veo by Ace Data Cloud | [veo.mcp.json](veo.mcp.json) | [veo-video](../../skills/veo-video/SKILL.md) |
+| Google Search by Ace Data Cloud | [google-search.mcp.json](google-search.mcp.json) | [google-search](../../skills/google-search/SKILL.md) |
+| Seedream by Ace Data Cloud | [seedream.mcp.json](seedream.mcp.json) | [seedream-image](../../skills/seedream-image/SKILL.md) |
+| Wan by Ace Data Cloud | [wan.mcp.json](wan.mcp.json) | [wan-video](../../skills/wan-video/SKILL.md) |
 
-WeKnora 官方 [MCP 文档](https://weknora.weixin.qq.com/docs/03-features/08-mcp)支持保存外部连接，[Skill 文档](https://weknora.weixin.qq.com/docs/03-features/22-skills-sandbox)支持 ClawHub/SkillHub/Git/ZIP 来源；当前没有独立 MCP 市场投稿 API。外部技能上架或手动来源不等于 WeKnora 官方收录。本次按正式源码贡献流程投稿产品内预设入口。
+GPT Image 配置指向完整的 OpenAI 托管端点。图片工作流请在 WeKnora 工具列表中只启用 `openai_generate_image`、`openai_edit_image`、`openai_get_task`、`openai_list_tasks` 和 `openai_list_image_models`。Midjourney 当前限制访问，本指南未提供公开安装预设。
+
+WeKnora 提供[手动添加 MCP 连接](https://weknora.weixin.qq.com/docs/03-features/08-mcp)及 [ClawHub、SkillHub、Git、ZIP Skill 来源](https://weknora.weixin.qq.com/docs/03-features/22-skills-sandbox)。导入上表 Skill 时粘贴其 GitHub 目录 URL，再选择已配置的沙箱安装。
 
 ## 1. 获取 Ace Data Cloud Key
 
 1. [注册或登录 Ace Data Cloud](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)，打开 **Applications → General application**；如提示尚未初始化，先初始化通用应用。复制已有 API Key，或通过 **Manage Keys → Create** 创建 WeKnora 专用 Key。先确认所选服务权限、余额、过期时间和[当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。如需聊天模型，还需 AI Chat 权限。
-2. 只复制 **Key 原值**；平台管理 Token 不是生成 API Key。待发布预设的私密 Token 栏直接粘贴原值，保存会补 Bearer；当前发行版手动配置则按下文填写 `Authorization` 和 `Bearer <key>`。
+2. 复制**应用 API Key**。使用私密 Bearer Token 栏时只粘贴 Key 原值。使用 API Key / Token 栏时，Header 填 `Authorization`，凭据值填 `Bearer <key>`。
 3. Key 不放进对话、示例 JSON、截图或 Git。若限制 Allowed APIs，需同时允许所选生成接口与任务查询接口。生成会计费；首次验证可只做可用的免费模型/说明查询，或读取已有任务。
 
 ![真实 Ace 控制台：复制 Key 或打开 Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -123,7 +129,7 @@ WeKnora 也能解析 ClawHub/SkillHub 页面和 slug，但外部条目可能晚�
 | Google Search | [google-search](../../skills/google-search/SKILL.md) |
 | Grok Video | [grok-video](../../skills/grok-video/SKILL.md) |
 | Face Transform | [face-transform](../../skills/face-transform/SKILL.md) |
-| Midjourney | [midjourney-image](../../skills/midjourney-image/SKILL.md) |
+| Midjourney（限制访问） | [midjourney-image](../../skills/midjourney-image/SKILL.md) |
 | Flux | [flux-image](../../skills/flux-image/SKILL.md) |
 | MiniMax H3 | [minimax-video](../../skills/minimax-video/SKILL.md) |
 | Wan | [wan-video](../../skills/wan-video/SKILL.md) |

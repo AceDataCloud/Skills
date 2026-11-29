@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "Google Search by Ace Data Cloud": {
+      "type": "http",
+      "url": "https://serp.mcp.acedata.cloud/mcp",
+      "description": "Get structured Google web, image, news, maps and other search results. Inspect available tools and check search pricing before use."
+    }
+  }
+}
