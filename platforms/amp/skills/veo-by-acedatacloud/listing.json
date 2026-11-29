@@ -1,0 +1,32 @@
+{
+  "name": "veo-by-acedatacloud",
+  "display_name": "Veo by Ace Data Cloud",
+  "version": "1.0.0",
+  "category": "video",
+  "keywords": [
+    "Google Veo",
+    "video generation",
+    "Amp",
+    "Ace Data Cloud"
+  ],
+  "source_repository": "https://github.com/AceDataCloud/MCPs/tree/main/veo",
+  "mcp_package": "mcp-veo",
+  "auth_env": "ACEDATACLOUD_API_TOKEN",
+  "tool_names": [
+    "veo_list_models",
+    "veo_list_actions",
+    "veo_get_prompt_guide",
+    "veo_text_to_video",
+    "veo_image_to_video",
+    "veo_get_1080p",
+    "veo_get_task",
+    "veo_get_tasks_batch"
+  ],
+  "generation_tool": "veo_text_to_video",
+  "poll_tool": "veo_get_task",
+  "poll_argument": "task_id",
+  "read_only_tool": "veo_list_models",
+  "license": "Apache-2.0",
+  "listing_status": "source candidate; directory submission pending",
+  "official_submission_target": "https://github.com/ampcode/amp-contrib"
+}

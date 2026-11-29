@@ -1,0 +1,33 @@
+{
+  "name": "wan-by-acedatacloud",
+  "display_name": "Wan by Ace Data Cloud",
+  "version": "1.0.0",
+  "category": "video",
+  "keywords": [
+    "Wan",
+    "video generation",
+    "reference video",
+    "Amp",
+    "Ace Data Cloud"
+  ],
+  "source_repository": "https://github.com/AceDataCloud/MCPs/tree/main/wan",
+  "mcp_package": "mcp-wan",
+  "auth_env": "ACEDATACLOUD_API_TOKEN",
+  "tool_names": [
+    "wan_list_models",
+    "wan_list_resolutions",
+    "wan_list_actions",
+    "wan_generate_video",
+    "wan_generate_video_from_image",
+    "wan_generate_video_all_in_one",
+    "wan_get_task",
+    "wan_get_tasks_batch"
+  ],
+  "generation_tool": "wan_generate_video",
+  "poll_tool": "wan_get_task",
+  "poll_argument": "task_id",
+  "read_only_tool": "wan_list_models",
+  "license": "Apache-2.0",
+  "listing_status": "source candidate; directory submission pending",
+  "official_submission_target": "https://github.com/ampcode/amp-contrib"
+}

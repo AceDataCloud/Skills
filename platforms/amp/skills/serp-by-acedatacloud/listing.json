@@ -1,0 +1,34 @@
+{
+  "name": "serp-by-acedatacloud",
+  "display_name": "Google Search (SERP) by Ace Data Cloud",
+  "version": "1.0.0",
+  "category": "search",
+  "keywords": [
+    "SERP",
+    "Google Search",
+    "web search",
+    "Amp",
+    "Ace Data Cloud"
+  ],
+  "source_repository": "https://github.com/AceDataCloud/MCPs/tree/main/serp",
+  "mcp_package": "mcp-serp",
+  "auth_env": "ACEDATACLOUD_API_TOKEN",
+  "tool_names": [
+    "serp_list_search_types",
+    "serp_list_countries",
+    "serp_list_languages",
+    "serp_list_time_ranges",
+    "serp_get_usage_guide",
+    "serp_google_search",
+    "serp_google_images",
+    "serp_google_news",
+    "serp_google_videos",
+    "serp_google_places",
+    "serp_google_maps"
+  ],
+  "search_tool": "serp_google_search",
+  "read_only_tool": "serp_list_search_types",
+  "license": "Apache-2.0",
+  "listing_status": "source candidate; directory submission pending",
+  "official_submission_target": "https://github.com/ampcode/amp-contrib"
+}

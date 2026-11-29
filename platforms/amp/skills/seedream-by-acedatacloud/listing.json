@@ -1,0 +1,33 @@
+{
+  "name": "seedream-by-acedatacloud",
+  "display_name": "Seedream by Ace Data Cloud",
+  "version": "1.0.0",
+  "category": "image",
+  "keywords": [
+    "Seedream",
+    "image generation",
+    "image editing",
+    "layers",
+    "Amp",
+    "Ace Data Cloud"
+  ],
+  "source_repository": "https://github.com/AceDataCloud/MCPs/tree/main/seedream",
+  "mcp_package": "mcp-seedream-pro",
+  "auth_env": "ACEDATACLOUD_API_TOKEN",
+  "tool_names": [
+    "seedream_list_models",
+    "seedream_list_sizes",
+    "seedream_generate_image",
+    "seedream_edit_image",
+    "seedream_decompose_image",
+    "seedream_get_task",
+    "seedream_get_tasks_batch"
+  ],
+  "generation_tool": "seedream_generate_image",
+  "poll_tool": "seedream_get_task",
+  "poll_argument": "task_id",
+  "read_only_tool": "seedream_list_models",
+  "license": "Apache-2.0",
+  "listing_status": "source candidate; directory submission pending",
+  "official_submission_target": "https://github.com/ampcode/amp-contrib"
+}

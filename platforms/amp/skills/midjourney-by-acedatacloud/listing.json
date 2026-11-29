@@ -1,0 +1,42 @@
+{
+  "name": "midjourney-by-acedatacloud",
+  "display_name": "Midjourney by Ace Data Cloud",
+  "version": "1.0.0",
+  "category": "image",
+  "keywords": [
+    "Midjourney",
+    "image generation",
+    "image editing",
+    "video",
+    "Amp",
+    "Ace Data Cloud"
+  ],
+  "source_repository": "https://github.com/AceDataCloud/MCPs/tree/main/midjourney",
+  "mcp_package": "mcp-midjourney",
+  "auth_env": "ACEDATACLOUD_API_TOKEN",
+  "tool_names": [
+    "midjourney_list_actions",
+    "midjourney_list_transform_actions",
+    "midjourney_get_prompt_guide",
+    "midjourney_imagine",
+    "midjourney_with_reference",
+    "midjourney_blend",
+    "midjourney_edit",
+    "midjourney_describe",
+    "midjourney_transform",
+    "midjourney_generate_video",
+    "midjourney_extend_video",
+    "midjourney_translate",
+    "midjourney_shorten",
+    "midjourney_get_seed",
+    "midjourney_get_task",
+    "midjourney_get_tasks_batch"
+  ],
+  "generation_tool": "midjourney_imagine",
+  "poll_tool": "midjourney_get_task",
+  "poll_argument": "task_id",
+  "read_only_tool": "midjourney_list_actions",
+  "license": "Apache-2.0",
+  "listing_status": "source candidate; directory submission pending",
+  "official_submission_target": "https://github.com/ampcode/amp-contrib"
+}
