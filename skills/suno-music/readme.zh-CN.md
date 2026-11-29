@@ -21,13 +21,11 @@ npx --yes skills@1.7.2 list
 
 ## 2. 注册、登录和复制 Token
 
-打开 [Ace Data Cloud → 我的应用](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)，先注册/登录。进入 **General application（通用应用）**；没有则初始化通用应用。核对 **Suno** 的权限、余额和当前价。复制卡片上的 Key，或 **Manage Keys → Create** 创建单独 Key，例如 `skills.sh Suno`。按需设置过期时间和用量限制；启用 Allowed APIs 时至少放行 `/suno/audios`、`/suno/tasks`，高级动作另查 SKILL.md。
+打开 [Ace Data Cloud → 我的应用](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)，先注册/登录。进入 **General application（通用应用）**；没有则初始化通用应用。核对 **Suno** 的权限、余额和当前价。点击 **API KEY** 右侧下图标注 **1** 的复制按钮。启用 Allowed APIs 时至少放行 `/suno/audios`、`/suno/tasks`，高级动作另查 SKILL.md。
 
-![复制Key与管理密钥](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
+![通用应用 API KEY 复制按钮，标注 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-![创建专用Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-两图来自既有 [SunoDify 教程的脱敏 Ace 控制台截图](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md)，2026-10-18 核验；不是 Suno 在 skills.sh 跑通的截图。图中 `Dify tutorial` 只是名称示例，请改为自己的名称。只复制完整 Token 字符串，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。
+这是标注复制位置的 Ace 控制台截图，不是 Suno 生成结果。参见[详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create)和[Suno 当前价格](https://platform.acedata.cloud/services/suno?tab=pricing)。只复制完整 Key，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。
 
 ## 3. Key 放在哪里
 
@@ -64,6 +62,10 @@ curl -X POST https://api.acedata.cloud/suno/tasks \
 异步或 pending 要继续同 ID 查询。最终应拿到真实返回的音频/视频/图片 URL；本页不伪造结果或账单。
 
 本教程没有实际生成媒体。拿到媒体后，还需用原 task/request 对应记录核实唯一账单，不能把安装或示例当真实调用结果。
+
+## 可选：独立凭证
+
+首次调用后，如需独立的接口范围、限额或有效期，再选择 **Manage Keys → Create**；参见[详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create)。使用现有通用应用 Key 不需要创建新凭证。
 
 ## 常见问题
 

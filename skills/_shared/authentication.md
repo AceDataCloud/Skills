@@ -10,13 +10,16 @@ Skills; it is not an AceDataCloud API key.
 2. Open **General application**; if it is missing, choose **Initialize General Application**. Its API key can access multiple services your
    account is entitled to use. You can also use a service-specific application
    and key for that service. Check access, balance, and current pricing first.
-3. Copy an existing key, or select **Manage Keys → Create** to make a separate
-   key for your agent. Name it, choose expiration and restrictions if needed,
-   then copy the key value. If **Allowed APIs** is restricted, include every
+3. Click the copy button beside **API KEY** on the General application card.
+   Copy only the raw key value. If **Allowed APIs** is restricted, include every
    endpoint the Skill calls, including task lookup for asynchronous generation.
 
-The [repository README](../../README.md#first-run-with-clawhub-and-openclaw)
-shows the two key-management screens and a complete Suno first run.
+![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+See the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create)
+and [current model pricing](https://platform.acedata.cloud/models). The
+[repository README](../../README.md#first-run-with-clawhub-and-openclaw)
+has a complete Suno first run.
 
 ## Setup
 
@@ -84,6 +87,13 @@ Accounts with a successful paid recharge or administrator-added credits are
 exempt from this trial limit, not from balance checks, credential spending limits
 or other service limits. The rule does not change which interfaces can be tried
 or their pricing; charges still settle after execution using actual usage.
+
+## Optional dedicated credential
+
+After the first run, use **Manage Keys → Create** only if you need a separate
+project credential with its own API scope, spending limit or expiry. Follow the
+[detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create).
+Credential creation is not required to use an existing General application key.
 
 ## Gotchas
 
