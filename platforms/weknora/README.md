@@ -32,7 +32,7 @@ The GitHub `suno-music` directory registered with HTTP 201, while the skills.sh 
 
 ## Install one service in WeKnora v0.9.1
 
-In [WeKnora v0.9.1](https://github.com/Tencent/WeKnora/releases/tag/v0.9.1), open **Toolbox → MCP Services → Add Service → Import from Code** and paste the JSON for the service you need. Select **Bearer Token**, paste the raw key in the private credential field, and test the connection before selecting the service in your Agent. If you choose **API Key / Token** instead, set the header to `Authorization` and enter `Bearer <key>`.
+In [WeKnora v0.9.1](https://github.com/Tencent/WeKnora/releases/tag/v0.9.1), open **Toolbox → MCP Services → Add Service → Import from Code** and paste the JSON for the service you need. Select **API Key / Token**, set the header to `Authorization`, and enter `Bearer <key>` in the private credential field. Test the connection before selecting the service in your Agent.
 
 [#4163](https://github.com/Tencent/WeKnora/pull/4163) is the upstream model Provider proposal. The independent files below use the released manual MCP import flow.
 
@@ -56,7 +56,7 @@ WeKnora documents [manual MCP connections](https://weknora.weixin.qq.com/docs/03
 ## 1. Get an Ace Data Cloud key
 
 1. [Register or sign in to Ace Data Cloud](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Open **Applications → General application**; initialize it if prompted. Copy an existing API key or use **Manage Keys → Create** for a separate WeKnora key. Confirm access to the selected service, balance, expiration and [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). For a chat model, the key also needs AI Chat access.
-2. Copy the **application API key**. In the private Bearer Token field, paste the key by itself. In the manual API Key/Token form, set header `Authorization` and enter `Bearer <key>`.
+2. Copy the **application API key**. In the **API Key / Token** form, set header `Authorization` and enter `Bearer <key>`.
 3. Keep the key out of chat, example JSON, screenshots and Git. For restricted keys, allow both the chosen generation endpoint and its task-query endpoint. Generation is billable; first use can be limited to free model/info listing where available or an existing task read.
 
 ![Copy a key or open Manage Keys in the real Ace console](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -68,7 +68,7 @@ These real console images are reused from the pinned SunoDify tutorial (source c
 ## 2. Import the Suno MCP service
 
 1. In WeKnora, open **Toolbox → MCP Services → Add Service**. Choose **Import from code** and paste [suno.mcp.json](suno.mcp.json), or enter the name `Suno`, URL `https://suno.mcp.acedata.cloud/mcp`, and transport **Streamable HTTP** manually. The sample contains no credential.
-2. In authentication, select **Bearer Token** if that is the label in your version. If the form shows **API Key / Token**, set header name `Authorization` and credential value `Bearer <your Ace key>`. Do not place the key under ordinary custom headers.
+2. In v0.9.1 choose **API Key / Token**, set the header name to `Authorization`, and set the private credential to `Bearer <your Ace key>`. Keep it out of ordinary custom headers.
 3. Save and run **Test Connection**. Sync tools, then confirm `suno_generate_music`, `suno_get_task`, and `suno_list_models` are present. Keep just the tools you intend the agent to use enabled. Enable call approval for generation if your workspace requires it.
 4. In your Agent editor, enable MCP access and select the Suno service. Save the Agent, then start a new **Smart Reasoning** conversation. A saved service that is not selected by the Agent is not usable in its chat.
 

@@ -32,7 +32,7 @@ GitHub `suno-music` 目录登记返回 HTTP 201，skills.sh 页面仍因联合�
 
 ## 在 WeKnora v0.9.1 安装单个服务
 
-在 [WeKnora v0.9.1](https://github.com/Tencent/WeKnora/releases/tag/v0.9.1) 打开 **工具箱 → MCP 服务 → 添加服务 → 从代码导入**，粘贴所需服务的 JSON。选择 **Bearer Token**，将 Key 原值填入私密凭据字段。测试连接后在 Agent 中选择该服务。若选择 **API Key / Token**，Header 填 `Authorization`，凭据值填 `Bearer <key>`。
+在 [WeKnora v0.9.1](https://github.com/Tencent/WeKnora/releases/tag/v0.9.1) 打开 **工具箱 → MCP 服务 → 添加服务 → 从代码导入**，粘贴所需服务的 JSON。选择 **API Key / Token**，Header 填 `Authorization`，私密凭据填 `Bearer <key>`。测试连接后在 Agent 中选择该服务。
 
 [#4163](https://github.com/Tencent/WeKnora/pull/4163) 是模型 Provider 的上游提案。下表文件使用正式版的手动 MCP 导入入口。
 
@@ -56,7 +56,7 @@ WeKnora 提供[手动添加 MCP 连接](https://weknora.weixin.qq.com/docs/03-fe
 ## 1. 获取 Ace Data Cloud Key
 
 1. [注册或登录 Ace Data Cloud](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)，打开 **Applications → General application**；如提示尚未初始化，先初始化通用应用。复制已有 API Key，或通过 **Manage Keys → Create** 创建 WeKnora 专用 Key。先确认所选服务权限、余额、过期时间和[当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。如需聊天模型，还需 AI Chat 权限。
-2. 复制**应用 API Key**。使用私密 Bearer Token 栏时只粘贴 Key 原值。使用 API Key / Token 栏时，Header 填 `Authorization`，凭据值填 `Bearer <key>`。
+2. 复制**应用 API Key**。在 **API Key / Token** 表单中，Header 填 `Authorization`，凭据值填 `Bearer <key>`。
 3. Key 不放进对话、示例 JSON、截图或 Git。若限制 Allowed APIs，需同时允许所选生成接口与任务查询接口。生成会计费；首次验证可只做可用的免费模型/说明查询，或读取已有任务。
 
 ![真实 Ace 控制台：复制 Key 或打开 Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
@@ -68,7 +68,7 @@ WeKnora 提供[手动添加 MCP 连接](https://weknora.weixin.qq.com/docs/03-fe
 ## 2. 导入 Suno MCP 服务
 
 1. 在 WeKnora 打开 **工具箱 → MCP 服务 → 添加服务**。选择**从代码导入**，粘贴不含密钥的 [suno.mcp.json](suno.mcp.json)；也可以手动填写名称 `Suno`、URL `https://suno.mcp.acedata.cloud/mcp`，传输方式选 **Streamable HTTP**。
-2. 认证选 **Bearer Token**；如果当前界面显示 **API Key / Token**，把 Header 名称填为 `Authorization`，凭据值填 `Bearer <你的 Ace Key>`。不要放进普通自定义 Header。
+2. 在 v0.9.1 选择 **API Key / Token**，Header 名称填 `Authorization`，私密凭据填 `Bearer <你的 Ace Key>`。不要放进普通自定义 Header。
 3. 保存并运行**测试连接**，同步工具，确认有 `suno_generate_music`、`suno_get_task` 和 `suno_list_models`。只启用需要的工具；如果空间要求生成操作先审批，为生成工具打开调用审批。
 4. 在 Agent 编辑页启用 MCP，选中 Suno 服务并保存，然后新建**智能推理**对话。仅保存服务而未让 Agent 选中时，对话不能使用它。
 
