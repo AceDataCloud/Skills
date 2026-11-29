@@ -74,7 +74,7 @@ For a mashup, change `action` to `mashup` and replace `audio_id` with `"mashup_a
 
 ### Import or reuse a MIDI, image or video asset
 
-Use the caller's application key with ACE Music assets permission. Types are enabled independently. Check the service's current availability and price for the selected type. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
+Use the caller's application key with ACE Music assets permission. MIDI and video support both import and reference generation. Image imports and generation from an image currently return HTTP 503. Existing image assets can still be retrieved by ID or listed in history. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
 
 | Operation | Endpoint | JSON body |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ Use the caller's application key with ACE Music assets permission. Types are ena
 | List asset history | `POST /acemusic/assets` | `{"action":"retrieve","page":1,"page_size":20}` |
 | List image assets | `POST /acemusic/assets` | `{"action":"retrieve","type":"image","page":1,"page_size":20}` |
 
-Use a public HTTPS URL for a file the user may use. Send `type` as `midi`, `image` or `video`. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. If the import is asynchronous, query `/acemusic/tasks` with its original task ID. On success, use the asset's `response.data.id` and `response.data.type` from the task. Free asset detail returns an object in `data`; free history returns `items` and `count`. Expired assets can appear in history. Choose an available item for new generation.
+Use a public HTTPS URL for a file the user may use. For a new import, send `type` as `midi` or `video`. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. If the import is asynchronous, query `/acemusic/tasks` with its original task ID. On success, use the asset's `response.data.id` and `response.data.type` from the task. Free asset detail returns an object in `data`; free history returns `items` and `count`. Expired assets can appear in history. Choose an available item for new generation.
 
 Send the asset ID and type together to the existing idea generator. Replace the ID and prompt for the user's request:
 
