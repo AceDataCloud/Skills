@@ -25,6 +25,9 @@ class AnythingLLMSkillTests(unittest.TestCase):
             "acedatacloud-nano-banana": "Nano Banana",
             "acedatacloud-seedance": "Seedance",
             "acedatacloud-veo": "Veo",
+            "acedatacloud-happyhorse": "HappyHorse",
+            "acedatacloud-seedream": "Seedream",
+            "acedatacloud-wan": "Wan",
         }
         self.assertEqual({folder.name for folder in SKILLS.iterdir()}, set(expected))
         for name, title in expected.items():
@@ -135,7 +138,7 @@ run().catch((error) => { console.error(error); process.exitCode = 1; });
 
 MEDIA_CASES = r"""
 const assert = require('node:assert/strict');
-const names = ['gpt-image', 'ace-music', 'nano-banana', 'seedance', 'veo'];
+const names = ['gpt-image', 'ace-music', 'nano-banana', 'seedance', 'veo', 'happyhorse', 'seedream', 'wan'];
 const runtime = Object.fromEntries(names.map(name => [name, require(`./acedatacloud-${name}.cjs`).runtime.handler]));
 let approved = true;
 const context = {runtimeArgs: {ACEDATACLOUD_API_TOKEN: 'offline-fixture'},
@@ -157,6 +160,9 @@ async function run() {
     ['nano-banana', 'edit', '/nano-banana/images', {model: 'nano-banana', prompt: 'fixture', image_urls: [assets]}],
     ['seedance', 'generate', '/seedance/videos', {model: 'doubao-seedance-2-0-260128', content: [{type: 'text', text: 'fixture'}]}],
     ['veo', 'video', '/veo/videos', {action: 'text2video', model: 'veo31', prompt: 'fixture'}],
+    ['happyhorse', 'edit_video', '/happyhorse/videos', {model: 'happyhorse-1.0-video-edit', prompt: 'fixture', video_url: assets}],
+    ['seedream', 'edit', '/seedream/images', {model: 'doubao-seedream-5-5-261028', prompt: 'fixture', image: assets}],
+    ['wan', 'video', '/wan/videos', {model: 'wan3.0-video', prompt: 'fixture', media: [{type: 'reference_image', url: assets}]}],
   ];
   for (const [name, operation, path, body] of starts) {
     const request_json = JSON.stringify(body);
@@ -168,6 +174,7 @@ async function run() {
     assert.equal(calls.length, before + 1);
     assert.equal(calls.at(-1)[0], `https://api.acedata.cloud${path}`);
     assert.equal(calls.at(-1)[1].async, true);
+    if (name === 'happyhorse') assert.equal(calls.at(-1)[1].action, 'video_edit');
     assert.equal(calls.at(-1)[2].headers.Authorization, 'Bearer offline-fixture');
   }
   const before = calls.length;
@@ -179,6 +186,7 @@ async function run() {
   assert.match((await invoke('gpt-image', {operation: 'generate', request_json: '{"model":"gpt-4.1","prompt":"fixture"}', confirm_paid: true})).error, /GPT Image model/);
   assert.match((await invoke('gpt-image', {operation: 'generate', request_json: '{"model":"gpt-image-2.6","prompt":"fixture","response_format":"b64_json"}', confirm_paid: true})).error, /url response format/);
   assert.match((await invoke('ace-music', {operation: 'list_references', request_json: '{"action":"upload"}'})).error, /outside this operation/);
+  assert.match((await invoke('seedream', {operation: 'generate', request_json: '{"model":"doubao-seedream-5-5-261028","prompt":"fixture","stream":true}', confirm_paid: true})).error, /outside this operation/);
   assert.equal(calls.length, before);
   response = {data: {items: [{asset_id: 'fixture-asset', type: 'midi'}]}};
   assert.deepEqual(await invoke('ace-music', {operation: 'list_references', request_json: '{"page":1}'}),

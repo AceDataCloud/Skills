@@ -46,6 +46,7 @@ def readme(spec):
         rows.append(f"| `{action}` | `{operation['path']}` | {effect} |")
     table = "\n".join(rows)
     output_note = " GPT Image uses the URL response format." if spec.get("lookupModelPrefix") else ""
+    usage = f"\n\n{spec['usage']}" if spec.get("usage") else ""
     return f'''# {name} for AnythingLLM
 
 ![{name} product icon]({spec['icon']})
@@ -58,7 +59,7 @@ Install this skill folder independently and open **Settings → Agent Skills**. 
 
 For `lookup`, pass the original task ID and use `{{}}` for `request_json`. For the other operations, pass the documented JSON fields. A paid operation needs `confirm_paid: true` and approval in the live AnythingLLM session. The released v1.20.0 loader provides the interactive tool approval hook. On a submission, save the task ID and use it in later lookups. A lost or ambiguous response does not trigger a retry.
 
-The skill accepts JSON requests. Paste public HTTPS media references where the product's JSON schema supports them. Local file multipart upload is outside this native entrypoint.{output_note} [Product API schema]({spec['guide']})
+The skill accepts JSON requests. Paste public HTTPS media references where the product's JSON schema supports them. Local file multipart upload is outside this native entrypoint.{output_note} [Product API schema]({spec['guide']}){usage}
 
 The source install folder uses `acedatacloud-{spec['id']}`. A Community Hub item gets its own ID from the publisher upload workflow. This source candidate has not been published in the Hub.
 '''
