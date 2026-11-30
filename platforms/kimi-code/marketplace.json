@@ -4,8 +4,9 @@
     {
       "id": "ace-music-by-ace",
       "displayName": "ACE Music by Ace Data Cloud",
-      "version": "0.1.0",
-      "source": "https://github.com/AceDataCloud/ACEMusicKimiCode/tree/ce03881f6560beac65f6678534245d46923f20fd"
+      "version": "0.1.1",
+      "source": "https://github.com/AceDataCloud/ACEMusicKimiCode/releases/download/v0.1.1/ACEMusicKimiCode-0.1.1.zip",
+      "sha256sum": "fdd4ff5f3df656b6fd1a47809923eec69acd5b80c2c43a5013c351c49adc1049"
     },
     {
       "id": "gpt-image-by-ace",
