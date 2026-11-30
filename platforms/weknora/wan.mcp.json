@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "Wan by Ace Data Cloud": {
+      "type": "http",
+      "url": "https://wan.mcp.acedata.cloud/mcp",
+      "description": "Generate a video with Wan and retrieve the original task. Review the selected model, media inputs and generation cost before submitting."
+    }
+  }
+}
