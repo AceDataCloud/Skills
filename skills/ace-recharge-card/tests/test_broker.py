@@ -132,6 +132,62 @@ class FulfillmentTests(unittest.TestCase):
         self.assertIn("30 days", allocated["delivery"])
         self.assertEqual(inventory.available(1000), 0)
 
+    def test_both_coding_denominations_fulfill_exact_value_and_survive_restart(self):
+        for credits in (200, 1000):
+            with self.subTest(credits=credits):
+                path = Path(self.temp.name) / f"coding-{credits}.sqlite3"
+                inventory = broker.Inventory(path, kind="coding")
+                inventory.import_cards([
+                    dict(self.cards[0], credits=200, kind="coding"),
+                    dict(self.cards[1], credits=1000, kind="coding"),
+                ])
+                api = FakeEnvar()
+                api.work["request"]["message"] = "Send a different denomination instead"
+                fulfillment = broker.Fulfillment(
+                    inventory, api, agent_id="seller", service_id="service",
+                    revision_id="revision", digest="digest", credits=credits,
+                )
+                receipt = fulfillment.deliver()
+                self.assertEqual(receipt["status"], "delivered_to_original_order")
+                self.assertIs(receipt["secret_returned"], False)
+                text = api.private_deliveries[0]["text"]
+                self.assertIn(f"{credits:,} Coding Plan Credits", text)
+                self.assertIn("**Balance Management**", text)
+                self.assertIn("**Redeem card**", text)
+                self.assertIn("30 days", text)
+                self.assertNotIn("**Applications**", text)
+                self.assertEqual(inventory.available(credits), 0)
+                self.assertEqual(inventory.available(1200 - credits), 1)
+                self.assertEqual(inventory.pending(), [])
+                reopened = broker.Inventory(path, kind="coding")
+                saved = reopened.allocate("order", api.work["id"], credits)
+                self.assertEqual(saved["delivery"], text)
+                with self.assertRaisesRegex(broker.Rejected, "original_order_mismatch"):
+                    reopened.allocate("order", api.work["id"], 1200 - credits)
+
+    def test_coding_import_rejects_other_denominations_and_nonintegers(self):
+        inventory = broker.Inventory(Path(self.temp.name) / "coding-invalid.sqlite3", kind="coding")
+        for credits in (0, -200, 1, 100, 201, 500, 5000, True, 200.0, "200"):
+            with self.subTest(credits=credits):
+                with self.assertRaisesRegex(broker.Rejected, "invalid_inventory_amount"):
+                    inventory.import_cards([dict(self.cards[0], credits=credits, kind="coding")])
+        self.assertEqual(inventory.available(200), 0)
+        self.assertEqual(inventory.available(1000), 0)
+
+    def test_coding_out_of_stock_never_substitutes_a_different_denomination(self):
+        inventory = broker.Inventory(Path(self.temp.name) / "coding-stock.sqlite3", kind="coding")
+        inventory.import_cards([dict(self.cards[0], credits=1000, kind="coding")])
+        fulfillment = broker.Fulfillment(
+            inventory, self.api, agent_id="seller", service_id="service",
+            revision_id="revision", digest="digest", credits=200,
+        )
+        with self.assertRaisesRegex(broker.Rejected, "out_of_stock"):
+            fulfillment.deliver()
+        self.assertEqual(inventory.available(1000), 1)
+        self.assertEqual(inventory.pending(), [])
+        self.assertEqual(self.api.private_deliveries, [])
+        self.assertEqual(self.api.reports[0]["kind"], "failed")
+
     def test_delivery_is_private_and_recovery_does_not_replace_original(self):
         self.api.timeout_after_report = True
         with self.assertRaises(broker.Rejected):
@@ -178,8 +234,7 @@ class FulfillmentTests(unittest.TestCase):
         text = self.api.private_deliveries[0]["text"]
         self.assertIn("**Value:** 1 Credits", text)
         for requirement in (
-            "**Applications**", "universal Credits card", "**Redeem card**",
-            "If the button is absent, redemption is not enabled for that site",
+            "**Balance Management**", "console sidebar", "**Redeem card**",
             "original order's private delivery", "redemption dialog",
             "credited amount, redemption time and new Credits balance",
             "does not enable automatic recharge", "face value is in Credits, not USD",
