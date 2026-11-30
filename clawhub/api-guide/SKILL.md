@@ -31,7 +31,7 @@ For a different first workflow, choose its Skill, such as
 **@acedatacloud**. The general API guide explains setup; the service Skill
 contains its exact request fields, models, and task endpoint.
 
-## 2. Find or create your API key
+## 2. Copy your API key
 
 1. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications).
    Create an account if needed.
@@ -39,15 +39,16 @@ contains its exact request fields, models, and task endpoint.
    access multiple services enabled for your account. A service-specific
    application key is limited to that service. Check access, balance, and the
    current price of the service you want to call.
-3. Copy an existing key, or select **Manage Keys → Create**. Name a new key
-   (for example, `OpenClaw`), set expiration and restrictions if needed, and
-   copy the key value from the application card or key list. If **Allowed APIs**
-   is restricted, include every route needed for your first workflow. An
-   asynchronous generation needs both the submit and task-query routes.
+3. Click the copy button beside **API KEY** on the General application card,
+   marked **1** below. If **Allowed APIs** is restricted, include every route
+   needed for your first workflow. Asynchronous generation needs both the
+   submit and task-query routes.
 
-The [illustrated repository guide](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw)
-shows where to copy a key and how to create a separate one. Copy only the key
-value. Do not include `Bearer ` in the value, put it in a prompt, or commit it.
+![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+[Detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create) · [Current pricing](https://platform.acedata.cloud/models)
+
+Copy only the key value. Do not include `Bearer ` in the value, put it in a prompt, or commit it.
 A `platform-...` management token is for the separate account-management API,
 not for service generation, chat, or search.
 
@@ -109,6 +110,13 @@ actual-usage billing.
 | 400 | Exact endpoint, model, and JSON shape from the service Skill. |
 | 429 | Reduce request rate or concurrency. Do not automatically retry a billable submit. |
 | Pending, timeout, or 5xx | Query the original task or request history before submitting again. |
+
+## Optional: create a dedicated credential
+
+After the first run, choose **Manage Keys → Create** if you need separate API
+scope, spending limits or expiry. Follow the
+[detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create).
+An existing General application key does not require this step.
 
 The [AceDataCloud account console](https://platform.acedata.cloud) shows
 balance and usage. Share a task or trace ID with [support](mailto:dev@acedata.cloud),

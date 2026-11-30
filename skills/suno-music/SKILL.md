@@ -1,6 +1,6 @@
 ---
 name: suno-music
-description: Suno music by Ace Data Cloud. Generate songs, instrumental music and lyrics, check audio availability, extend tracks, create covers and edit multitrack Studio projects. Use when the user asks for Suno music or song generation.
+description: Suno music by Ace Data Cloud. Generate songs, instrumental music and lyrics, check audio availability or cloned-voice availability, extend tracks, create covers and edit multitrack Studio projects. Use when the user asks for Suno music or song generation.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -21,12 +21,12 @@ Read the [illustrated first-run guide](README.md) ([简体中文](readme.zh-CN.m
 ## ClawHub / OpenClaw setup
 
 1. Already installed from skills.sh? Continue at step 2. For a coding agent, install with `npx skills add acedatacloud/skills --skill suno-music --yes` ([installation and first run](https://github.com/AceDataCloud/Skills#first-run-from-skillssh)). For OpenClaw, use `clawhub install @acedatacloud/suno` and check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check Suno access, balance, and current pricing. Copy its API key, or select **Manage Keys → Create** for a separate key. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check Suno access, balance, and current pricing. Copy its API key with the copy button beside **API KEY**. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
 3. If you enable **Allowed APIs** restrictions, include `/suno/audios` and `/suno/tasks`. Advanced workflows below may call additional routes.
 4. For a coding agent or direct command, export `ACEDATACLOUD_API_TOKEN="your_api_key_here"` in the environment of the process that runs the Skill; project `.env` loading is agent-specific. For OpenClaw, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env` on the Gateway host, then restart the Gateway and start a new session. Never put the key in a prompt or commit an `.env` file.
 5. Run the **Quick Start** below. If it returns a task ID, query that same task until it finishes; do not submit a second billable generation just to check progress.
 
-[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Token details](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md)
+[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create)
 
 If you came from skills.sh, use [Applications for this first run](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen). Check the current price before generating music.
 
@@ -67,11 +67,12 @@ curl -X POST https://api.acedata.cloud/suno/availability \
   -d '{"audio_id":"33333333-3333-4333-8333-333333333333"}'
 ```
 
-Replace the example UUID with the actual song ID. Send only `audio_id`, not `async`, `model`, or an action. The endpoint returns synchronously, even though its response includes `task_id`; do not poll `/suno/tasks` for this check.
+Replace the example UUID with the actual song ID. For a voice check, instead send `{"persona_id":"33333333-3333-4333-8333-333333333333"}` with the actual voice-creation UUID, using the original application, caller identity and a creation channel that supports voice lookup. Send exactly one of `audio_id` or `persona_id`, not both, and omit `async`, `model`, and action fields. The endpoint returns synchronously, even though its response includes `task_id`; do not poll `/suno/tasks` for this check.
 
 - HTTP 200 with `success=true`, the checked `data.id`, and `data.available=true` means positive evidence on the current channel at check time. It is not a guarantee that a later extension, cover or other operation will succeed; availability can change before that operation.
-- A successful check never returns `data.available=false`. HTTP 503 `availability_unknown` means unknown, not unavailable; an inconclusive offline status is not proof that processing will fail. Do not turn this error into `false` or a definitive rejection.
-- HTTP 400 means a missing or invalid `audio_id`; HTTP 401 means a missing or invalid token; HTTP 429 means rate limiting. HTTP 500 and other upstream failures are errors, not a negative availability result. Preserve returned `error.code` and `error.message`, plus `task_id` and `trace_id` for troubleshooting, never the token.
+- For a private cloned voice created through `/suno/voices`, verified ownership and an offline creation account can return HTTP 200 with `data.available=false`. Mark that voice currently unavailable and recheck later; do not generate with it or silently substitute another voice.
+- Song checks return only positive availability or an error, never `data.available=false`. HTTP 503 `availability_unknown` means unknown, not unavailable, including missing resources, missing creation-channel records, timeouts, or an offline public singer-style creation account. Do not turn this error into `false` or a definitive rejection.
+- HTTP 400 means an invalid UUID, missing/both IDs, or a voice-only request on an audio-only channel; HTTP 401 means a missing or invalid token; HTTP 429 means rate limiting. HTTP 500 and other service failures are errors, not a negative availability result. Preserve returned `error.code` and `error.message`, plus `task_id` and `trace_id` for troubleshooting, never the token.
 
 After the check, submit a follow-up operation only with the user's authorization and follow its normal task-polling rules. Do not automatically retry a paid operation or silently switch models in response to a precheck result.
 
@@ -441,7 +442,7 @@ An identical key and payload replay the original result, including failure, with
 | `/suno/vox` | POST | Extract vocal track (stem separation) |
 | `/suno/voices` | POST | Create a reusable voice from an audio URL; requires `audio_url`, with optional `name` and `description` |
 | `/suno/timing` | POST | Get word-level timing/subtitles |
-| `/suno/availability` | POST | Synchronous audio availability precheck (Beta); positive evidence or error, never `false` |
+| `/suno/availability` | POST | Synchronous song or voice availability precheck (Beta); only a verified offline private clone can return `false` |
 | `/suno/persona` | POST | Save a vocal style as a reusable persona; requires `audio_id` and `name` |
 | `/suno/persona` | GET | List reusable personas |
 | `/suno/persona` | DELETE | Delete a reusable persona |
@@ -517,6 +518,10 @@ For `/suno/audios`, preserve these public HTTP 500 error codes instead of report
 Also preserve HTTP 500 `api_error` with the message `the account may have been offline` when returned by `/suno/audios`.
 
 On any of these errors, retain `task_id` and `trace_id` when returned and contact support with those IDs, never the API key. If submission is uncertain, query the existing task before considering another request. Do not automatically retry a paid operation or silently switch models; a failed result is not authorization for a new billable request.
+
+The optional boolean `error.retryable` describes the original public operation. Only `true` permits considering a later same-parameter retry with bounded backoff after confirming failure and obtaining authorization for any new charge. `false` means do not retry unchanged; if absent, never infer retryability from HTTP 500, `busy`, or error text. Missing inputs, invalid media, moderation and expired resources need correction first. For accepted tasks, timeouts, disconnects, polling or media-delivery failures, query the original `task_id` before considering another submission. A successful retry is billed normally.
+
+Return the actual `image_url` as the original song cover and optional `image_large_url` as its high-resolution cover when present. Do not construct either URL or mistake cover availability for completed audio.
 
 ## Gotchas
 

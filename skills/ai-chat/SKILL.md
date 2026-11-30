@@ -29,12 +29,12 @@ AceDataCloud exposes the following documented chat surfaces:
 ## First-time setup
 
 1. Install the official Skill with `clawhub install @acedatacloud/ai-chat`. Check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check AI Chat access, balance, and current pricing. Copy its API key, or select **Manage Keys → Create** for a separate key. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check AI Chat access, balance, and current pricing. Copy its API key with the copy button beside **API KEY**. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
 3. If you enable **Allowed APIs** restrictions, include `/aichat2/conversations` for the first example; other chat routes need their own access. Advanced workflows below may call additional routes.
 4. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
 5. Run the **Quick Start** below. If this workflow returns a task ID, query that same task until it finishes; do not submit the same billable request again just to check progress.
 
-[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Token details](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md)
+[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create)
 
 ## Quick Start
 
@@ -166,6 +166,28 @@ Use `POST /mimo/chat/completions` (or its permitted `/v1/chat/completions` alias
 
 `/aichat2/conversations` uses its own conversation payload and the `mimo` group. Do not assume Chat Completions-specific options exist on that route. Built-in web search, multimodal inputs, Responses, Messages, Batch and UltraSpeed are outside this service contract. Query current prices; reasoning output is already included in completion tokens, and cached input must not be billed twice.
 
+## Gemini through Responses and Messages
+
+The public Gemini contract also supports `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-4-neon` on Responses and Messages. Check the selected route's access, current pricing and key restrictions; do not infer Count Tokens or other model support from this list.
+
+For Responses, use `POST /openai/responses` (public alias `/v1/responses`) with the same AceDataCloud Bearer token:
+
+```json
+POST /v1/responses
+{"model":"gemini-4-neon","input":"Reply OK only","store":false}
+```
+
+Read text from message items' `output_text` content blocks in `output`. With `stream:true`, consume `response.output_text.delta` events. These models accept text or image input and generate text. Maintain multi-turn history on the client in `input`; omit `previous_response_id` and omit `store` or set it to `false`. For `function` tools, execute only authorized functions, retain the previous inputs and complete output items, and append `function_call_output` with the matching `call_id`. Do not assume server-side response storage or session continuation.
+
+For Messages, use the Messages schema, not Responses fields:
+
+```json
+POST /v1/messages
+{"model":"gemini-3.8-flash","max_tokens":1024,"messages":[{"role":"user","content":"Reply OK only"}]}
+```
+
+Read `content` text blocks and actual `usage.input_tokens` / `usage.output_tokens`. With `stream:true`, consume Messages events through `message_stop`. Return the complete assistant `content` unchanged in `messages`; append user `tool_result` blocks with `tool_use_id` matching the corresponding `tool_use.id`. Keep the protocol-specific usage/cache accounting in this Skill; never invent missing output or usage.
+
 ## Kimi Chat Completions
 
 1. Check current Kimi access, pricing and **Allowed APIs** restrictions for `/kimi/chat/completions` before submitting with the same AceDataCloud service Bearer token. `kimi-k3.1-pro` and `kimi-k3` remain available; choose recommendations from the current public model catalog's `recommended` flag, not a fixed model preference. Do not silently replace an explicitly selected model.
@@ -204,7 +226,7 @@ POST /gemini/chat/completions
 }
 ```
 
-`/aichat2/conversations` also lists `gemini-4-argon`; use its stateful conversation payload below, not Chat or native Gemini request fields. Do not infer Responses, Messages or legacy conversation support from shared pricing rules.
+`/aichat2/conversations` also lists `gemini-4-argon`; use its stateful conversation payload below, not Chat or native Gemini request fields. Responses and Messages use the protocol-specific workflows above. Do not infer legacy conversation support or identical features from shared pricing rules.
 
 ## Native Gemini Generate Content
 
@@ -263,7 +285,7 @@ POST /openai/embeddings
 
 Use `POST /v1/messages` (public alias `/claude/messages`) for native Claude calls, including `claude-opus-5-5` and `claude-sonnet-5-5`, or another model published on this Messages route. Authenticate with the same AceDataCloud Bearer token. Required fields are `model`, `messages`, and `max_tokens`; use top-level `system` for system instructions.
 
-The published Messages and Count Tokens lists also include `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6-astra`, `gpt-5.6-sol-fast`, `gpt-5.6-sol`, `glm-5.3`, `glm-5.2`, `glm-5.1`, `glm-5-turbo`, `glm-5`, and `gemini-3.6-flash`. Check the current route list, account access and pricing before selecting one. Keep Messages fields and response handling when switching models; do not send Chat Completions or Responses payloads to this route.
+The published Messages and Count Tokens lists also include `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6-astra`, `gpt-5.6-sol-fast`, `gpt-5.6-sol`, `glm-5.3`, `glm-5.2`, `glm-5.1`, `glm-5-turbo`, `glm-5`, and `gemini-3.6-flash`. Messages additionally publishes `grok-4.7`, `grok-4.5`, `grok-4`, `grok-3` and the five Gemini models in the Responses/Messages workflow above; this does not add them to Count Tokens. Check the current route list, account access and pricing before selecting one. Keep Messages fields and response handling when switching models; do not send Chat Completions or Responses payloads to this route.
 
 ```bash
 curl -X POST https://api.acedata.cloud/v1/messages \
@@ -336,7 +358,7 @@ Useful parameters:
 | `model` | string | Model name |
 | `question` | string | Simple text prompt |
 | `message` | string or array | Multimodal content using `text`, `image_url`, or `file_url` items |
-| `stateful` | boolean | Keep conversation history server-side |
+| `stateful` | boolean | Load and continue saved history (default `true`); `false` skips loading, not saving this turn |
 | `references` | array | Extra context documents |
 | `preset` | string | Preset/system prompt |
 | `max_turns` | integer | Agent iterations per request: 1–500, default 500; not retained history |
@@ -348,6 +370,18 @@ Useful parameters:
 | `callback_url` / `async` | string / boolean | Async execution |
 
 Set `max_turns` deliberately for the expected tool chain. Each iteration is a model call, not a history-retention setting; `max_turns: 1` requests a single answer without tool calls. Omitting it allows up to 500 iterations, not a guarantee that all will run.
+
+### Long conversations and saved history
+
+`stateful` defaults to `true`. Setting it to `false` skips loading prior history; it does not prevent this turn from being saved and is not suitable for paused tool flows that must resume.
+
+Context compaction changes only the input sent to the model, not the saved original messages. Retrieve saved history with `action:"retrieve"`; when revising an article, quoting numbers or preparing publication, read the relevant original text rather than using a summary as the body. The model can search and page through history within the current conversation. This does not restore messages already lost in older versions; explicit edits/deletions still apply.
+
+- A `compact` stream event is not permission to delete client history.
+- HTTP 413 `conversation_storage_limit` leaves existing saved records intact rather than trimming them. Export needed content before starting a new conversation.
+- HTTP 503 `context_compaction_failed` preserves existing records. Retain the conversation ID and inspect the error; already-completed tool operations may still be effective. Check their results before repeating generation or publication.
+- HTTP 500 `conversation_persist_failed` means the final turn was not saved successfully. Received text alone is not proof of persistence; retrieve the same conversation ID to reconcile it.
+- A successful `done` event follows final persistence; still inspect `terminal_reason` for task completion. An `error` ends the stream without a successful `done`. `[DONE]` means transport ended, not successful persistence or task completion.
 
 ## Scheduled Agent Tasks
 

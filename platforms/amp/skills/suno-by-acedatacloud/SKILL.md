@@ -17,7 +17,7 @@ This is an Ace Data Cloud integration, not an official Suno or Amp plugin endors
 
 Requires Amp native Skill MCP support, an existing Amp login, and `ACEDATACLOUD_API_TOKEN` in the environment that starts Amp.
 
-Read [README.md](README.md) for installation, illustrated API-key setup, and troubleshooting.
+For application-token setup and troubleshooting, see the service guide in [English](https://github.com/AceDataCloud/Skills/blob/main/platforms/amp/skills/suno-by-acedatacloud/README.md) or [简体中文](https://github.com/AceDataCloud/Skills/blob/main/platforms/amp/skills/suno-by-acedatacloud/README.zh-CN.md).
 The sibling `mcp.json` connects only `suno-ace` at `https://suno.mcp.acedata.cloud/mcp` and limits tools to this service.
 Reuse an existing matching connection; do not add a second server or alter unrelated settings.
 Keep the API key in `ACEDATACLOUD_API_TOKEN`; never request it in the conversation, put it in a command argument, or print it.
@@ -44,5 +44,9 @@ Check current pricing before these auxiliary operations: successful `/suno/lyric
 When the connected tool supports `negative_tags`, use it for generation with `custom: true` or for `replace_section`. The audio endpoint currently enforces no fixed character limit for this field; keep it concise because overly long input may still fail.
 
 A downloadable audio file does not guarantee its `audio_id` remains usable for covers, extension or stem separation. Preserve the public HTTP 500 codes `suno_processing_unavailable` (processing unavailable), `suno_model_unavailable` (selected model unavailable for this operation), and `suno_processing_failed` (processing returned no audio). Also preserve HTTP 500 `api_error` with the message `the account may have been offline` when returned by `/suno/audios`. Retain `task_id` and `trace_id` when returned and contact support with those IDs, never the API key. Query the existing task if submission is uncertain; do not automatically retry a paid operation or silently switch models.
+
+Preserve optional boolean `error.retryable`: only `true` permits considering a later same-parameter retry with bounded backoff after confirming failure and obtaining authorization for a new charge. `false` forbids an unchanged retry; absence is not permission based on HTTP 500, `busy`, or error text. Accepted or uncertain operations, polling failures and media-delivery errors require querying the original `task_id` first. A successful retry is billed normally.
+
+For availability checks, send exactly one actual UUID: `audio_id` for a song or `persona_id` for a voice, using its original application/caller and a creation channel that supports voice lookup. Only a verified offline private clone can return HTTP 200 `data.available=false`; song checks return positive evidence or an error. HTTP 503 `availability_unknown` is unknown, not unavailable. Do not invent an availability tool if the connected MCP schema lacks it; use the documented authenticated API only when authorized.
 
 Amp reasoning can have its own usage charge. Installation/tool discovery and API metadata are distinct from inference, generation, terminal media, and the account's usage record.

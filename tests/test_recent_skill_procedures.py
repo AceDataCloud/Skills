@@ -281,7 +281,7 @@ class SunoAvailabilityProcedureTests(unittest.TestCase):
     def precheck(self):
         return self.text.split("## Audio availability precheck (Beta)\n", 1)[1].split("## Core Workflows\n", 1)[0]
 
-    def test_request_is_authenticated_synchronous_and_audio_id_only(self):
+    def test_requests_are_authenticated_synchronous_and_use_exactly_one_resource(self):
         text = self.precheck()
         payload = json.loads(re.search(r"-d '(\{.*?\})'", text, re.DOTALL).group(1))
         self.assertEqual(payload, {"audio_id": "33333333-3333-4333-8333-333333333333"})
@@ -296,12 +296,24 @@ class SunoAvailabilityProcedureTests(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
         self.assertIn("| `/suno/availability` | POST |", self.text)
+        voice = json.loads(re.search(r'`(\{"persona_id":"[^"\n]+"\})`', text)[1])
+        self.assertEqual(set(voice), {"persona_id"})
+        self.assertEqual(voice["persona_id"], payload["audio_id"])
+        for requirement in (
+            "original application, caller identity", "creation channel that supports voice lookup",
+            "exactly one of `audio_id` or `persona_id`, not both",
+            "missing/both IDs", "voice-only request on an audio-only channel",
+        ):
+            self.assertIn(requirement, text)
 
     def test_positive_evidence_is_not_a_processing_guarantee_or_false_result(self):
         text = self.precheck()
         for requirement in (
             "`success=true`", "`data.id`", "`data.available=true`",
-            "never returns `data.available=false`",
+            "Song checks return only positive availability or an error, never `data.available=false`",
+            "private cloned voice", "verified ownership", "offline creation account",
+            "HTTP 200 with `data.available=false`", "currently unavailable and recheck later",
+            "offline public singer-style creation account",
             "current channel at check time", "not a guarantee",
             "HTTP 503 `availability_unknown`", "unknown, not unavailable",
             "HTTP 400", "HTTP 401", "HTTP 429", "HTTP 500",
@@ -1259,7 +1271,8 @@ class GeminiArgonProcedureTests(unittest.TestCase):
             "Gemini access, current pricing", "**Allowed APIs**",
             "`/aichat2/conversations` also lists `gemini-4-argon`",
             "not Chat or native Gemini request fields",
-            "Do not infer Responses, Messages or legacy conversation support",
+            "Responses and Messages use the protocol-specific workflows above",
+            "Do not infer legacy conversation support",
             "do not provide Google Interactions background long-output or server-side session features",
         ):
             with self.subTest(requirement=requirement):
@@ -2065,6 +2078,108 @@ class HostedMCPSetupTests(unittest.TestCase):
             config["mcpServers"]["suno"]["headers"]["Authorization"],
             "Bearer ${ACEDATACLOUD_API_TOKEN}",
         )
+
+
+class SunoRetryProcedureTests(unittest.TestCase):
+    def test_retry_hint_is_not_authorization_or_unknown_submission_recovery(self):
+        for path in (
+            "skills/suno-music/SKILL.md",
+            "claude-plugins/suno-by-ace-data-cloud/skills/suno/SKILL.md",
+            "platforms/amp/skills/suno-by-acedatacloud/SKILL.md",
+        ):
+            text = (ROOT / path).read_text()
+            with self.subTest(path=path):
+                for requirement in (
+                    "boolean `error.retryable`", "only `true`", "same-parameter retry",
+                    "bounded backoff", "confirming failure", "authorization for",
+                    "`false`", "HTTP 500, `busy`, or error text", "original `task_id`",
+                    "successful retry is billed normally",
+                    "exactly one", "`audio_id`", "`persona_id`",
+                ):
+                    self.assertIn(requirement.lower(), text.lower())
+        text = read_skill("suno-music")
+        self.assertIn("actual `image_url`", text)
+        self.assertIn("optional `image_large_url`", text)
+        self.assertIn("Do not construct either URL", text)
+
+
+class GeminiCompatibleProtocolTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = read_skill("ai-chat").split("## Gemini through Responses and Messages\n", 1)[1]
+        cls.text = cls.text.split("## Kimi Chat Completions\n", 1)[0]
+
+    def test_examples_keep_route_specific_payloads(self):
+        responses, messages = json_examples(self.text)
+        self.assertEqual(responses, {"model": "gemini-4-neon", "input": "Reply OK only", "store": False})
+        self.assertEqual(messages, {"model": "gemini-3.8-flash", "max_tokens": 1024,
+                                   "messages": [{"role": "user", "content": "Reply OK only"}]})
+        self.assertEqual(re.findall(r"^POST (/[^\n]+)$", self.text, re.M),
+                         ["/v1/responses", "/v1/messages"])
+        for model in ("gemini-3.8-flash", "gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"):
+            self.assertIn(f"`{model}`", self.text)
+
+    def test_history_tools_streams_and_usage_remain_protocol_specific(self):
+        for requirement in (
+            "same AceDataCloud Bearer token", "`output_text`", "`response.output_text.delta`",
+            "omit `previous_response_id`", "omit `store` or set it to `false`",
+            "complete output items", "`function_call_output`", "matching `call_id`",
+            "Do not assume server-side response storage", "through `message_stop`",
+            "complete assistant `content` unchanged", "`tool_result`", "`tool_use_id`",
+            "`usage.input_tokens` / `usage.output_tokens`", "do not infer Count Tokens",
+        ):
+            self.assertIn(requirement, self.text)
+        self.assertNotIn('"output":', self.text)
+        self.assertNotIn('"usage":', self.text)
+
+    def test_authorization_examples_use_environment_placeholders(self):
+        headers = re.findall(r"Authorization: Bearer ([^\s\"']+)", read_skill("ai-chat"))
+        self.assertTrue(headers)
+        self.assertTrue(all(value == "$ACEDATACLOUD_API_TOKEN" for value in headers))
+
+
+class ConversationPersistenceProcedureTests(unittest.TestCase):
+    def test_stateful_does_not_disable_saving_and_compaction_preserves_originals(self):
+        text = read_skill("ai-chat").split("### Long conversations and saved history\n", 1)[1]
+        text = text.split("## Scheduled Agent Tasks\n", 1)[0]
+        for requirement in (
+            "`stateful` defaults to `true`", "does not prevent this turn from being saved",
+            "not suitable for paused tool flows", "not the saved original messages",
+            'action:"retrieve"', "read the relevant original text", "rather than using a summary",
+            "does not restore messages already lost", "not permission to delete client history",
+            "413 `conversation_storage_limit`", "503 `context_compaction_failed`",
+            "already-completed tool operations may still be effective",
+            "before repeating generation or publication", "500 `conversation_persist_failed`",
+            "retrieve the same conversation ID", "`done` event follows final persistence",
+            "inspect `terminal_reason`", "`error` ends the stream without a successful `done`",
+            "`[DONE]` means transport ended",
+        ):
+            self.assertIn(requirement, text)
+
+
+class KeyOnboardingProcedureTests(unittest.TestCase):
+    def test_shared_first_run_copies_general_key_and_omits_create_screenshot(self):
+        for path, end in (
+            ("README.md", "### Optional: create a dedicated credential"),
+            ("skills/_shared/authentication.md", "## Optional dedicated credential"),
+            ("clawhub/api-guide/SKILL.md", "## Optional: create a dedicated credential"),
+            ("skills/suno-music/README.md", "## Optional dedicated credential"),
+            ("skills/suno-music/readme.zh-CN.md", "## 可选：独立凭证"),
+        ):
+            text = (ROOT / path).read_text()
+            with self.subTest(path=path):
+                self.assertIn("get-api-key-en.png", text)
+                self.assertNotIn("create-api-key-en.png", text)
+                self.assertIn("/documents/platform-credential-create", text)
+                self.assertNotIn("Manage Keys → Create", text.split(end, 1)[0])
+                self.assertIn("Manage Keys → Create", text.split(end, 1)[1])
+                self.assertNotIn("docs.acedata.cloud", text)
+
+    def test_credentials_procedure_does_not_promise_creation_only_visibility(self):
+        text = read_skill("acedatacloud").split("### API keys / credentials", 1)[1].split("### Orders", 1)[0]
+        self.assertIn("Current list/detail responses can also contain plaintext tokens", text)
+        self.assertIn("do not rely on that behavior or log those responses", text)
+        self.assertNotIn("shown in full only at creation", text)
 
 
 if __name__ == "__main__":
