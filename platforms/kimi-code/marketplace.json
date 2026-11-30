@@ -41,6 +41,38 @@
       "version": "0.1.0",
       "source": "https://github.com/AceDataCloud/SunoKimiCode/releases/download/v0.1.0/SunoKimiCode-0.1.0.zip",
       "sha256sum": "32b90b53241c3768fb7b39f273bc42268cc8f16336612351d595b3e6d3e0826d"
+    },
+    {
+      "id": "veo-by-ace",
+      "displayName": "Veo by Ace Data Cloud",
+      "version": "0.1.0",
+      "description": "Create Veo videos from text or frames and retrieve the original task.",
+      "source": "https://github.com/AceDataCloud/VeoKimiCode/releases/download/v0.1.0/VeoKimiCode-0.1.0.zip",
+      "sha256sum": "5c510eee30739426056b1e482ac3f0232f464ad4bf3d5711c21e41678788c011"
+    },
+    {
+      "id": "google-search-by-ace",
+      "displayName": "Google Search by Ace Data Cloud",
+      "version": "0.1.0",
+      "description": "Search Google for web results with source URLs and snippets.",
+      "source": "https://github.com/AceDataCloud/GoogleSearchKimiCode/releases/download/v0.1.0/GoogleSearchKimiCode-0.1.0.zip",
+      "sha256sum": "7ae0ad7ed26a9e97e95f24fbcf0e0a906c6146078bed7fe4eba10c691288cb3d"
+    },
+    {
+      "id": "seedream-by-ace",
+      "displayName": "Seedream by Ace Data Cloud",
+      "version": "0.1.0",
+      "description": "Generate or edit Seedream images, decompose layers, and retrieve the original task.",
+      "source": "https://github.com/AceDataCloud/SeedreamKimiCode/releases/download/v0.1.0/SeedreamKimiCode-0.1.0.zip",
+      "sha256sum": "7bcef04dd40a092dd53e443d792b28c0e4b3222db87a57a3cc6e34198e7a927f"
+    },
+    {
+      "id": "wan-by-ace",
+      "displayName": "Wan by Ace Data Cloud",
+      "version": "0.1.0",
+      "description": "Generate Wan videos with text, frames, or references and retrieve the original task.",
+      "source": "https://github.com/AceDataCloud/WanKimiCode/releases/download/v0.1.0/WanKimiCode-0.1.0.zip",
+      "sha256sum": "36a206bf4f1a682e601f4baa0231982d744f0a16e36da3c51cd996d69c4e7428"
     }
   ]
 }
