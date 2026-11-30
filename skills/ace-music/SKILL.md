@@ -9,7 +9,7 @@ metadata:
 
 # ACE Music
 
-Create a song group from an idea or supplied lyrics. Read [authentication](../_shared/authentication.md) for credential setup and account access. Check the caller's [current service price](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4) before submitting. Lyrics generation is a separate priced operation; task lookup is free and authenticated.
+Create a song group from an idea or supplied lyrics. Read [authentication](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/authentication.md) for credential setup and account access. Check the caller's [current service price](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4) before submitting. Lyrics generation is a separate priced operation; task lookup is free and authenticated.
 
 ## Choose a workflow
 
@@ -107,7 +107,7 @@ Send `POST /acemusic/lyrics` with `{"prompt":"A song about returning home","styl
 
 ## Retrieve the original task
 
-Read [async task guidance](../_shared/async-tasks.md), with these ACE Music group-state rules taking precedence over generic URL-based completion checks:
+Read [async task guidance](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/async-tasks.md), with these ACE Music group-state rules taking precedence over generic URL-based completion checks:
 
 ```bash
 curl --request POST https://api.acedata.cloud/acemusic/tasks \
