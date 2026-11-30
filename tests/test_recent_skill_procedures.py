@@ -369,10 +369,12 @@ class RechargeCardProcedureTests(unittest.TestCase):
         text = " ".join(read_skill("ace-recharge-card").split())
         for requirement in (
             "Neither the price nor the buyer's Envar wallet balance is the card's face value",
-            "1, 100, 500, 1000 and 5000 Credits",
+            "Universal card issuance supports 1, 100, 500, 1000 and 5000 Credits",
+            "Coding Plan cards support 200 or 1,000 Credits", "add 30 days of validity",
+            "Keep Coding Plan stock separate from universal cards",
             "does not promise that every denomination", "configured value",
             "original purchase order's private delivery", "not to paste it into chat",
-            "**Applications**", "**Redeem card**", "redemption is not enabled for that site",
+            "**Balance Management**", "console sidebar", "**Redeem card**",
             "credited amount, redemption", "new Credits balance",
             "redeemed only once", "does not enable automatic recharge",
             "Never request the full code for support", "last four characters",
@@ -1204,6 +1206,26 @@ class GeminiAudioProcedureTests(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, self.text)
         self.assertNotIn('"responseModalities": ["AUDIO"]', self.text)
+
+    def test_gemini_four_native_pricing_keeps_protocol_and_actual_usage_boundaries(self):
+        text = self.text.split("### Gemini 4 native pricing\n", 1)[1]
+        text = text.split("### Thinking summaries and multi-turn history\n", 1)[0]
+        for model in ("gemini-4-argon", "gemini-4-carbon", "gemini-4-hydrogen", "gemini-4-neon"):
+            self.assertIn(f"`{model}`", text)
+        for requirement in (
+            "both `generateContent` and `streamGenerateContent`", "native-interface pricing",
+            "not an assumed Chat Completions/Responses/Messages rate", "maximum package's Credits exchange rate",
+            "input, output and cache-read unit prices are 70%", "Google Gemini API Standard",
+            "account usage discounts apply separately", "promotional through November 30, 2026",
+            "`thoughtsTokenCount` is billed as output", "`cachedContentTokenCount` is a subset of input",
+            "`toolUsePromptTokenCount` is an additional input billing dimension",
+            "`usage.cost` when present", "optional cost preview", "not a guaranteed field or the final bill",
+            "retain the successful model result and check usage records", "not a fabricated zero charge",
+            "https://platform.acedata.cloud/models",
+            "https://platform.acedata.cloud/documents/gemini-generate-content-api",
+        ):
+            self.assertIn(requirement, text)
+        self.assertNotIn("```", text)
 
     def test_summary_default_and_opt_in_are_separate_from_internal_thinking(self):
         example, = json_examples(self.text)
@@ -2136,6 +2158,69 @@ class GeminiCompatibleProtocolTests(unittest.TestCase):
         headers = re.findall(r"Authorization: Bearer ([^\s\"']+)", read_skill("ai-chat"))
         self.assertTrue(headers)
         self.assertTrue(all(value == "$ACEDATACLOUD_API_TOKEN" for value in headers))
+
+
+class ConversationManagementProcedureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = read_skill("ai-chat").split("### Manage saved conversations without model calls\n", 1)[1]
+        cls.text = cls.text.split("### Long conversations and saved history\n", 1)[0]
+
+    def test_management_examples_omit_generation_fields_and_keep_endpoint_shapes(self):
+        examples = [json.loads(body) for body in re.findall(r'`(\{"action":[^`]+\})`', self.text)]
+        self.assertEqual([body["action"] for body in examples], [
+            "retrieve", "retrieve_batch", "retrieve_batch", "update", "delete", "share", "unshare",
+        ])
+        for body in examples:
+            with self.subTest(body=body):
+                self.assertNotIn("model", body)
+                self.assertNotIn("question", body)
+                if body["action"] != "retrieve_batch":
+                    self.assertEqual(body["id"], "CONVERSATION_ID")
+        self.assertEqual(examples[1], {"action": "retrieve_batch", "offset": 0, "limit": 20})
+        self.assertEqual(examples[2], {"action": "retrieve_batch", "ids": ["CONVERSATION_ID"]})
+        self.assertEqual(examples[3]["title"], "Project discussion")
+        self.assertNotIn("messages", examples[3])
+
+    def test_free_actions_and_result_fields_do_not_leak_between_versions(self):
+        rows = [line for line in self.text.splitlines() if line.startswith("| `POST")]
+        v2, v1 = rows
+        for action in ("retrieve", "retrieve_batch", "update", "delete"):
+            self.assertIn(f"`{action}`", v1)
+            self.assertIn(f"`{action}`", v2)
+        for action in ("share", "unshare"):
+            self.assertIn(f"`{action}`", v2)
+            self.assertNotIn(f"`{action}`", v1)
+        for field in ("total", "success", "share_id", "shared_at"):
+            self.assertIn(f"`{field}`", v2)
+            self.assertNotIn(f"`{field}`", v1)
+        for field in ("count", "deleted"):
+            self.assertIn(f"`{field}`", v1)
+            self.assertNotIn(f"`{field}`", v2)
+        for requirement in (
+            "case-sensitive", "**0 Credits**", "neither `model` nor `question`",
+            "omitting `action` or sending `chat` still uses the selected model's pricing",
+            "does not bypass ownership, access or key restrictions",
+            "does not make model calls or other endpoints free",
+            "v1 requires at least one of `ids`, `user_id` or `application_id`",
+            "Do not send v1 `ids` as a v2 filter", "summaries omit `messages`",
+        ):
+            self.assertIn(requirement, self.text)
+
+    def test_changes_and_public_snapshots_require_confirmation_and_real_results(self):
+        for requirement in (
+            "endpoint that saved the conversation", "actual returned conversation `id`, not a task ID",
+            "replaces the complete history, not a patch", "retrieve first",
+            "obtain confirmation before overwriting", "permanent deletion",
+            "V2 only", "creates or refreshes a **public read-only snapshot**",
+            "obtain explicit confirmation to publish", "do not share secrets or sensitive history",
+            "Retain the returned `share_id` and `shared_at`", "do not invent a public URL",
+            "Revoke with", "check `success`", "Do not offer `share`/`unshare` on v1",
+            "https://platform.acedata.cloud/documents/aichat2-conversations-integration",
+        ):
+            self.assertIn(requirement, self.text)
+        self.assertNotIn("```", self.text)
+        self.assertIn("free management and confirmed public snapshot sharing", (ROOT / "README.md").read_text())
 
 
 class ConversationPersistenceProcedureTests(unittest.TestCase):

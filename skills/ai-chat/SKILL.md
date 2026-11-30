@@ -260,6 +260,12 @@ POST /v1/models/gemini-3.5-flash:generateContent
 
 For streaming, send the same native body to `POST /v1/models/{model}:streamGenerateContent?alt=sse` and consume SSE events. Audio output, built-in tools (`codeExecution`, `googleSearch`, `urlContext`) and explicit context caching (`cachedContent`) have no uniform availability guarantee: use the selected model's actual response and surface errors rather than promising support or assuming those fields always return 400.
 
+### Gemini 4 native pricing
+
+For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, both `generateContent` and `streamGenerateContent` use native-interface pricing, not an assumed Chat Completions/Responses/Messages rate. At the maximum package's Credits exchange rate, input, output and cache-read unit prices are 70% of the corresponding Google Gemini API Standard prices; account usage discounts apply separately. Argon and Carbon's reference Standard rate is promotional through November 30, 2026. Check [current platform pricing](https://platform.acedata.cloud/models) rather than extending that promotion or converting a reference USD price into an account charge.
+
+Read actual `usageMetadata`: `thoughtsTokenCount` is billed as output alongside visible output, `cachedContentTokenCount` is a subset of input rather than extra input, and reported `toolUsePromptTokenCount` is an additional input billing dimension. Read the normalized `usage.cost` when present; it is an optional cost preview, not a guaranteed field or the final bill. If absent, retain the successful model result and check usage records, not a fabricated zero charge. See the [native Gemini API guide](https://platform.acedata.cloud/documents/gemini-generate-content-api).
+
 ### Thinking summaries and multi-turn history
 
 1. `generationConfig.thinkingConfig.includeThoughts` defaults to `false`. Omit it or send boolean `false` to suppress `thought: true` text in both JSON and SSE responses while keeping normal answers. Set it to boolean `true` only when a thinking summary is needed; summary output is not guaranteed even then.
@@ -354,8 +360,8 @@ Useful parameters:
 
 | Parameter | Type | Description |
 |-----------|------|-------------|
-| `action` | string | `chat`, `retrieve`, `retrieve_batch`, `update`, `delete` |
-| `model` | string | Model name |
+| `action` | string | Case-sensitive: `chat`, `retrieve`, `retrieve_batch`, `update`, `delete`, `share`, `unshare` |
+| `model` | string | Required for `chat`; optional retrieval filter |
 | `question` | string | Simple text prompt |
 | `message` | string or array | Multimodal content using `text`, `image_url`, or `file_url` items |
 | `stateful` | boolean | Load and continue saved history (default `true`); `false` skips loading, not saving this turn |
@@ -370,6 +376,23 @@ Useful parameters:
 | `callback_url` / `async` | string / boolean | Async execution |
 
 Set `max_turns` deliberately for the expected tool chain. Each iteration is a model call, not a history-retention setting; `max_turns: 1` requests a single answer without tool calls. Omitting it allows up to 500 iterations, not a guarantee that all will run.
+
+### Manage saved conversations without model calls
+
+Use the same service Bearer token and the endpoint that saved the conversation. These exact, case-sensitive management actions cost **0 Credits** and need neither `model` nor `question`; omitting `action` or sending `chat` still uses the selected model's pricing. Free billing does not bypass ownership, access or key restrictions, and does not make model calls or other endpoints free.
+
+| Endpoint | Free actions | Result fields |
+|----------|--------------|---------------|
+| `POST /aichat2/conversations` | `retrieve`, `retrieve_batch`, `update`, `delete`, `share`, `unshare` | Retrieve: saved document with `messages`; batch: `items` summaries and `total`; share: `id`, `share_id`, `shared_at`; update/delete/unshare: `id`, `success` |
+| `POST /aichat/conversations` | `retrieve`, `retrieve_batch`, `update`, `delete` | Retrieve: saved document with `messages`; batch: `items` and `count`; update: `id`, `title`, `messages`; delete: `id`, `deleted` |
+
+1. Reuse an actual returned conversation `id`, not a task ID. For either endpoint, send `{"action":"retrieve","id":"CONVERSATION_ID"}` to read its saved history. Inspect actual fields; do not interpret a v1 `deleted` response as v2 `success` or a v2 `total` as v1 `count`.
+2. For v2 listing, send `{"action":"retrieve_batch","offset":0,"limit":20}`. Optional filters are `user_id`, `application_id`, `model_group` and `model`; summaries omit `messages`, so retrieve the selected ID for history. For v1 batch retrieval, send `{"action":"retrieve_batch","ids":["CONVERSATION_ID"]}`; v1 requires at least one of `ids`, `user_id` or `application_id`. Do not send v1 `ids` as a v2 filter.
+3. For an authorized title change, send `{"action":"update","id":"CONVERSATION_ID","title":"Project discussion"}`. `messages` replaces the complete history, not a patch: retrieve first, preserve its returned message format and obtain confirmation before overwriting it. V2 validates folded tool-content message structure; do not convert it to OpenAI chat messages.
+4. Obtain explicit confirmation before permanent deletion, then send `{"action":"delete","id":"CONVERSATION_ID"}`. Check the endpoint-specific result before reporting success.
+5. V2 only: `{"action":"share","id":"CONVERSATION_ID"}` creates or refreshes a **public read-only snapshot**. Review the saved content and obtain explicit confirmation to publish it first; do not share secrets or sensitive history. Retain the returned `share_id` and `shared_at`; do not invent a public URL. Revoke with `{"action":"unshare","id":"CONVERSATION_ID"}` and check `success`. Do not offer `share`/`unshare` on v1.
+
+For details, see the [v2 integration guide](https://platform.acedata.cloud/documents/aichat2-conversations-integration) and [v1 API](https://platform.acedata.cloud/documents/aichat-conversations). Check [current model pricing](https://platform.acedata.cloud/models) before any new chat call.
 
 ### Long conversations and saved history
 
@@ -493,5 +516,5 @@ POST /aichat2/scheduled-tasks
 - OpenAI-compatible routes under `/openai/*` retain public aliases `/v1/chat/completions`, `/v1/responses`, and `/v1/embeddings`. For clients that append `/chat/completions`, use Base URL `https://api.acedata.cloud/v1` (not `/openai/v1`); the SDK example above keeps the existing `/openai` base.
 - `POST /aichat2/conversations` is the recommended stateful endpoint; `POST /aichat/conversations` remains for legacy clients.
 - `message` on `/aichat2/conversations` can be multimodal (`text`, `image_url`, `file_url`); plain `question` still works for simple text prompts.
-- `action` on `/aichat2/conversations` is not chat-only — it also supports `retrieve`, `retrieve_batch`, `update`, and `delete`.
+- Conversation management is action-scoped and free: v2 supports `retrieve`, `retrieve_batch`, `update`, `delete`, `share`, and `unshare`; v1 supports only the first four. Sharing publishes a public snapshot and requires confirmation.
 - Free-tier model variants such as `gpt-5.5:free` are documented on `/openai/chat/completions`.

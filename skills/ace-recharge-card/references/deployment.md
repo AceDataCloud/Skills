@@ -36,8 +36,10 @@ payment. Refunds use the existing Envar order-review process.
 2. Save config with `envar_origin`, `agent_id`, `service_id`, `revision_id`,
    `digest`, `credits` and `amount` (`"1000000"` for $1). The card denomination
    must equal the actual issued Credits value. Neither config nor prompts
-   contain keys. For Coding Plan use "card_kind": "coding", 1,000 Credits, and
-   a separate new inventory volume. The broker binds each volume to one card type.
+   contain keys. For Coding Plan use `"card_kind": "coding"`, set `credits` to
+   `200` or `1000` to match the issued batch and immutable service revision, and use
+   a separate new inventory volume. The broker binds each volume to one card type;
+   allocation must match the configured denomination, never substitute another value.
    Keep `envar-token` and a random `tool-token` in the named Secret.
 3. Run `operator/render.py` with the config, namespace, unique name, exact receiver pod
    label and a verified digest-pinned Python image. Inspect then apply the

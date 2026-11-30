@@ -31,15 +31,17 @@ buyer's private Envar order. The tool returns only a receipt:
 Do not open inventory, reporting credentials or other buyers' orders. Card value
 is in Ace Credits; the Envar service price is in USD. Neither the price nor the
 buyer's Envar wallet balance is the card's face value. Use the published service's
-values rather than treating those units as interchangeable. Issuance supports
-1, 100, 500, 1000 and 5000 Credits; this does not promise that every denomination
+values rather than treating those units as interchangeable. Universal card issuance
+supports 1, 100, 500, 1000 and 5000 Credits. Coding Plan cards support 200 or 1,000
+Credits, credit only Coding Plan and add 30 days of validity: from redemption for
+new/expired applications, or extending the current expiry for active ones. Keep
+Coding Plan stock separate from universal cards; this does not promise that every denomination
 is stocked by this seller or let buyer text change the configured value.
 
 If the buyer needs redemption help, direct them to copy the digital code from
 the original purchase order's private delivery, not to paste it into chat.
-They should sign in to the intended Ace Data Cloud account, open **Applications**,
-and choose **Redeem card** on the universal Credits card. If the button is
-absent, redemption is not enabled for that site; do not promise a workaround.
+They should sign in to the intended Ace Data Cloud account, open **Balance Management**
+in the console sidebar, and choose **Redeem card**.
 Enter the complete code and confirm, then check the credited amount, redemption
 time and new Credits balance. Each code can be redeemed only once; this does
 not enable automatic recharge. Never request the full code for support; use

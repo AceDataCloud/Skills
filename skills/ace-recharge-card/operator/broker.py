@@ -75,7 +75,7 @@ class Inventory:
                 if (
                     type(card["credits"]) is not int
                     or card["credits"] <= 0
-                    or (self.kind == "coding" and card["credits"] != 1000)
+                    or (self.kind == "coding" and card["credits"] not in (200, 1000))
                 ):
                     raise Rejected("invalid_inventory_amount")
                 expiry = (
@@ -133,15 +133,14 @@ class Inventory:
             balance = "Coding Plan Credits" if self.kind == "coding" else "Credits"
             if self.kind == "coding":
                 instructions = (
-                    "2. Open **Applications** and choose **Redeem card**.\n\n"
+                    "2. Open **Balance Management** in the console sidebar and choose **Redeem card**.\n\n"
                     "The code credits your Coding Plan application and adds 30 days to its validity. "
                     "For a new or expired application, those 30 days start at redemption. "
                     "Review the Coding Plan balance and expiry after redeeming.\n\n"
                 )
             else:
                 instructions = (
-                    "2. Open **Applications**, find your universal Credits card, and choose **Redeem card**. "
-                    "If the button is absent, redemption is not enabled for that site.\n"
+                    "2. Open **Balance Management** in the console sidebar and choose **Redeem card**.\n"
                 )
             delivery = (
                 f"# Your Ace Data Cloud {title}\n\n"
