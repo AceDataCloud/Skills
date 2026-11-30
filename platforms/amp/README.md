@@ -10,6 +10,10 @@ Independent service Skills use Amp's [native Skill + MCP mechanism](https://ampc
 | HappyHorse by Ace Data Cloud | `happyhorse-by-acedatacloud` | [English](skills/happyhorse-by-acedatacloud/README.md) · [中文](skills/happyhorse-by-acedatacloud/README.zh-CN.md) |
 | GPT Image by Ace Data Cloud | `gpt-image-by-acedatacloud` | [English](skills/gpt-image-by-acedatacloud/README.md) · [中文](skills/gpt-image-by-acedatacloud/README.zh-CN.md) |
 | Nano Banana by Ace Data Cloud | `nano-banana-by-acedatacloud` | [English](skills/nano-banana-by-acedatacloud/README.md) · [中文](skills/nano-banana-by-acedatacloud/README.zh-CN.md) |
+| Veo by Ace Data Cloud | `veo-by-acedatacloud` | [English](skills/veo-by-acedatacloud/README.md) · [中文](skills/veo-by-acedatacloud/README.zh-CN.md) |
+| Google Search (SERP) by Ace Data Cloud | `serp-by-acedatacloud` | [English](skills/serp-by-acedatacloud/README.md) · [中文](skills/serp-by-acedatacloud/README.zh-CN.md) |
+| Seedream by Ace Data Cloud | `seedream-by-acedatacloud` | [English](skills/seedream-by-acedatacloud/README.md) · [中文](skills/seedream-by-acedatacloud/README.zh-CN.md) |
+| Wan by Ace Data Cloud | `wan-by-acedatacloud` | [English](skills/wan-by-acedatacloud/README.md) · [中文](skills/wan-by-acedatacloud/README.zh-CN.md) |
 
 Source PR and official amp-contrib contribution are separate stages. Amp's official curated repo supports `amp skill add ampcode/amp-contrib/<skill-name>`; these entries are proposals until accepted. Project/local installs are not official distribution evidence.
 

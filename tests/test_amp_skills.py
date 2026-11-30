@@ -30,8 +30,16 @@ class AmpServiceSkillTests(unittest.TestCase):
                 listing = json.loads((folder / "listing.json").read_text())
                 self.assertEqual(server["includeTools"], listing["tool_names"])
                 self.assertEqual(len(server["includeTools"]), len(set(server["includeTools"])))
-                self.assertIn(listing["generation_tool"], server["includeTools"])
-                self.assertIn(listing["poll_tool"], server["includeTools"])
+                if listing["read_only_tool"] is not None:
+                    self.assertIn(listing["read_only_tool"], server["includeTools"])
+                if listing["category"] == "search":
+                    self.assertIn(listing["search_tool"], server["includeTools"])
+                    self.assertIsNotNone(listing["read_only_tool"])
+                    self.assertNotIn("poll_tool", listing)
+                    self.assertNotIn("poll_argument", listing)
+                else:
+                    self.assertIn(listing["generation_tool"], server["includeTools"])
+                    self.assertIn(listing["poll_tool"], server["includeTools"])
                 self.assertNotIn("*", "".join(server["includeTools"]))
                 self.assertNotIn("command", server)
                 self.assertTrue((folder / "LICENSE").is_file())
@@ -58,7 +66,8 @@ class AmpServiceSkillTests(unittest.TestCase):
                 self.assertNotRegex(tool, r"chat|speech|embedding|response|realtime|voice")
         listing = json.loads((AMP / "skills/gpt-image-by-acedatacloud/listing.json").read_text())
         self.assertEqual(listing["poll_argument"], "id")
-        for other in ["ace-music", "suno", "seedance", "happyhorse", "nano-banana"]:
+        for other in ["ace-music", "suno", "seedance", "happyhorse", "nano-banana",
+                      "veo", "seedream", "wan"]:
             listing = json.loads((AMP / "skills" / (other + "-by-acedatacloud") / "listing.json").read_text())
             self.assertEqual(listing["poll_argument"], "task_id")
 
