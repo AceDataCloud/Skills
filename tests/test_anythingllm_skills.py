@@ -1,9 +1,10 @@
-"""Exercise the two independently installed AnythingLLM native skills."""
+"""Exercise independently installed AnythingLLM native skills."""
 
 import json
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,11 @@ class AnythingLLMSkillTests(unittest.TestCase):
         expected = {
             "acedatacloud-google-search": "Google Search",
             "acedatacloud-suno": "Suno",
+            "acedatacloud-gpt-image": "GPT Image",
+            "acedatacloud-ace-music": "ACE Music",
+            "acedatacloud-nano-banana": "Nano Banana",
+            "acedatacloud-seedance": "Seedance",
+            "acedatacloud-veo": "Veo",
         }
         self.assertEqual({folder.name for folder in SKILLS.iterdir()}, set(expected))
         for name, title in expected.items():
@@ -56,7 +62,11 @@ class AnythingLLMSkillTests(unittest.TestCase):
                     self.assertEqual(query["utm_campaign"], ["evergreen"])
                     self.assertNotIn("token", query)
                 if source == "anythingllm":
-                    self.assertIn("_assets/icon.", text)
+                    self.assertRegex(text, r"!\[[^\]]+\]\(https://[^)]+\.(?:png|jpe?g)\)")
+
+    def test_media_bundles_match_author_sources(self):
+        build = ROOT.parent.parent / "scripts" / "build_anythingllm_media.py"
+        subprocess.run([sys.executable, str(build), "--check"], check=True, timeout=15)
 
     @unittest.skipUnless(shutil.which("node"), "Node.js is required to exercise the JavaScript handlers")
     def test_handlers_use_one_scoped_request_and_preserve_task_state(self):
@@ -65,6 +75,7 @@ class AnythingLLMSkillTests(unittest.TestCase):
             for path in SKILLS.glob("*/handler.js"):
                 shutil.copyfile(path, temp / f"{path.parent.name}.cjs")
             subprocess.run(["node", "-e", NODE_CASES], cwd=temp, check=True, timeout=30)
+            subprocess.run(["node", "-e", MEDIA_CASES], cwd=temp, check=True, timeout=30)
 
 
 NODE_CASES = r"""
@@ -117,6 +128,69 @@ async function run() {
   assert.equal(requests.length, 6);
   assert.ok(requests.every(([, , request]) => request.method === 'POST' && request.redirect === 'error' &&
     request.headers.Authorization === 'Bearer offline-fixture' && request.signal instanceof AbortSignal));
+}
+run().catch((error) => { console.error(error); process.exitCode = 1; });
+"""
+
+
+MEDIA_CASES = r"""
+const assert = require('node:assert/strict');
+const names = ['gpt-image', 'ace-music', 'nano-banana', 'seedance', 'veo'];
+const runtime = Object.fromEntries(names.map(name => [name, require(`./acedatacloud-${name}.cjs`).runtime.handler]));
+let approved = true;
+const context = {runtimeArgs: {ACEDATACLOUD_API_TOKEN: 'offline-fixture'},
+  super: {requestToolApproval: async () => ({approved})},
+  requestToolApproval: async () => ({approved})};
+const task_id = '00000000-0000-4000-8000-000000000001';
+const assets = 'https://example.test/media';
+const calls = [];
+let response;
+global.fetch = async (url, options) => {
+  calls.push([url, JSON.parse(options.body), options]);
+  return new Response(JSON.stringify(response));
+};
+const invoke = async (name, args) => JSON.parse(await runtime[name].call(context, args));
+async function run() {
+  const starts = [
+    ['gpt-image', 'generate', '/openai/images/generations', {model: 'gpt-image-2.6', prompt: 'fixture'}],
+    ['ace-music', 'audio', '/acemusic/audios', {action: 'generate', model: 'acemusic-v1.1', prompt: 'fixture'}],
+    ['nano-banana', 'edit', '/nano-banana/images', {model: 'nano-banana', prompt: 'fixture', image_urls: [assets]}],
+    ['seedance', 'generate', '/seedance/videos', {model: 'doubao-seedance-2-0-260128', content: [{type: 'text', text: 'fixture'}]}],
+    ['veo', 'video', '/veo/videos', {action: 'text2video', model: 'veo31', prompt: 'fixture'}],
+  ];
+  for (const [name, operation, path, body] of starts) {
+    const request_json = JSON.stringify(body);
+    const before = calls.length;
+    assert.match((await invoke(name, {operation, request_json, confirm_paid: 'true'})).error, /confirm_paid/);
+    assert.equal(calls.length, before);
+    response = {task_id, success: true};
+    assert.deepEqual(await invoke(name, {operation, request_json, confirm_paid: true}), {task_id, status: 'submitted'});
+    assert.equal(calls.length, before + 1);
+    assert.equal(calls.at(-1)[0], `https://api.acedata.cloud${path}`);
+    assert.equal(calls.at(-1)[1].async, true);
+    assert.equal(calls.at(-1)[2].headers.Authorization, 'Bearer offline-fixture');
+  }
+  const before = calls.length;
+  approved = false;
+  assert.match((await invoke('veo', {operation: 'video', request_json: '{"action":"get1080p","video_id":"fixture"}', confirm_paid: true})).error, /did not approve/);
+  const noApprovalChannel = {...context, super: {}};
+  assert.match(JSON.parse(await runtime.veo.call(noApprovalChannel, {operation: 'video', request_json: '{"action":"get1080p","video_id":"fixture"}', confirm_paid: true})).error, /interactive tool approval/);
+  approved = true;
+  assert.match((await invoke('gpt-image', {operation: 'generate', request_json: '{"model":"gpt-4.1","prompt":"fixture"}', confirm_paid: true})).error, /GPT Image model/);
+  assert.match((await invoke('gpt-image', {operation: 'generate', request_json: '{"model":"gpt-image-2.6","prompt":"fixture","response_format":"b64_json"}', confirm_paid: true})).error, /url response format/);
+  assert.match((await invoke('ace-music', {operation: 'list_references', request_json: '{"action":"upload"}'})).error, /outside this operation/);
+  assert.equal(calls.length, before);
+  response = {data: {items: [{asset_id: 'fixture-asset', type: 'midi'}]}};
+  assert.deepEqual(await invoke('ace-music', {operation: 'list_references', request_json: '{"page":1}'}),
+    {status: 'succeeded', outputs: [{asset_id: 'fixture-asset', type: 'midi'}]});
+  assert.deepEqual(calls.at(-1).slice(0, 2), ['https://api.acedata.cloud/acemusic/assets', {page: 1, action: 'retrieve'}]);
+  response = {id: task_id, finished_at: 1700000001, request: {model: 'gpt-image-2.6'}, response: {task_id, success: true, data: [{url: assets}]}};
+  assert.deepEqual(await invoke('gpt-image', {task_id}), {task_id, status: 'succeeded', outputs: [{url: assets}]});
+  response.request.model = 'gpt-4.1';
+  assert.match((await invoke('gpt-image', {task_id})).error, /does not identify/);
+  response = {id: task_id, started_at: 1700000000, response: {success: true, data: [{video_url: assets, state: 'pending'}]}};
+  assert.deepEqual(await invoke('veo', {task_id}), {task_id, status: 'pending'});
+  assert.ok(calls.every(([, , options]) => options.redirect === 'error' && options.method === 'POST'));
 }
 run().catch((error) => { console.error(error); process.exitCode = 1; });
 """
