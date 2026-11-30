@@ -1,0 +1,49 @@
+{
+  "schema": "skill-1.0.0",
+  "active": false,
+  "imported": true,
+  "hubId": "acedatacloud-wan",
+  "name": "Wan",
+  "version": "0.1.0",
+  "description": "Look up an existing Wan task, or run an explicitly confirmed product operation.",
+  "author": "Ace Data Cloud",
+  "author_url": "https://github.com/AceDataCloud",
+  "license": "Apache-2.0",
+  "setup_args": {
+    "ACEDATACLOUD_API_TOKEN": {
+      "type": "string",
+      "required": true,
+      "input": {
+        "type": "password",
+        "hint": "Use a raw Ace Data Cloud service key with Wan access."
+      }
+    }
+  },
+  "examples": [
+    {
+      "prompt": "Check the existing Wan task 00000000-0000-4000-8000-000000000001.",
+      "call": "{\"operation\": \"lookup\", \"task_id\": \"00000000-0000-4000-8000-000000000001\", \"request_json\": \"{}\", \"confirm_paid\": false}"
+    }
+  ],
+  "entrypoint": {
+    "file": "handler.js",
+    "params": {
+      "operation": {
+        "type": "string",
+        "description": "Choose one of: lookup, video."
+      },
+      "task_id": {
+        "type": "string",
+        "description": "Original task ID for lookup. Use an empty string for other operations."
+      },
+      "request_json": {
+        "type": "string",
+        "description": "JSON object of the selected operation's documented fields. Use {} for lookup."
+      },
+      "confirm_paid": {
+        "type": "boolean",
+        "description": "Set true only when the user explicitly authorizes this paid operation."
+      }
+    }
+  }
+}

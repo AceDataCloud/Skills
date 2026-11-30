@@ -284,5 +284,206 @@
         "async": true
       }
     }
+  },
+  {
+    "id": "happyhorse",
+    "name": "HappyHorse",
+    "tasks": "/happyhorse/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/happyhorse.json",
+    "icon": "https://cdn.acedata.cloud/e58fce2811.jpg",
+    "operations": {
+      "generate": {
+        "path": "/happyhorse/videos",
+        "fields": [
+          "model",
+          "prompt",
+          "resolution",
+          "ratio",
+          "duration",
+          "watermark",
+          "audio_setting",
+          "seed",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "action": "generate",
+        "async": true
+      },
+      "image_to_video": {
+        "path": "/happyhorse/videos",
+        "fields": [
+          "model",
+          "prompt",
+          "image_url",
+          "resolution",
+          "ratio",
+          "duration",
+          "watermark",
+          "audio_setting",
+          "seed",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "image_url"
+        ],
+        "action": "image_to_video",
+        "async": true
+      },
+      "reference_to_video": {
+        "path": "/happyhorse/videos",
+        "fields": [
+          "model",
+          "prompt",
+          "image_urls",
+          "resolution",
+          "ratio",
+          "duration",
+          "watermark",
+          "audio_setting",
+          "seed",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt",
+          "image_urls"
+        ],
+        "action": "reference_to_video",
+        "async": true
+      },
+      "edit_video": {
+        "path": "/happyhorse/videos",
+        "fields": [
+          "model",
+          "prompt",
+          "video_url",
+          "resolution",
+          "ratio",
+          "duration",
+          "watermark",
+          "audio_setting",
+          "seed",
+          "callback_url",
+          "async"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt",
+          "video_url"
+        ],
+        "action": "video_edit",
+        "async": true
+      }
+    },
+    "usage": "A text-to-video request can use `operation: generate` with `{\"model\":\"happyhorse-1.1-t2v\",\"prompt\":\"A horse at sunrise\"}`. For other workflows select the corresponding model and supply the image or video inputs described in the schema."
+  },
+  {
+    "id": "seedream",
+    "name": "Seedream",
+    "tasks": "/seedream/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/seedream.json",
+    "icon": "https://cdn.acedata.cloud/9egrbn.png",
+    "operations": {
+      "generate": {
+        "path": "/seedream/images",
+        "fields": [
+          "model",
+          "prompt",
+          "size",
+          "sequential_image_generation",
+          "sequential_image_generation_options",
+          "watermark",
+          "output_format",
+          "tools",
+          "optimize_prompt_options",
+          "callback_url",
+          "async",
+          "background"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "async": true
+      },
+      "edit": {
+        "path": "/seedream/images",
+        "fields": [
+          "model",
+          "prompt",
+          "image",
+          "size",
+          "sequential_image_generation",
+          "sequential_image_generation_options",
+          "watermark",
+          "output_format",
+          "tools",
+          "optimize_prompt_options",
+          "callback_url",
+          "async",
+          "background"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt",
+          "image"
+        ],
+        "async": true
+      }
+    },
+    "usage": "A text-to-image request can use `operation: generate` with `{\"model\":\"doubao-seedream-5-5-261028\",\"prompt\":\"A book cover\"}`. For an edit, add an HTTPS image reference. This Skill supports asynchronous image links for generation, edits and image sets. Use the Product API for streaming, Base64 output or layer decomposition."
+  },
+  {
+    "id": "wan",
+    "name": "Wan",
+    "tasks": "/wan/tasks",
+    "guide": "https://docs.acedata.cloud/openapi/wan.json",
+    "icon": "https://cdn.acedata.cloud/a033884259.png",
+    "operations": {
+      "video": {
+        "path": "/wan/videos",
+        "fields": [
+          "audio",
+          "prompt_extend",
+          "action",
+          "resolution",
+          "shot_type",
+          "duration",
+          "prompt",
+          "negative_prompt",
+          "size",
+          "audio_url",
+          "reference_video_urls",
+          "model",
+          "callback_url",
+          "async",
+          "image_url",
+          "media",
+          "ratio",
+          "seed",
+          "watermark"
+        ],
+        "paid": true,
+        "required": [
+          "model",
+          "prompt"
+        ],
+        "async": true
+      }
+    },
+    "usage": "A Wan 2.6 request can use `operation: video` with `{\"model\":\"wan2.6-t2v\",\"action\":\"text2video\",\"prompt\":\"A horse at sunrise\"}`. For Wan 3.0, use `wan3.0-video` and supply `media` for frame or reference input. The model infers the workflow from those media entries."
   }
 ]

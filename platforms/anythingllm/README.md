@@ -11,6 +11,9 @@ Install each skill separately in AnythingLLM Desktop or a self-hosted instance. 
 | Nano Banana | Query tasks and submit confirmed image generation or edits | [Nano Banana](skills/acedatacloud-nano-banana) |
 | Seedance | Query tasks and submit a confirmed video request | [Seedance](skills/acedatacloud-seedance) |
 | Veo | Query tasks and submit confirmed video actions, including supported upscaling | [Veo](skills/acedatacloud-veo) |
+| HappyHorse | Query tasks and submit confirmed text, image, reference or edit video actions | [HappyHorse](skills/acedatacloud-happyhorse) |
+| Seedream | Query tasks and submit confirmed image generation or reference edits | [Seedream](skills/acedatacloud-seedream) |
+| Wan | Query tasks and submit confirmed Wan 2.6 video actions or Wan 3.0 multimodal video | [Wan](skills/acedatacloud-wan) |
 
 ## Install from source
 
@@ -26,6 +29,6 @@ The supported publishing path is the AnythingLLM Hub CLI with `upload --type age
 
 [Community Hub upload](https://docs.anythingllm.com/community-hub/upload) · [Import and verification](https://docs.anythingllm.com/community-hub/faq#verification)
 
-## Maintain the media candidates
+## Maintain the media bundles
 
-The five media bundles use `media-specs.json` and `media-handler.js` in this directory. Regenerate the standalone folders with `python3 scripts/build_anythingllm_media.py` from the repository root. Add `--check` to verify the generated files.
+The generated media bundles use `media-specs.json` and `media-handler.js` in this directory. Regenerate the standalone folders with `python3 scripts/build_anythingllm_media.py` from the repository root. Add `--check` to verify the generated files.
