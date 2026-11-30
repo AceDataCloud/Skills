@@ -48,13 +48,6 @@ curl -X POST https://api.acedata.cloud/suno/audios \
 | `chirp-v6` | Current v6 model |
 | `chirp-v6-wild` | v6 Wild model |
 | `chirp-v6-mini` | v6 Mini model |
-| `chirp-v5-5` | Previous model name, retained for compatibility |
-| `chirp-v5` | High quality |
-| `chirp-v4-5-plus` | Enhanced v4.5 |
-| `chirp-v4-5` | Good balance of quality and speed |
-| `chirp-v4` | Fast, reliable |
-| `chirp-v3-5` | Legacy, stable |
-| `chirp-v3-0` | Legacy |
 
 ## Audio availability precheck (Beta)
 
@@ -209,7 +202,7 @@ For best results follow this multi-step workflow:
 | `replace_section` | Replace a specific time range in a song |
 | `underpainting` | Add accompaniment to an uploaded song |
 | `overpainting` | Add vocals to an uploaded song |
-| `remaster` | Remaster an existing audio |
+| `remaster` | Remaster from the source audio. Pass `audio_id` and an optional `variation_category`. |
 | `mashup` | Blend multiple audio IDs together |
 | `samples` | Add samples to an uploaded song |
 | `inspo` | Generate from 1–4 complete reference audio URLs |
@@ -379,7 +372,7 @@ Default placement preserves playback speed and converts audio duration to beats 
 
 ### Generate, choose, and commit candidates
 
-Projects accept only these public model names: `chirp-v3-5`, `chirp-v4`, `chirp-v4-5`, `chirp-v4-5-plus`, `chirp-v5`, `chirp-v5-5`, `chirp-v6`, `chirp-v6-wild`, `chirp-v6-mini`. An unsupported name returns 400 before submission; an accepted name does not guarantee the selected operation succeeds. Never silently switch models.
+Projects accept only these public model names: `chirp-v6`, `chirp-v6-wild`, `chirp-v6-mini`. An unsupported name returns 400 before submission; an accepted name does not guarantee the selected operation succeeds. Never silently switch models.
 
 ```json
 POST /suno/projects
@@ -392,7 +385,7 @@ For a new track, first add the source audio to the project, then retrieve the co
 
 ```json
 POST /suno/projects
-{"action":"generate_track","id":"PROJECT_ID","version_id":"CURRENT_VERSION_ID","source_audio_id":"AUDIO_ID","render_audio_id":"RENDER_AUDIO_ID","model":"chirp-v5","start_seconds":12,"end_seconds":20,"stem_control_tags":"add Piano","tags":"gentle piano, instrumental","instrumental":true,"vocal_gender":"unspecified","async":true}
+{"action":"generate_track","id":"PROJECT_ID","version_id":"CURRENT_VERSION_ID","source_audio_id":"AUDIO_ID","render_audio_id":"RENDER_AUDIO_ID","model":"chirp-v6","start_seconds":12,"end_seconds":20,"stem_control_tags":"add Piano","tags":"gentle piano, instrumental","instrumental":true,"vocal_gender":"unspecified","async":true}
 ```
 
 `generate_track` always submits two candidates; do not send `batch_size`. `stem_control_tags` is descriptive text, not an enum. `instrumental` defaults to true; use `prompt` for new-track text/lyrics and `vocal_gender` (`f`, `m`, `unspecified`, default `unspecified`) for a preference, not a guaranteed result. Both generation actions accept `tags` and `negative_tags` (default empty strings). Source-second ranges are not output-duration guarantees; inspect each candidate's actual duration. Generation does not add candidates to the project.
