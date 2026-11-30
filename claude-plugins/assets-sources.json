@@ -71,6 +71,12 @@
       "source_url": "https://raw.githubusercontent.com/AceDataCloud/VeoDify/bba7352e46e66b3afd3b038d944003a26436743f/_assets/icon.jpg",
       "source_sha256": "26bf44b131bf91b6e7b4ce1df82925346b7e850583d8f5fa8f449d4350fd5af8",
       "png_sha256": "979759a9f32385645c987909628b56fb2aab658f04d0bd98c266d85b60e8b01c"
+    },
+    {
+      "file": "wan/assets/service-icon.png",
+      "source_url": "https://cdn.acedata.cloud/a033884259.png",
+      "source_sha256": "32d9897f4315f7f57456a47943e9f4567abe55dba10dd2e443617c89062a4aa4",
+      "png_sha256": "32d9897f4315f7f57456a47943e9f4567abe55dba10dd2e443617c89062a4aa4"
     }
   ]
 }

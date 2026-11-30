@@ -271,6 +271,24 @@
       "displayName": "Veo",
       "source": "./claude-plugins/veo",
       "category": "creative"
+    },
+    {
+      "name": "wan",
+      "description": "Create Wan videos from text or reference images and retrieve results through Ace Data Cloud.",
+      "author": {
+        "name": "Ace Data Cloud",
+        "email": "support@acedata.cloud"
+      },
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/claude-plugins/wan",
+      "keywords": [
+        "wan",
+        "video-generation",
+        "image-to-video",
+        "ace-data-cloud"
+      ],
+      "displayName": "Wan",
+      "source": "./claude-plugins/wan",
+      "category": "creative"
     }
   ]
 }

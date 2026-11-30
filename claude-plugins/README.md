@@ -1,6 +1,6 @@
 # Independent Claude Code service plugins
 
-The service entries install independently from the Ace-maintained `acedatacloud-skills` marketplace. Each owns a narrow workflow and connects an existing MCP through a separately configured Ace service token. Existing hosted integrations use HTTP; GPT Image uses the published five-tool stdio profile via pinned uvx package, with no separate hosted URL. They share the maintained API/MCP backend; no worker, model price or provider fallback is copied here.
+The service entries install independently from the Ace-maintained `acedatacloud-skills` marketplace. Each owns a narrow workflow and connects an existing MCP through a separately configured Ace service token. Hosted integrations use HTTP. GPT Image uses the published five-tool stdio profile. Kling, Veo, and Wan launch pinned stdio packages. They share the maintained API/MCP backend; no worker, model price or provider fallback is copied here.
 
 | Service | Plugin / illustrated guide |
 |---|---|
@@ -15,6 +15,7 @@ The service entries install independently from the Ace-maintained `acedatacloud-
 | Seedream | [seedream-by-ace-data-cloud](seedream-by-ace-data-cloud/README.md) |
 | Kling | [kling](kling/README.md) |
 | Veo | [veo](veo/README.md) |
+| Wan | [wan](wan/README.md) |
 
 The five plugins are published on GitHub `main` at source merge `605e92ed` (2026-10-19), version 0.1.0. Normal public Git marketplace clone and five independent native installations were verified with official Claude Code 2.1.303. This is not an Anthropic official-directory listing or a native chat provider. Current Directory Policy §4.B restricts standalone AI media generation absent express written permission. An existing official listing such as Runway is evidence of that entry, not permission for Ace. [Review gates and per-service submission material](submission/README.md) remain separate from source and local-install checks.
 
