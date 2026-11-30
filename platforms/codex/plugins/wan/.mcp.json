@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "wan": {
+      "url": "https://wan.mcp.acedata.cloud/mcp",
+      "bearer_token_env_var": "ACEDATACLOUD_WAN_TOKEN",
+      "enabled_tools": [
+        "wan_list_models",
+        "wan_list_resolutions",
+        "wan_generate_video",
+        "wan_generate_video_from_image",
+        "wan_generate_video_all_in_one",
+        "wan_get_task"
+      ]
+    }
+  }
+}

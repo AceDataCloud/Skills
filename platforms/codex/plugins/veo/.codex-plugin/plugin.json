@@ -1,0 +1,38 @@
+{
+  "name": "veo",
+  "version": "0.1.0",
+  "description": "Create Veo videos from text or authorized reference frames and retrieve the original task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud",
+    "url": "https://github.com/AceDataCloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/codex/plugins/veo",
+  "repository": "https://github.com/AceDataCloud/Skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "veo",
+    "acedatacloud",
+    "creativity"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Veo",
+    "shortDescription": "Veo video and original task lookup",
+    "longDescription": "Create Veo videos from text or authorized reference frames and retrieve the original task.",
+    "developerName": "Ace Data Cloud",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://platform.acedata.cloud/services/veo?utm_source=codex&utm_medium=referral&utm_campaign=evergreen",
+    "defaultPrompt": [
+      "List the Veo models."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "screenshots": []
+  }
+}

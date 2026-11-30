@@ -1,0 +1,56 @@
+{
+  "name": "acedatacloud-codex-services",
+  "interface": {
+    "displayName": "Ace Data Cloud service plugins"
+  },
+  "plugins": [
+    {
+      "name": "veo",
+      "source": {
+        "source": "local",
+        "path": "./plugins/veo"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    },
+    {
+      "name": "google-search",
+      "source": {
+        "source": "local",
+        "path": "./plugins/google-search"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "seedream",
+      "source": {
+        "source": "local",
+        "path": "./plugins/seedream"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    },
+    {
+      "name": "wan",
+      "source": {
+        "source": "local",
+        "path": "./plugins/wan"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

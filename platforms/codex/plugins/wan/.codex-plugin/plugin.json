@@ -1,0 +1,38 @@
+{
+  "name": "wan",
+  "version": "0.1.0",
+  "description": "Create Wan videos with text, frames, or references and retrieve results by original task ID.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud",
+    "url": "https://github.com/AceDataCloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/codex/plugins/wan",
+  "repository": "https://github.com/AceDataCloud/Skills",
+  "license": "Apache-2.0",
+  "keywords": [
+    "wan",
+    "acedatacloud",
+    "creativity"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Wan",
+    "shortDescription": "Wan video and same-task results",
+    "longDescription": "Create Wan videos with text, frames, or references and retrieve results by original task ID.",
+    "developerName": "Ace Data Cloud",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://platform.acedata.cloud/services/wan?utm_source=codex&utm_medium=referral&utm_campaign=evergreen",
+    "defaultPrompt": [
+      "List the Wan models and resolutions."
+    ],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "screenshots": []
+  }
+}

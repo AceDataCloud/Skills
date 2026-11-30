@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "serp": {
+      "url": "https://serp.mcp.acedata.cloud/mcp",
+      "bearer_token_env_var": "ACEDATACLOUD_SERP_TOKEN",
+      "enabled_tools": [
+        "serp_list_countries",
+        "serp_list_languages",
+        "serp_google_search"
+      ]
+    }
+  }
+}

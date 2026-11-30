@@ -313,6 +313,8 @@ Select a service, review its source and permissions, then confirm the installati
 
 ### OpenAI Codex
 
+[Native Codex plugins for Veo, Google Search, Seedream, and Wan](platforms/codex/README.md) can be installed individually from the author catalog.
+
 ```bash
 npx skills add acedatacloud/skills --skill '*' -a codex --yes
 ```
