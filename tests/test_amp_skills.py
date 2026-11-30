@@ -42,6 +42,14 @@ class AmpServiceSkillTests(unittest.TestCase):
                             self.assertTrue(resolved.is_relative_to(folder.resolve()), target)
                             self.assertTrue(resolved.is_file(), target)
 
+    def test_ace_music_skill_tools_are_available_in_the_amp_manifest(self):
+        folder = AMP / "skills" / "ace-music-by-acedatacloud"
+        instructions = (folder / "SKILL.md").read_text()
+        described_tools = set(re.findall(r"`(acemusic_[a-z_]+)`", instructions))
+        configured_tools = json.loads((folder / "mcp.json").read_text())["acemusic-ace"]["includeTools"]
+        self.assertTrue(described_tools)
+        self.assertEqual(described_tools, set(configured_tools))
+
     def test_image_packages_do_not_expose_chat_audio_or_unrelated_tools(self):
         for name in ["gpt-image-by-acedatacloud", "nano-banana-by-acedatacloud"]:
             listing = json.loads((AMP / "skills" / name / "listing.json").read_text())
