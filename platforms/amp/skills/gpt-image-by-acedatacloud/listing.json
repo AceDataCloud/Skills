@@ -14,15 +14,15 @@
   "mcp_package": "mcp-openai-pro",
   "auth_env": "ACEDATACLOUD_API_TOKEN",
   "tool_names": [
-    "openai_list_image_models",
-    "openai_generate_image",
-    "openai_edit_image",
-    "openai_get_task"
+    "gpt_image_list_models",
+    "gpt_image_generate",
+    "gpt_image_edit",
+    "gpt_image_get_task"
   ],
-  "generation_tool": "openai_generate_image",
-  "poll_tool": "openai_get_task",
+  "generation_tool": "gpt_image_generate",
+  "poll_tool": "gpt_image_get_task",
   "poll_argument": "id",
-  "read_only_tool": "openai_list_image_models",
+  "read_only_tool": "gpt_image_list_models",
   "license": "Apache-2.0",
   "listing_status": "source published on 2026-10-19; official directory pending review",
   "official_submission_target": "https://github.com/ampcode/amp-contrib"

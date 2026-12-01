@@ -51,17 +51,17 @@ Official reference from [Amp keybindings](https://ampcode.com/docs/cli/keybindin
 
 For a no-generation check, ask:
 
-> Use GPT Image by Ace Data Cloud only to call openai_list_image_models once. Do not generate media or create a task.
+> Use GPT Image by Ace Data Cloud only to call gpt_image_list_models once. Do not generate media or create a task.
 
-Use `openai_list_image_models` once to inspect the supported choices; this is informational and does not prove API permissions or balance. Amp inference may itself cost usage: do not run an agent turn unless it is covered by your authorized budget/subscription. Command help, file validation and tool discovery do not prove a paid result.
+Use `gpt_image_list_models` once to inspect the supported choices; this is informational and does not prove API permissions or balance. Amp inference may itself cost usage: do not run an agent turn unless it is covered by your authorized budget/subscription. Command help, file validation and tool discovery do not prove a paid result.
 
 ## 5. First requested result, then the same task
 
 When you decide to pay for generation, ask:
 
-> Use GPT Image by Ace Data Cloud to create one image result. First show the current model/parameters and price for my approval. After I approve, submit once with openai_generate_image, save its task ID, and query only that ID with openai_get_task. Do not retry generation while waiting.
+> Use GPT Image by Ace Data Cloud to create one image result. First show the current model/parameters and price for my approval. After I approve, submit once with gpt_image_generate, save its task ID, and query only that ID with gpt_image_get_task. Do not retry generation while waiting.
 
-Treat `finished_at` as terminal, then require `response.success=true` and inspect the image result; failure is terminal too. An empty task object is not success. Return the actual task ID and final media links. Continue `openai_get_task` with its original ID after a timeout; do not rerun the entire generation workflow. Compare the corresponding usage record in Ace with that single request. Credits are not USD; conversion uses your current package price/amount.
+Treat `finished_at` as terminal, then require `response.success=true` and inspect the image result; failure is terminal too. An empty task object is not success. Return the actual task ID and final media links. Continue `gpt_image_get_task` with its original ID after a timeout; do not rerun the entire generation workflow. Compare the corresponding usage record in Ace with that single request. Credits are not USD; conversion uses your current package price/amount.
 
 ## Troubleshooting
 
@@ -77,4 +77,4 @@ Treat `finished_at` as terminal, then require `response.success=true` and inspec
 
 ## Privacy and support
 
-The free Skill connects to `https://openai.mcp.acedata.cloud/mcp`; your chosen inputs and Bearer credential are handled by Ace Data Cloud. API generation uses your Ace account and follows current prices. Review the installed files before sharing them with a workspace; never put a real key in a repository. [MCP implementation](https://github.com/AceDataCloud/OpenAIMCP) · [Support](https://github.com/AceDataCloud/Skills/issues).
+The free Skill connects to `https://gpt-image.mcp.acedata.cloud/mcp`; your chosen inputs and Bearer credential are handled by Ace Data Cloud. API generation uses your Ace account and follows current prices. Review the installed files before sharing them with a workspace; never put a real key in a repository. [MCP implementation](https://github.com/AceDataCloud/OpenAIMCP) · [Support](https://github.com/AceDataCloud/Skills/issues).

@@ -37,11 +37,11 @@ macOS/Linux：`export ACEDATACLOUD_API_TOKEN='YOUR_API_TOKEN'`；PowerShell：`$
 
 来源 [Amp 官方快捷键文档](https://ampcode.com/docs/cli/keybindings)，2026-10-18 下载；原图拍摄日期/版本未注明，不是本服务真实使用图。`page logs` 只是日志，不能当工具入口。真实安装/加载/结果图待既有 Amp 会话验收。
 
-首次仅检查工具，**不生成内容**。可仅查询 openai_list_image_models 的信息；静态信息成功不证明 Key 权限或余额。 Amp 对话推理也可能收费，预算/订阅覆盖确认前只做配置和发现。
+首次仅检查工具，**不生成内容**。可仅查询 gpt_image_list_models 的信息；静态信息成功不证明 Key 权限或余额。 Amp 对话推理也可能收费，预算/订阅覆盖确认前只做配置和发现。
 
 ## 5. 请求一次生成，查询同一任务
 
-由你明确选择模型/参数、接受当前价格后才调用 `openai_generate_image` 一次，保存返回的 task ID。用 `openai_get_task(id="原ID")` 继续查同一任务；pending、超时或提前出现媒体链接都不等于完成，不能重提生成来查询进度。GPT Image 应显式选用户同意的 GPT Image 型号，不能依赖通用工具默认或切去其他系列。只有明确成功终态和真实媒体链接才报告完成；失败保留原错误并确认后续动作。核对同次请求的账单，Credits 不等于美元，不保证来源转化或仅凭安装称有收入。
+由你明确选择模型/参数、接受当前价格后才调用 `gpt_image_generate` 一次，保存返回的 task ID。用 `gpt_image_get_task(id="原ID")` 继续查同一任务；pending、超时或提前出现媒体链接都不等于完成，不能重提生成来查询进度。请显式选择用户同意的 GPT Image 型号。只有明确成功终态和真实媒体链接才报告完成；失败保留原错误并确认后续动作。核对同次请求的账单，Credits 不等于美元，不保证来源转化或仅凭安装称有收入。
 
 ## 常见问题
 
