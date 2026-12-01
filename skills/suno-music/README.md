@@ -48,27 +48,43 @@ Read [SKILL.md](SKILL.md) and its exact request shape first. Ask your assistant 
 
 Run the existing Quick Start only after the key and intended cost are correct. For an asynchronous response, save its task ID and query **that same ID** at `/suno/tasks`. Do not resubmit generation to check progress. Read the audio URL from the completed task result. A preview while pending is not a terminal result.
 
-Example request copied from this Skill's current Quick Start. **Billable: run only after confirming the service, price and intended request.** It has not been executed for this guide:
+Synchronous request copied from this Skill's current Quick Start. **Billable: run only after confirming the service, price and intended request.** It has not been executed for this guide:
 
 ```bash
 curl -X POST https://api.acedata.cloud/suno/audios \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "a happy pop song about coding", "model": "chirp-v6", "async": true}'
+  -d '{"action":"generate","model":"chirp-v6","prompt":"A song for Christmas"}'
 ```
 
-If the response returns a task ID, query that ID with the following command; replace `YOUR_TASK_ID` with the existing ID.
-
-```bash
-curl -X POST https://api.acedata.cloud/suno/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"YOUR_TASK_ID"}'
+```json
+{
+  "success": true,
+  "task_id": "c409f30d-4b2f-4ad9-8ae7-f394e367713d",
+  "data": [
+    {
+      "id": "15b56d7a-1ad1-4dc6-bc74-79b102caceeb",
+      "title": "Room for One More Chair",
+      "audio_url": "https://cdn.acedata2.cloud/suno/15b56d7a-1ad1-4dc6-bc74-79b102caceeb.mp3",
+      "model": "chirp-v6",
+      "state": "succeeded",
+      "duration": 231.96
+    },
+    {
+      "id": "555bf85a-907c-4573-b6f3-e816c04aabb9",
+      "title": "Always Room for More",
+      "audio_url": "https://cdn.acedata2.cloud/suno/555bf85a-907c-4573-b6f3-e816c04aabb9.mp3",
+      "model": "chirp-v6",
+      "state": "succeeded",
+      "duration": 231.2
+    }
+  ]
+}
 ```
 
-The expected output is an actual returned audio/video/image URL after terminal success, not a URL copied from this guide. Keep the same task ID while pending.
+Terminal response excerpt from the [public integration guide (简体中文)](https://platform.acedata.cloud/documents/suno-audios-integration), with other fields omitted. New calls return their own IDs and media; play the actual returned `data[].audio_url` and retain `data[].id` for follow-up processing.
 
-Use the exact task response fields and terminal states in SKILL.md. A URL in this guide would be illustrative; no media generation was performed for this tutorial. Check the request/task history for one intended charge; a completed media link alone does not prove the final bill.
+If you explicitly choose async submission, follow [SKILL.md](SKILL.md#quick-start): query the original task until `finished_at` is set, then require `response.success=true` and read `response.data[].audio_url`. No media generation was performed for this tutorial. Check the request/task history for one intended charge; a completed media link alone does not prove the final bill.
 
 ## Optional dedicated credential
 

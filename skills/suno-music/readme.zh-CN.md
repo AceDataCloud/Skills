@@ -41,27 +41,43 @@ export ACEDATACLOUD_API_TOKEN="your_api_key_here"
 
 先读 [SKILL.md](SKILL.md) 的精确请求参数，要求助手用 **Suno by Ace Data Cloud** 和 `chirp-v6` 准备一条请求，核当前费用后才确认向 `/suno/audios` 提交。异步返回时保存 task ID，只向 `/suno/tasks` 查询同一任务，直到成功/失败终态；不要重发生成来查看进度。结果字段按 SKILL.md 读取：Read the audio URL from the completed task result. A preview while pending is not a terminal result.
 
-下面直接复用本技能 Quick Start 参数。**这是收费提交示例，只能在确认服务、当前价格与具体请求后执行；本教程未执行它：**
+下面直接复用本技能 Quick Start 的同步参数。**这是收费提交示例，只能在确认服务、当前价格与具体请求后执行；本教程未执行它：**
 
 ```bash
 curl -X POST https://api.acedata.cloud/suno/audios \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "a happy pop song about coding", "model": "chirp-v6", "async": true}'
+  -d '{"action":"generate","model":"chirp-v6","prompt":"A song for Christmas"}'
 ```
 
-若返回 task ID，用原 ID 替换 `YOUR_TASK_ID` 后只查询同一任务：
-
-```bash
-curl -X POST https://api.acedata.cloud/suno/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"YOUR_TASK_ID"}'
+```json
+{
+  "success": true,
+  "task_id": "c409f30d-4b2f-4ad9-8ae7-f394e367713d",
+  "data": [
+    {
+      "id": "15b56d7a-1ad1-4dc6-bc74-79b102caceeb",
+      "title": "Room for One More Chair",
+      "audio_url": "https://cdn.acedata2.cloud/suno/15b56d7a-1ad1-4dc6-bc74-79b102caceeb.mp3",
+      "model": "chirp-v6",
+      "state": "succeeded",
+      "duration": 231.96
+    },
+    {
+      "id": "555bf85a-907c-4573-b6f3-e816c04aabb9",
+      "title": "Always Room for More",
+      "audio_url": "https://cdn.acedata2.cloud/suno/555bf85a-907c-4573-b6f3-e816c04aabb9.mp3",
+      "model": "chirp-v6",
+      "state": "succeeded",
+      "duration": 231.2
+    }
+  ]
+}
 ```
 
-异步或 pending 要继续同 ID 查询。最终应拿到真实返回的音频/视频/图片 URL；本页不伪造结果或账单。
+以上是[公开接入指南](https://platform.acedata.cloud/documents/suno-audios-integration)中对应终态响应的节选，省略其他字段，并非本教程执行结果。新请求会返回自己的 ID 和媒体；使用实际返回的 `data[].audio_url` 试听，保存 `data[].id` 供后续处理。
 
-本教程没有实际生成媒体。拿到媒体后，还需用原 task/request 对应记录核实唯一账单，不能把安装或示例当真实调用结果。
+若主动选择异步提交，按 [SKILL.md](SKILL.md#quick-start) 查询原任务，直到 `finished_at` 非空，再检查 `response.success=true` 并读取 `response.data[].audio_url`；pending 时不重发生成。本教程没有实际生成媒体，还需用原 task/request 对应记录核实唯一账单，不能把安装或示例当真实调用结果。
 
 ## 可选：独立凭证
 

@@ -57,6 +57,98 @@ class SunoAudioProcedureTests(unittest.TestCase):
                 self.assertNotIn("```", recovery.split("## Gotchas", 1)[0])
 
 
+class SunoV6ProcedureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = read_skill("suno-music")
+
+    def test_quickstarts_pair_the_same_synchronous_request_and_public_result(self):
+        expected = None
+        for path in (
+            "README.md", "skills/suno-music/SKILL.md",
+            "skills/suno-music/README.md", "skills/suno-music/readme.zh-CN.md",
+        ):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                match = re.search(
+                    r"curl -X POST https://api\.acedata\.cloud/suno/audios.*?"
+                    r"-d '(.*?)'\n```\s+```json\n(.*?)\n```",
+                    text, re.DOTALL,
+                )
+                self.assertIsNotNone(match)
+                self.assertEqual(json.loads(match[1]), {
+                    "action": "generate", "model": "chirp-v6", "prompt": "A song for Christmas",
+                })
+                response = json.loads(match[2])
+                self.assertIs(response["success"], True)
+                self.assertEqual(response["task_id"], "c409f30d-4b2f-4ad9-8ae7-f394e367713d")
+                self.assertEqual([clip["id"] for clip in response["data"]], [
+                    "15b56d7a-1ad1-4dc6-bc74-79b102caceeb", "555bf85a-907c-4573-b6f3-e816c04aabb9",
+                ])
+                for clip in response["data"]:
+                    self.assertEqual(clip["state"], "succeeded")
+                    self.assertEqual(clip["model"], "chirp-v6")
+                    self.assertGreater(clip["duration"], 0)
+                    self.assertIn(clip["id"], clip["audio_url"])
+                if expected is None:
+                    expected = response
+                self.assertEqual(response, expected)
+                self.assertIn("/documents/suno-audios-integration", text)
+
+    def test_v6_is_recommended_and_older_public_aliases_are_compatibility_only(self):
+        models = self.text.split("## Available Models\n", 1)[1].split("## Audio availability", 1)[0]
+        for model in ("chirp-v6", "chirp-v6-wild", "chirp-v6-mini"):
+            self.assertIn(f"| `{model}` |", models)
+        aliases = models.split("deprecated for new integrations:", 1)[1]
+        for model in ("chirp-v5-5", "chirp-v5", "chirp-v4-5-plus", "chirp-v4-5", "chirp-v4", "chirp-v3-5", "chirp-v3-0"):
+            self.assertIn(f"`{model}`", aliases)
+        self.assertIn("`lyric` 5000 characters", self.text)
+        self.assertIn("`title` 100, `style` 1000, inspiration `prompt` 500", self.text)
+
+    def test_tasks_and_streaming_do_not_confuse_acceptance_with_completion(self):
+        for phrase in (
+            "missing or empty `finished_at` means pending", "inspect `response.success`",
+            "`response.data`", "`state:\"succeeded\"`", "even over HTTP 200",
+            "NDJSON updates can have `success:true` while audio is `pending`",
+            "a preview `audio_url` is not completion",
+        ):
+            self.assertIn(phrase, self.text)
+        self.assertNotIn("All generation is async", self.text)
+        self.assertNotIn('only `state: "complete"`', self.text)
+        amp = (ROOT / "platforms/amp/skills/suno-by-acedatacloud/SKILL.md").read_text()
+        for phrase in ("nonempty `finished_at`", "`response.success=true`", "`state=succeeded`", "Never submit generation again merely to poll"):
+            self.assertIn(phrase, amp)
+        self.assertNotIn("(`state=complete` with success", amp)
+
+    def test_extension_remaster_and_exports_keep_operation_specific_inputs(self):
+        extension = next(item for item in json_examples(self.text) if item.get("action") == "extend")
+        self.assertEqual(extension["model"], "chirp-v6")
+        self.assertIs(extension["custom"], True)
+        for phrase in (
+            "Audition the completed extension before `concat`", "duplicate it",
+            "For `remaster`", "omit `model`", "`subtle`, `normal`, `high` (default `normal`)",
+            "The result may omit `model`", "Each export has its own task ID",
+            "`response.data[0].file_url`", "`data.video_url`",
+            "first submit `/suno/audios` with `action:\"all_stems\"`",
+            "pass that stem ID as `audio_id` to `/suno/midi`",
+            "MIDI's `state:\"complete\"` is specific to MIDI",
+            "`data.aligned_words`", "`data.aligned_lyrics`",
+        ):
+            self.assertIn(phrase, self.text)
+
+    def test_vox_reference_is_short_and_preserves_original_source_and_interval(self):
+        text = self.text.split("### Create a VOX persona\n", 1)[1].split("## Persona management", 1)[0]
+        for phrase in (
+            "authorized source audio", "`audio_id`, `vocal_start` and `vocal_end`",
+            "`0 ≤ vocal_start < vocal_end`", "shorter than 30 seconds",
+            "use `data.id` as `vox_audio_id`", "`data.vocal_audio_url` is temporary",
+            "`wave_response`", "the original `audio_id`", "same `vocal_start`/`vocal_end`",
+            "`data.persona_id`", "`action:\"artist_consistency_vox\"`",
+            "Do not substitute the VOX ID for the source song ID",
+        ):
+            self.assertIn(phrase, text)
+
+
 class SunoSectionReplacementProcedureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -433,7 +525,8 @@ class SunoProjectsProcedureTests(unittest.TestCase):
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, self.text)
-        self.assertNotIn("`chirp-v3-0`", self.text)
+        self.assertIn("Deprecated public compatibility aliases remain accepted", self.text)
+        self.assertIn("`chirp-v3-0`", self.text)
 
     def test_render_and_retry_require_terminal_evidence(self):
         for requirement in (
@@ -457,7 +550,7 @@ class SunoProjectsProcedureTests(unittest.TestCase):
         self.assertEqual(generate["source_audio_id"], "AUDIO_ID")
         self.assertEqual(generate["render_audio_id"], "RENDER_AUDIO_ID")
         self.assertEqual(generate["stem_control_tags"], "add Piano")
-        self.assertEqual(generate["model"], "chirp-v5")
+        self.assertEqual(generate["model"], "chirp-v6")
         self.assertNotIn("batch_size", generate)
         self.assertIn("do not send `batch_size`", self.text)
         self.assertNotIn("1–4 (default 2)", self.text)
@@ -1216,7 +1309,7 @@ class GeminiAudioProcedureTests(unittest.TestCase):
             "both `generateContent` and `streamGenerateContent`", "native-interface pricing",
             "not an assumed Chat Completions/Responses/Messages rate", "maximum package's Credits exchange rate",
             "input, output and cache-read unit prices are 70%", "Google Gemini API Standard",
-            "account usage discounts apply separately", "promotional through November 30, 2026",
+            "account usage discounts apply separately", "promotion ended November 30, 2026", "standard pricing applies from December 1, 2026",
             "`thoughtsTokenCount` is billed as output", "`cachedContentTokenCount` is a subset of input",
             "`toolUsePromptTokenCount` is an additional input billing dimension",
             "`usage.cost` when present", "optional cost preview", "not a guaranteed field or the final bill",
@@ -1311,7 +1404,7 @@ class GeminiArgonProcedureTests(unittest.TestCase):
             "Argon ignores them", "`temperature`", "`top_p`", "`top_k`", "`topP`/`topK`",
             "implicit caching only", "do not create or reference explicit cache resources",
             "or send native `cachedContent`", "rather than assuming a cache hit or discount",
-            "promotional through November 30, 2026", "from December 1, 2026",
+            "promotion ended November 30, 2026", "standard pricing applies from December 1, 2026", "from December 1, 2026",
             "it is not the account's charge",
         ):
             with self.subTest(requirement=requirement):
@@ -2095,7 +2188,7 @@ class HostedMCPSetupTests(unittest.TestCase):
         self.assertIn("edit/render versioned multitrack Studio projects", readme)
         self.assertIn("native Claude Messages", readme)
         self.assertIn("Generate MiniMax-H3 videos (768P/2K)", readme)
-        config, = json_examples(readme)
+        config, = (example for example in json_examples(readme) if "mcpServers" in example)
         self.assertEqual(
             config["mcpServers"]["suno"]["headers"]["Authorization"],
             "Bearer ${ACEDATACLOUD_API_TOKEN}",

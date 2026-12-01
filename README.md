@@ -78,27 +78,45 @@ ACEDATACLOUD_API_TOKEN=your_api_key_here
 
 OpenClaw [loads this global `.env` file](https://docs.openclaw.ai/help/faq/env-vars#how-does-openclaw-load-environment-variables) even when its Gateway runs as a service. Restart the Gateway and start a fresh session after changing it. Keep the file private (`chmod 600 ~/.openclaw/.env`) and never commit it or paste the key into a chat. For a direct terminal-only test, use `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that terminal instead.
 
-### 4. Submit once, then check the same task
+### 4. Submit once and inspect the result
 
-Ask your agent: “Use the Suno Skill to make an instrumental piano melody for a sunrise.” Or run this example after checking the current Suno price; generation is billable:
+Ask your agent to use the Suno Skill for the intended song, or run this synchronous example after checking [current Suno pricing](https://platform.acedata.cloud/services/suno?tab=pricing); generation is billable:
 
 ```bash
 curl -X POST https://api.acedata.cloud/suno/audios \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"model":"chirp-v6","prompt":"A gentle instrumental piano melody for a sunrise, no vocals.","instrumental":true,"async":true}'
+  -d '{"action":"generate","model":"chirp-v6","prompt":"A song for Christmas"}'
 ```
 
-If the response gives a task ID, copy it and query **that same task** until it succeeds or fails:
-
-```bash
-curl -X POST https://api.acedata.cloud/suno/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"YOUR_TASK_ID"}'
+```json
+{
+  "success": true,
+  "task_id": "c409f30d-4b2f-4ad9-8ae7-f394e367713d",
+  "data": [
+    {
+      "id": "15b56d7a-1ad1-4dc6-bc74-79b102caceeb",
+      "title": "Room for One More Chair",
+      "audio_url": "https://cdn.acedata2.cloud/suno/15b56d7a-1ad1-4dc6-bc74-79b102caceeb.mp3",
+      "model": "chirp-v6",
+      "state": "succeeded",
+      "duration": 231.96
+    },
+    {
+      "id": "555bf85a-907c-4573-b6f3-e816c04aabb9",
+      "title": "Always Room for More",
+      "audio_url": "https://cdn.acedata2.cloud/suno/555bf85a-907c-4573-b6f3-e816c04aabb9.mp3",
+      "model": "chirp-v6",
+      "state": "succeeded",
+      "duration": 231.2
+    }
+  ]
+}
 ```
 
-Use the audio URL from the completed result. Do not submit the generation request again just because a task is pending; that creates another billable task. Other Skills have their own request examples and task endpoints in their `SKILL.md` files.
+This terminal response is an excerpt from the [public Suno integration guide (简体中文)](https://platform.acedata.cloud/documents/suno-audios-integration), not a call run for this README; other fields are omitted. New calls return their own IDs and media. Play `data[].audio_url`; retain `data[].id` for follow-up processing.
+
+For async submission or an interrupted connection, keep the original task ID and follow the [Suno task-completion procedure](skills/suno-music/SKILL.md#quick-start). Do not submit generation again to check progress. Other Skills have their own request examples and task endpoints in their `SKILL.md` files.
 
 ### 5. If the first run fails
 
