@@ -24,15 +24,16 @@ def link(path="/console/applications"):
         "utm_campaign": "evergreen"})
 
 
-def onboarding(service, zh=False):
+def onboarding(service, zh=False, product_art=False):
     ref = "@acedatacloud/" + service["slug"]
+    image = f'![{service["display_name"]}](assets/product-icon.png)\n\n' if product_art else ""
     name = service["source"].split("/")[-1]
     routes = ", ".join("`" + r + "`" for r in service["routes"])
     config = json.dumps({"skills": {"entries": {name: {"enabled": True, "apiKey": "YOUR_ACE_SERVICE_API_KEY"}}}}, indent=2)
     if zh:
         return f'''# {service['display_name']}
 
-这是 Ace Data Cloud 维护的 {service['id']} 集成，使用你自己的 Ace 服务 API Key；不声称是模型品牌方或 OpenClaw 官方发布。每个技能独立安装，不需要安装合集或额外 MCP。
+{image}这是 Ace Data Cloud 维护的 {service['id']} 集成，使用你自己的 Ace 服务 API Key；不声称是模型品牌方或 OpenClaw 官方发布。每个技能独立安装，不需要安装合集或额外 MCP。
 
 ## 1. 从官方目录安装
 
@@ -91,7 +92,7 @@ openclaw skills install {ref}
 '''
     return f'''# {service['display_name']}
 
-An Ace Data Cloud maintained integration for {service['id']}, using your own Ace service API key. This is not an official integration from the model brand or OpenClaw. Install this service alone; no suite or extra MCP is required.
+{image}An Ace Data Cloud maintained integration for {service['id']}, using your own Ace service API key. This is not an official integration from the model brand or OpenClaw. Install this service alone; no suite or extra MCP is required.
 
 ## 1. Install from the native catalog
 
@@ -170,10 +171,21 @@ def build(repo, service, output):
     body = body.replace("# Happy Horse Video Generation and Editing", "# HappyHorse Video Generation and Editing")
     target = output / service["slug"]
     target.mkdir(parents=True, exist_ok=False)
-    (target / "SKILL.md").write_text("---" + front + "---\n\n" + onboarding(service) + "\n## Service API reference\n" + body)
-    (target / "README.md").write_text(onboarding(service))
-    (target / "README.zh-CN.md").write_text(onboarding(service, zh=True))
-    shutil.copytree(repo / "clawhub/assets", target / "assets")
+    art_dir = repo / "clawhub/product-art"
+    artwork = json.loads((art_dir / "source.json").read_text()).get(service["id"])
+    english = onboarding(service, product_art=bool(artwork))
+    (target / "SKILL.md").write_text("---" + front + "---\n\n" + english + "\n## Service API reference\n" + body)
+    (target / "README.md").write_text(english)
+    (target / "README.zh-CN.md").write_text(onboarding(service, zh=True, product_art=bool(artwork)))
+    assets = target / "assets"
+    shutil.copytree(repo / "clawhub/assets", assets)
+    if artwork:
+        icon = (art_dir / f"{service['id']}.png").read_bytes()
+        if hashlib.sha256(icon).hexdigest() != artwork["sha256"]:
+            raise ValueError(f"Product artwork does not match the pinned digest for {service['id']}")
+        (assets / "product-icon.png").write_bytes(icon)
+        shutil.copyfile(art_dir / "OPENCLAW-PROVIDER-LICENSE.txt", assets / "product-icon-license.txt")
+        (assets / "product-icon-source.json").write_text(json.dumps(artwork, indent=2) + "\n")
     return {"service": service["id"], "source": service["source"], "bundle": str(target),
             "source_name": name, "slug": service["slug"], "display_name": service["display_name"],
             "categories": service["categories"], "topics": service["topics"],
@@ -190,7 +202,7 @@ def main():
     parser.add_argument("--preview", action="store_true", help="Run official read-only registry dry-runs; never upload")
     args = parser.parse_args()
     commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
-    inputs = ["clawhub/catalog.json", "clawhub/assets", "scripts/build_clawhub_catalog.py"] + [s["source"] for s in catalog["services"]]
+    inputs = ["clawhub/catalog.json", "clawhub/assets", "clawhub/product-art", "scripts/build_clawhub_catalog.py"] + [s["source"] for s in catalog["services"]]
     dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=all", "--", *inputs], cwd=REPO, text=True).strip()
     if args.preview and dirty:
         parser.error("Commit the reviewed catalog, builder and service inputs before attaching source provenance to a registry preview")

@@ -174,6 +174,52 @@
       "query_zh": "用 Tripo 技能检查 Khronos 的 Box 示例模型能否绑定骨骼。",
       "expected": "The rig check succeeds with riggable false for this mesh. Retrieve the original task ID. This check is free.",
       "expected_zh": "使用原任务 ID 查询，骨骼检查成功后该网格的 riggable 为 false。本次检查免费。"
+    },
+    {
+      "id": "veo",
+      "source": "skills/veo-video",
+      "slug": "veo",
+      "display_name": "Veo by Ace Data Cloud",
+      "description": "Generate Veo videos from text, images or authorized references through Ace Data Cloud. Use when the user selects Veo and retrieve the original task until it finishes.",
+      "categories": [
+        "creative"
+      ],
+      "topics": [
+        "veo",
+        "video-generation"
+      ],
+      "emoji": "🎬",
+      "routes": [
+        "/veo/videos",
+        "/veo/tasks"
+      ],
+      "query": "Use the Veo skill to create a short video of a swaying field at sunrise.",
+      "query_zh": "用 Veo 技能制作一段日出时田野随风摆动的短视频。",
+      "expected": "A final video URL after the original task completes successfully.",
+      "expected_zh": "查询同一原任务，确认成功后返回最终视频链接。"
+    },
+    {
+      "id": "wan",
+      "source": "skills/wan-video",
+      "slug": "wan",
+      "display_name": "Wan by Ace Data Cloud",
+      "description": "Generate Wan 2.6 and Wan 3.0 videos through Ace Data Cloud. Use when the user selects Wan with text or authorized media and retrieve the original task for the result.",
+      "categories": [
+        "creative"
+      ],
+      "topics": [
+        "wan",
+        "video-generation"
+      ],
+      "emoji": "🎞️",
+      "routes": [
+        "/wan/videos",
+        "/wan/tasks"
+      ],
+      "query": "Use the Wan skill to generate a short clip of ocean waves at sunrise.",
+      "query_zh": "用 Wan 技能制作一段日出海浪短片。",
+      "expected": "A final video URL after the original task completes successfully.",
+      "expected_zh": "查询同一原任务，确认成功后返回最终视频链接。"
     }
   ]
 }

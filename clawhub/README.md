@@ -19,9 +19,11 @@ ClawHub generates `skill-card.md` and the CLI excludes it when computing source 
 
 ## Native single-service discovery
 
-See the [Top 5 single-service catalog](readme/README.md) ([中文](readme/README.zh-CN.md)). `scripts/build_clawhub_catalog.py` builds independent Suno, Seedance, HappyHorse, GPT Image and Nano Banana packages from canonical references with native credential metadata and per-service onboarding. This is the service-name discovery track; the existing `publish-clawhub.sh` remains the guarded updater for unchanged canonical source folders. The builder only previews and has no upload option.
+See the [Single-service catalog](readme/README.md) ([中文](readme/README.zh-CN.md)). `scripts/build_clawhub_catalog.py` builds independent Suno, Seedance, HappyHorse, GPT Image and Nano Banana packages from canonical references with native credential metadata and per-service onboarding. The catalog also includes Veo and Wan with licensed product artwork in their bundled guides. This is the service-name discovery track; the existing `publish-clawhub.sh` remains the guarded updater for unchanged canonical source folders. The builder only previews and has no upload option.
 
 ## Prepare the ACE Music listing
+
+To build a Veo or Wan bundle, pass `--service veo` or `--service wan` and an empty output directory.
 
 To build the Tripo 3D bundle, run `python3 scripts/build_clawhub_catalog.py --service tripo-3d --output /tmp/tripo-clawhub`. The bundle includes the four service routes and a free rig-check example.
 

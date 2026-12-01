@@ -20,10 +20,20 @@ Generate AI videos through AceDataCloud's Wan (Alibaba) API.
 curl -X POST https://api.acedata.cloud/wan/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"action": "text2video", "prompt": "a dolphin jumping through ocean waves at golden hour", "model": "wan2.6-t2v"}'
+  -d '{"action": "text2video", "prompt": "a dolphin jumping through ocean waves at golden hour", "model": "wan2.6-t2v", "async": true}'
 ```
 
-> **Async:** See [async task polling](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/async-tasks.md). Poll via `POST /wan/tasks` with `{"id": "..."}`.
+> **Async:** See [async task polling](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/async-tasks.md). Save the returned task ID and query that same ID until the task finishes.
+
+```bash
+curl -X POST https://api.acedata.cloud/wan/tasks \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"action":"retrieve","id":"<task_id from above>"}'
+```
+
+Use the video link from a completed and successful response.
+
 ## Models
 
 | Model | Type | Best For |

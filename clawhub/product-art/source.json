@@ -1,0 +1,16 @@
+{
+  "veo": {
+    "source": "https://raw.githubusercontent.com/AceDataCloud/OpenClawProvider/75441e055c8c1f44decead902a777723e70f3664/service-plugins/veo/assets/icon.png",
+    "license": "MIT",
+    "license_source": "https://raw.githubusercontent.com/AceDataCloud/OpenClawProvider/75441e055c8c1f44decead902a777723e70f3664/service-plugins/veo/LICENSE",
+    "public_code_icon": "https://clawhub.ai/api/v1/skill-icons/8886b93983e1202decb7967173d78b8f0128fd3f3058e0a83e76100ce5651fb1",
+    "sha256": "8886b93983e1202decb7967173d78b8f0128fd3f3058e0a83e76100ce5651fb1"
+  },
+  "wan": {
+    "source": "https://raw.githubusercontent.com/AceDataCloud/OpenClawProvider/75441e055c8c1f44decead902a777723e70f3664/service-plugins/wan/assets/icon.png",
+    "license": "MIT",
+    "license_source": "https://raw.githubusercontent.com/AceDataCloud/OpenClawProvider/75441e055c8c1f44decead902a777723e70f3664/service-plugins/wan/LICENSE",
+    "public_code_icon": "https://clawhub.ai/api/v1/skill-icons/32d9897f4315f7f57456a47943e9f4567abe55dba10dd2e443617c89062a4aa4",
+    "sha256": "32d9897f4315f7f57456a47943e9f4567abe55dba10dd2e443617c89062a4aa4"
+  }
+}
