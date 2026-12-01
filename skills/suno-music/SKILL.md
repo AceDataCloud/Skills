@@ -372,7 +372,7 @@ Default placement preserves playback speed and converts audio duration to beats 
 
 ### Generate, choose, and commit candidates
 
-Projects accept only these public model names: `chirp-v6`, `chirp-v6-wild`, `chirp-v6-mini`. An unsupported name returns 400 before submission; an accepted name does not guarantee the selected operation succeeds. Never silently switch models.
+For new project requests, choose `chirp-v6`, `chirp-v6-wild`, or `chirp-v6-mini`. Keep the requested model ID when replaying an existing integration so the original price applies. Never silently switch models. Check the terminal result for the selected operation.
 
 ```json
 POST /suno/projects
@@ -472,7 +472,7 @@ Check the returned `success` before reporting deletion.
 |-----------|------|-------------|
 | `lyric_prompt` | object | Structured prompt payload for auto-generating lyrics (used when `custom: true` without explicit `lyric`) |
 | `negative_tags` | string | Style or genre tags to avoid (e.g., `"heavy metal, distortion"`); use for generation with `custom: true` or `replace_section`. No fixed character limit is currently enforced by this endpoint; keep it concise because overly long input may still fail |
-| `style_influence` | number | Strength of style influence (advanced custom mode, v5+ only) |
+| `style_influence` | number | Strength of style influence (advanced custom mode) |
 | `audio_weight` | number | Audio/reference influence from 0–1; preserve explicit `0`. Model/action dependent, including generation, extension, covers, adding a stem and voice consistency |
 | `variety` | string | `off`, `normal`, `high`, `extra`, `max`; only `generate` and `add_stem` |
 | `max_mode` | boolean | Enhanced mode for `generate` with `custom=true`, or `add_stem`; costs more, so enable only after explicit user selection and a current price check |
@@ -522,8 +522,8 @@ Return the actual `image_url` as the original song cover and optional `image_lar
 - **CRITICAL for `/suno/audios`:** Check the clip `state` field — only `state: "complete"` with `success: true` means done. During `pending`, the API may return intermediate `audio_url` values (streaming previews). Do NOT stop polling just because `audio_url` is non-empty
 - Lyrics max ~3000 characters. For longer songs, use the **extend** workflow
 - Style tags are descriptive phrases, not enum values (e.g., "Synthwave, Electronic, Dreamy")
-- `vocal_gender` ("f"/"m") is only supported on v4.5+ models
-- `variation_category` ("high"/"normal"/"subtle") is only supported on v5+ models
+- `vocal_gender` ("f"/"m") steers the voice preference.
+- `variation_category` ("high"/"normal"/"subtle") sets remaster intensity.
 - Only `generate` uses `duration`; other actions do not. It is a *target*, not a fixed output length; read each returned clip's *actual* `duration` rather than promising the requested length
 - The `concat` action merges extended song segments — requires audio_id of the extended track
 - `persona` requires an existing `audio_id` and a `name`; optional `vox_audio_id`, `vocal_start`, `vocal_end`, and `description` refine the vocal reference
