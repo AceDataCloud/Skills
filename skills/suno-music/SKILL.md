@@ -48,13 +48,6 @@ curl -X POST https://api.acedata.cloud/suno/audios \
 | `chirp-v6` | Current v6 model |
 | `chirp-v6-wild` | v6 Wild model |
 | `chirp-v6-mini` | v6 Mini model |
-| `chirp-v5-5` | Previous model name, retained for compatibility |
-| `chirp-v5` | High quality |
-| `chirp-v4-5-plus` | Enhanced v4.5 |
-| `chirp-v4-5` | Good balance of quality and speed |
-| `chirp-v4` | Fast, reliable |
-| `chirp-v3-5` | Legacy, stable |
-| `chirp-v3-0` | Legacy |
 
 ## Audio availability precheck (Beta)
 
@@ -209,7 +202,7 @@ For best results follow this multi-step workflow:
 | `replace_section` | Replace a specific time range in a song |
 | `underpainting` | Add accompaniment to an uploaded song |
 | `overpainting` | Add vocals to an uploaded song |
-| `remaster` | Remaster an existing audio |
+| `remaster` | Remaster from the source audio. Pass `audio_id` and an optional `variation_category`. |
 | `mashup` | Blend multiple audio IDs together |
 | `samples` | Add samples to an uploaded song |
 | `inspo` | Generate from 1–4 complete reference audio URLs |
@@ -379,7 +372,7 @@ Default placement preserves playback speed and converts audio duration to beats 
 
 ### Generate, choose, and commit candidates
 
-Projects accept only these public model names: `chirp-v3-5`, `chirp-v4`, `chirp-v4-5`, `chirp-v4-5-plus`, `chirp-v5`, `chirp-v5-5`, `chirp-v6`, `chirp-v6-wild`, `chirp-v6-mini`. An unsupported name returns 400 before submission; an accepted name does not guarantee the selected operation succeeds. Never silently switch models.
+For new project requests, choose `chirp-v6`, `chirp-v6-wild`, or `chirp-v6-mini`. Keep the requested model ID when replaying an existing integration so the original price applies. Never silently switch models. Check the terminal result for the selected operation.
 
 ```json
 POST /suno/projects
@@ -392,7 +385,7 @@ For a new track, first add the source audio to the project, then retrieve the co
 
 ```json
 POST /suno/projects
-{"action":"generate_track","id":"PROJECT_ID","version_id":"CURRENT_VERSION_ID","source_audio_id":"AUDIO_ID","render_audio_id":"RENDER_AUDIO_ID","model":"chirp-v5","start_seconds":12,"end_seconds":20,"stem_control_tags":"add Piano","tags":"gentle piano, instrumental","instrumental":true,"vocal_gender":"unspecified","async":true}
+{"action":"generate_track","id":"PROJECT_ID","version_id":"CURRENT_VERSION_ID","source_audio_id":"AUDIO_ID","render_audio_id":"RENDER_AUDIO_ID","model":"chirp-v6","start_seconds":12,"end_seconds":20,"stem_control_tags":"add Piano","tags":"gentle piano, instrumental","instrumental":true,"vocal_gender":"unspecified","async":true}
 ```
 
 `generate_track` always submits two candidates; do not send `batch_size`. `stem_control_tags` is descriptive text, not an enum. `instrumental` defaults to true; use `prompt` for new-track text/lyrics and `vocal_gender` (`f`, `m`, `unspecified`, default `unspecified`) for a preference, not a guaranteed result. Both generation actions accept `tags` and `negative_tags` (default empty strings). Source-second ranges are not output-duration guarantees; inspect each candidate's actual duration. Generation does not add candidates to the project.
@@ -479,7 +472,7 @@ Check the returned `success` before reporting deletion.
 |-----------|------|-------------|
 | `lyric_prompt` | object | Structured prompt payload for auto-generating lyrics (used when `custom: true` without explicit `lyric`) |
 | `negative_tags` | string | Style or genre tags to avoid (e.g., `"heavy metal, distortion"`); use for generation with `custom: true` or `replace_section`. No fixed character limit is currently enforced by this endpoint; keep it concise because overly long input may still fail |
-| `style_influence` | number | Strength of style influence (advanced custom mode, v5+ only) |
+| `style_influence` | number | Strength of style influence (advanced custom mode) |
 | `audio_weight` | number | Audio/reference influence from 0–1; preserve explicit `0`. Model/action dependent, including generation, extension, covers, adding a stem and voice consistency |
 | `variety` | string | `off`, `normal`, `high`, `extra`, `max`; only `generate` and `add_stem` |
 | `max_mode` | boolean | Enhanced mode for `generate` with `custom=true`, or `add_stem`; costs more, so enable only after explicit user selection and a current price check |
@@ -529,8 +522,8 @@ Return the actual `image_url` as the original song cover and optional `image_lar
 - **CRITICAL for `/suno/audios`:** Check the clip `state` field — only `state: "complete"` with `success: true` means done. During `pending`, the API may return intermediate `audio_url` values (streaming previews). Do NOT stop polling just because `audio_url` is non-empty
 - Lyrics max ~3000 characters. For longer songs, use the **extend** workflow
 - Style tags are descriptive phrases, not enum values (e.g., "Synthwave, Electronic, Dreamy")
-- `vocal_gender` ("f"/"m") is only supported on v4.5+ models
-- `variation_category` ("high"/"normal"/"subtle") is only supported on v5+ models
+- `vocal_gender` ("f"/"m") steers the voice preference.
+- `variation_category` ("high"/"normal"/"subtle") sets remaster intensity.
 - Only `generate` uses `duration`; other actions do not. It is a *target*, not a fixed output length; read each returned clip's *actual* `duration` rather than promising the requested length
 - The `concat` action merges extended song segments — requires audio_id of the extended track
 - `persona` requires an existing `audio_id` and a `name`; optional `vox_audio_id`, `vocal_start`, `vocal_end`, and `description` refine the vocal reference

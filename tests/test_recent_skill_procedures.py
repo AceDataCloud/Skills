@@ -457,7 +457,7 @@ class SunoProjectsProcedureTests(unittest.TestCase):
         self.assertEqual(generate["source_audio_id"], "AUDIO_ID")
         self.assertEqual(generate["render_audio_id"], "RENDER_AUDIO_ID")
         self.assertEqual(generate["stem_control_tags"], "add Piano")
-        self.assertEqual(generate["model"], "chirp-v5")
+        self.assertEqual(generate["model"], "chirp-v6")
         self.assertNotIn("batch_size", generate)
         self.assertIn("do not send `batch_size`", self.text)
         self.assertNotIn("1–4 (default 2)", self.text)
