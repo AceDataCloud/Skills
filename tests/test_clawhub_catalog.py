@@ -1,3 +1,4 @@
+from hashlib import sha256
 import importlib.util
 import json
 from pathlib import Path
@@ -16,7 +17,7 @@ CATALOG = json.loads((ROOT / "clawhub/catalog.json").read_text())
 class NativeCatalogTests(unittest.TestCase):
     def test_independent_services_have_unique_existing_source(self):
         services = CATALOG["services"]
-        self.assertEqual({s["id"] for s in services}, {"ace-music", "suno", "seedance", "happyhorse", "gpt-image", "nano-banana", "tripo-3d"})
+        self.assertEqual({s["id"] for s in services}, {"ace-music", "suno", "seedance", "happyhorse", "gpt-image", "nano-banana", "tripo-3d", "veo", "wan"})
         self.assertEqual(len({s["source"] for s in services}), len(services))
         self.assertEqual(len({s["slug"] for s in services}), len(services))
         for service in services:
@@ -68,6 +69,30 @@ class NativeCatalogTests(unittest.TestCase):
                 self.assertIn(service["expected_zh"], (target / "README.zh-CN.md").read_text())
                 self.assertNotIn(service["expected"], (target / "README.zh-CN.md").read_text())
                 self.assertIn("gpt-image-2.5-flare", text) if service["id"] == "gpt-image" else None
+
+    def test_veo_and_wan_bundles_use_provenanced_art_and_original_task_lookup(self):
+        artwork_root = ROOT / "clawhub/product-art"
+        approved = json.loads((artwork_root / "source.json").read_text())
+        self.assertEqual(set(approved), {"veo", "wan"})
+        with tempfile.TemporaryDirectory() as temp:
+            for service in CATALOG["services"]:
+                slug = service["id"]
+                target = Path(builder.build(ROOT, service, Path(temp))["bundle"])
+                icon = target / "assets/product-icon.png"
+                if slug not in approved:
+                    self.assertFalse(icon.exists())
+                    continue
+                self.assertEqual(service["routes"], [f"/{slug}/videos", f"/{slug}/tasks"])
+                self.assertEqual(sha256(icon.read_bytes()).hexdigest(), approved[slug]["sha256"])
+                self.assertEqual((target / "assets/product-icon-license.txt").read_bytes(),
+                                 (artwork_root / "OPENCLAW-PROVIDER-LICENSE.txt").read_bytes())
+                self.assertEqual(json.loads((target / "assets/product-icon-source.json").read_text()), approved[slug])
+                for name in ("SKILL.md", "README.md", "README.zh-CN.md"):
+                    self.assertIn("(assets/product-icon.png)", (target / name).read_text())
+                examples = (ROOT / service["source"] / "SKILL.md").read_text()
+                self.assertIn('"async": true', examples)
+                self.assertIn('{"action":"retrieve","id":"<task_id from above>"}', examples)
+                self.assertNotIn('"callback_url": "https://api.acedata.cloud/health"', examples)
 
     def test_links_match_current_backend_contract_without_new_source(self):
         for path in ("/", "/console/applications", "/models"):
