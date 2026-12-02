@@ -1,11 +1,11 @@
 ---
 name: short-url
-description: Create short URLs via AceDataCloud API. Use when generating shortened links for sharing, or batch-creating multiple short URLs at once. Supports custom slugs and expiration.
+description: Create short URLs via the AceDataCloud API. Use when a user asks to shorten a web address for sharing; submit one destination per request.
 license: Apache-2.0
 metadata:
   author: acedatacloud
   version: "1.0"
-compatibility: Requires ACEDATACLOUD_API_TOKEN in .env file (see _shared/authentication.md). Optionally pair with mcp-short-url for tool-use.
+compatibility: Requires ACEDATACLOUD_API_TOKEN in the environment (see _shared/authentication.md). Optionally pair with mcp-shorturl for tool-use.
 ---
 
 # Short URL Service
@@ -55,6 +55,8 @@ Response:
 
 - Short URLs use the `suro.id` domain
 - Results are returned synchronously — no task polling needed
-- The `content` field must be a valid URL to shorten
+- Submit one valid HTTP or HTTPS destination per request in `content`; the public API does not document a batch request, custom slug, or expiration parameter
+- Send only URLs suitable for sharing; do not send credentials, private links, or confidential query parameters
+- If a creation request times out, check request history before deciding whether to submit it again
 
-> **MCP:** `pip install mcp-shorturl` | Hosted: `https://short-url.mcp.acedata.cloud/mcp` | See [all MCP servers](../_shared/mcp-servers.md)
+> **MCP:** `pip install mcp-shorturl` | Hosted: `https://shorturl.mcp.acedata.cloud/mcp` | See [all MCP servers](../_shared/mcp-servers.md)
