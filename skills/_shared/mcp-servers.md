@@ -23,7 +23,7 @@ Each AceDataCloud service has a corresponding MCP server that provides tool-use 
 | happyhorse-video | `pip install mcp-happyhorse` | `https://happyhorse.mcp.acedata.cloud/mcp` |
 | maestro-video | `pip install mcp-maestro` | `https://maestro.mcp.acedata.cloud/mcp` |
 | nano-banana-image | `pip install mcp-nanobanana-pro` | `https://nanobanana.mcp.acedata.cloud/mcp` |
-| short-url | `pip install mcp-shorturl` | `https://short-url.mcp.acedata.cloud/mcp` |
+| short-url | `pip install mcp-shorturl` | `https://shorturl.mcp.acedata.cloud/mcp` |
 | wan-video | `pip install mcp-wan` | `https://wan.mcp.acedata.cloud/mcp` |
 | acedatacloud | `pip install mcp-acedatacloud` | `https://mcp.acedata.cloud/mcp` |
 | minimax-video | `pip install mcp-minimax` | `https://minimax.mcp.acedata.cloud/mcp` |
