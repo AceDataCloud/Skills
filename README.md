@@ -34,7 +34,7 @@ npx --yes skills@1.7.2 list
 
 Replace `codex` with your supported agent, such as `claude-code` or `cursor`. For Codex the files are copied to `.agents/skills/suno-music/`; start a fresh assistant session. No ClawHub account, OpenClaw installation or paired MCP server is required for this path. Installation itself does not generate media.
 
-Follow the selected service's guide: **Ace registration/sign-in → Applications / General application → check service access, balance and current price → copy its API key → make it available to the assistant process → submit once and query the same task ID**. The guides include real redacted Ace key-management images and service-specific request examples. A Skill cannot configure an environment variable or load `.env` automatically; follow your assistant's environment/secret settings. Never paste a key into a prompt.
+Follow the selected service's guide: **Ace registration/sign-in → Applications / General application → copy its API key → make it available to the assistant process → check current price and submit once → query the same task ID if asynchronous**. The guides include real redacted Ace key-management images and service-specific request examples. A Skill cannot configure an environment variable or load `.env` automatically; follow your assistant's environment/secret settings. Never paste a key into a prompt.
 
 The optional [`acedatacloud` account Skill](skills/acedatacloud/) can read public catalog/pricing without a key. Account-resource reads such as balance use the separate `ACEDATACLOUD_PLATFORM_TOKEN`; service generation uses `ACEDATACLOUD_API_TOKEN`. Neither the account Skill nor a model-provider configuration is a prerequisite for these service Skills.
 
@@ -59,8 +59,8 @@ Start a new OpenClaw session so it loads the installed Skill. The ClawHub names 
 New account? Register and sign in first. If the Applications page has no General application yet, choose **Initialize General Application**, then continue with the key steps below.
 
 1. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Create an account first if needed.
-2. Open **General application** (initialize it if the console prompts you). Its key can access the services enabled for your account. A service-specific application key is limited to that service. Enable the intended service if needed, then check its access, balance, and current price before running an example.
-3. Click the copy button beside **API KEY** on the General application card (marked **1** below). If you restrict **Allowed APIs**, include both the generation endpoint and its task-query endpoint. For Suno these are `/suno/audios` and `/suno/tasks`.
+2. Open **General application** (initialize it if the console prompts you).
+3. Click the copy button beside **API KEY** on the General application card (marked **1** below).
 
 ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
@@ -134,7 +134,7 @@ The general [ClawHub API guide](https://clawhub.ai/acedatacloud/skills/api-guide
 
 ### Optional: create a dedicated credential
 
-After the first run, choose **Manage Keys → Create** if a project needs its own API scope, spending limit or expiry. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create); creating a new credential is not a prerequisite for using the General application key.
+After the first run, choose **Manage Keys → Create** if a project needs its own API scope, spending limit or expiry. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create); creating a new credential is not a prerequisite for using the General application key. A General key covers services enabled for the account, while a service-specific application key covers that service. If you restrict **Allowed APIs**, include every route the workflow calls; Suno generation and task lookup use `/suno/audios` and `/suno/tasks`.
 
 ## Available Skills
 
@@ -184,7 +184,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 
 | Skill | Description |
 |-------|-------------|
-| [ai-chat](skills/ai-chat/) | Unified LLM gateway — native Claude Messages and compatible Messages models, native Gemini audio analysis with opt-in thinking summaries and Gemini Responses/Messages workflows, OpenAI-compatible chat with public `/v1` aliases, embeddings, stateful conversations with free management and confirmed public snapshot sharing, and searchable, account-bound scheduled agent tasks with timing jitter, automatic trigger probability and selected-account manual runs (50+ models) |
+| [ai-chat](skills/ai-chat/) | Unified LLM gateway — General/Coding Plan key setup for coding clients, native Claude Messages and compatible Messages models, native Gemini audio analysis with opt-in thinking summaries and Gemini Responses/Messages workflows, OpenAI-compatible chat with public `/v1` aliases, embeddings, stateful conversations with free management and confirmed public snapshot sharing, and searchable, account-bound scheduled agent tasks with timing jitter, automatic trigger probability and selected-account manual runs (50+ models) |
 | [google-search](skills/google-search/) | Search the web, images, news, maps, places, and videos via Google |
 | [tgstat](skills/tgstat/) | Discover and analyze public Telegram channels/groups using a connected username as the default target |
 | [face-transform](skills/face-transform/) | Face analysis, beautification, age/gender transform, swap, cartoon |

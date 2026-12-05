@@ -7,12 +7,9 @@ Skills; it is not an AceDataCloud API key.
 ## Get Your Token
 
 1. Register an account if needed, then sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=agent_skill&utm_medium=referral&utm_campaign=evergreen).
-2. Open **General application**; if it is missing, choose **Initialize General Application**. Its API key can access multiple services your
-   account is entitled to use. You can also use a service-specific application
-   and key for that service. Check access, balance, and current pricing first.
-3. Click the copy button beside **API KEY** on the General application card.
-   Copy only the raw key value. If **Allowed APIs** is restricted, include every
-   endpoint the Skill calls, including task lookup for asynchronous generation.
+2. Open **General application**; if it is missing, choose **Initialize General Application**.
+3. Click the copy button beside **API KEY** on the General application card,
+   marked **1** below. Copy only the raw key value.
 
 ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
@@ -94,6 +91,11 @@ After the first run, use **Manage Keys → Create** only if you need a separate
 project credential with its own API scope, spending limit or expiry. Follow the
 [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create).
 Credential creation is not required to use an existing General application key.
+A General key covers services enabled for the account; a service-specific
+application key covers that service. For a restricted key, **Allowed APIs** must
+include every endpoint the workflow calls, including asynchronous task lookup.
+Check the selected application's access, balance and current price before a
+billable request. Free retrieval still requires a valid key and resource ownership.
 
 ## Gotchas
 

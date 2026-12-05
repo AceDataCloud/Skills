@@ -1,11 +1,11 @@
 ---
 name: ai-chat
-description: Access 50+ LLM models through AceDataCloud's unified chat APIs. Use when you need native Claude Messages, native Gemini audio analysis, OpenAI-compatible chat/responses calls, text embeddings for search or RAG, or stateful conversations and scheduled agent tasks across GPT, Claude, Gemini, Grok, Kimi, GLM, and DeepSeek models. Supports streaming, multimodal input, and tool calling.
+description: Access 50+ LLM models through AceDataCloud's unified chat APIs. Use when you need native Claude Messages, native Gemini audio analysis, OpenAI-compatible chat/responses calls, text embeddings for search or RAG, stateful conversations and scheduled agent tasks, or General/Coding Plan key setup for coding clients across GPT, Claude, Gemini, Grok, Kimi, GLM, and DeepSeek models. Supports streaming, multimodal input, and tool calling.
 license: Apache-2.0
 metadata:
   author: acedatacloud
   version: "1.0"
-compatibility: Requires ACEDATACLOUD_API_TOKEN in .env file (get an API key at https://platform.acedata.cloud/console/applications). Works with OpenAI-compatible SDKs against the `/openai/*` routes and public `/v1/*` aliases.
+compatibility: Requires ACEDATACLOUD_API_TOKEN in the agent process environment (get an API key at https://platform.acedata.cloud/console/applications). Works with OpenAI-compatible SDKs against the `/openai/*` routes and public `/v1/*` aliases.
 ---
 
 # AI Chat — Unified LLM Gateway
@@ -29,10 +29,12 @@ AceDataCloud exposes the following documented chat surfaces:
 ## First-time setup
 
 1. Install the official Skill with `clawhub install @acedatacloud/ai-chat`. Check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check AI Chat access, balance, and current pricing. Copy its API key with the copy button beside **API KEY**. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
-3. If you enable **Allowed APIs** restrictions, include `/aichat2/conversations` for the first example; other chat routes need their own access. Advanced workflows below may call additional routes.
-4. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
-5. Run the **Quick Start** below. If this workflow returns a task ID, query that same task until it finishes; do not submit the same billable request again just to check progress.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy its API key with the copy button beside **API KEY**, marked **1** below. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
+
+![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+3. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
+4. Check [current model pricing](https://platform.acedata.cloud/models) and run the **Quick Start** below. It returns an answer and conversation ID synchronously; that ID is not a generation task ID.
 
 [Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create)
 
@@ -44,8 +46,20 @@ AceDataCloud exposes the following documented chat surfaces:
 curl -X POST https://api.acedata.cloud/aichat2/conversations \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"model":"gpt-4.1","question":"Summarize the latest release notes.","stateful":true}'
+  -H "Accept: application/json" \
+  -d '{"model":"gpt-4.1","question":"Hello!","stateful":true}'
 ```
+
+```json
+{
+  "answer": "Hi! I'm an AI assistant. How can I help you today?",
+  "id": "f2f4b3e8-0c0a-4d3a-aaa2-7ff80c0a1c44"
+}
+```
+
+The JSON is the [public v2 API's](https://platform.acedata.cloud/documents/aichat2-conversations) OpenAPI response example, not a result obtained by running this command. New calls return their own answer and ID. Read `answer` as the result and retain the actual returned conversation `id` for the next stateful turn; do not poll a media task endpoint for it.
+
+## SDK integrations
 
 ### OpenAI-compatible SDK
 
@@ -68,6 +82,14 @@ print(response.choices[0].message.content)
 ### Dify: OpenAI-API-compatible provider
 
 Set **Base URL** to `https://api.acedata.cloud/v1`, **API Key** to your AceDataCloud service token, **model** to `gpt-5.5` (or another supported chat model), and **model type** to LLM. Select **conversation type** Chat and **API type** Chat Completions. Dify appends `/chat/completions` itself; do not use `/openai/v1` or include the full endpoint in Base URL. Test the connection before selecting the model in a Workflow / Chatflow LLM node.
+
+## Coding clients: choose the key, then the protocol
+
+1. In [Balance Management / Applications](https://platform.acedata.cloud/console/applications), choose the intended key. An existing **General application key** works directly and charges usage to the General balance; buying Coding Plan is not required to configure a coding client.
+2. An optional **Coding Plan key** charges the plan's Credits. Copy or create it under **Coding Plan → Manage → Manage Keys**. The client configuration is the same for both key types. Plan unit prices are lower and can suit frequent coding when the Credits will be used before expiry; check [current Coding Plan pricing](https://platform.acedata.cloud/services/coding?tab=pricing), remaining Credits and validity. Coding Plan does not fall back to the General balance; renew or explicitly choose a General key rather than switching automatically.
+3. Follow the selected client's [configuration guide (简体中文)](https://platform.acedata.cloud/documents/coding-plan-integration). Claude Code uses Messages with Base URL `https://api.acedata.cloud` and the chosen key in `ANTHROPIC_AUTH_TOKEN`; [Claude Code terminal guide (简体中文)](https://platform.acedata.cloud/documents/claude-code-terminal-integration). Codex CLI, Desktop and VS Code share `~/.codex/config.toml`; configure the `acedatacloud` Responses provider with Base URL `https://api.acedata.cloud/v1`; [Codex terminal guide (简体中文)](https://platform.acedata.cloud/documents/codex-terminal-integration). Installing this Skill does not configure either model provider.
+4. Use the chosen service key to read `GET https://api.acedata.cloud/v1/models` with Bearer authentication. Use each returned `data[].id` as the exact model name, not a service/API/Application UUID. This is a global catalog, not a key-scoped access list: cross-check the selected protocol, client compatibility, application permissions and `allowed_api_ids` / **Allowed APIs** before calling. Do not silently replace a user-selected model.
+5. If calls fail, check the application belonging to the key: General balance for a General key, plan Credits and expiry for a Coding Plan key. Then check endpoint, protocol, exact model ID and the configuration used by the running client's user/workspace; restart the client after configuration changes. For the first conversation example, a restricted key must include `/aichat2/conversations` in **Allowed APIs**; advanced workflows need their own routes. These checks are not an extra credential-creation step in the first run.
 
 ## Currently Documented Model Families
 
