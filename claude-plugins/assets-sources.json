@@ -44,9 +44,9 @@
     },
     {
       "file": "happyhorse-by-ace-data-cloud/assets/service-icon.png",
-      "source_url": "https://cdn.acedata.cloud/2841e8c719.png",
-      "source_sha256": "e8bbb025ef4096453aa403c7e7eaac9e02462a3d0864113441801017417a4cf7",
-      "png_sha256": "6e40b53a0a484f791bd72c5b3dae61fd6be28f682799b05cc5e28a07188925c7"
+      "source_url": "https://img.alicdn.com/imgextra/i1/O1CN01HtmeRD1ubFJYSMwQf_!!6000000006055-2-tps-160-160.png",
+      "source_sha256": "eea32dcbeb033184d544fc26bd8ee49e5dc4feb81ff16eaa805249501382dd9c",
+      "png_sha256": "eea32dcbeb033184d544fc26bd8ee49e5dc4feb81ff16eaa805249501382dd9c"
     },
     {
       "file": "gpt-image-by-ace-data-cloud/assets/service-icon.png",
@@ -77,6 +77,12 @@
       "source_url": "https://cdn.acedata.cloud/a033884259.png",
       "source_sha256": "32d9897f4315f7f57456a47943e9f4567abe55dba10dd2e443617c89062a4aa4",
       "png_sha256": "32d9897f4315f7f57456a47943e9f4567abe55dba10dd2e443617c89062a4aa4"
+    },
+    {
+      "file": "fish-audio-by-ace-data-cloud/assets/service-icon.png",
+      "source_url": "https://cdn.acedata.cloud/e40fccc727.png",
+      "source_sha256": "aa20f99ea4423d4fd10976b62a6927bb96c9b9a5ab97a6ad5ba9d33993f28a10",
+      "png_sha256": "aa20f99ea4423d4fd10976b62a6927bb96c9b9a5ab97a6ad5ba9d33993f28a10"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
   "name": "happyhorse-by-ace-data-cloud",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "HappyHorse: video generation and same-task retrieval through your Ace account. Separate paid API service; not the model vendor's official plugin.",
   "author": {
     "name": "Ace Data Cloud",

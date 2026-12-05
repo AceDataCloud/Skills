@@ -1,6 +1,6 @@
 {
   "name": "fish-audio-by-ace-data-cloud",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Convert text to speech with a selected voice and retrieve existing audio task results through Ace Data Cloud.",
   "author": {
     "name": "Ace Data Cloud",
