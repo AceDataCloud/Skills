@@ -44,6 +44,8 @@ Mainland-China catalog views hide OpenAI image generation/editing and companion 
 
 ## Generate
 
+Use the shared [GPT Image generation guide (简体中文)](https://platform.acedata.cloud/documents/openai-images-generations-integration) for GPT Image 2, 2.5 and 2.6. The model-specific procedures below use the same public generation endpoint; keep the complete requested model ID.
+
 ```bash
 curl -X POST https://api.acedata.cloud/openai/images/generations \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
@@ -52,6 +54,8 @@ curl -X POST https://api.acedata.cloud/openai/images/generations \
 ```
 
 ## Edit
+
+Follow the shared [GPT Image editing guide (简体中文)](https://platform.acedata.cloud/documents/openai-images-edits-integration), using the same application key and the exact model selected by the user.
 
 ```bash
 curl -X POST https://api.acedata.cloud/openai/images/edits \

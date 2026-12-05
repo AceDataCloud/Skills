@@ -9,7 +9,7 @@ metadata:
 
 # ACE Music
 
-Create a song group from an idea or supplied lyrics. Read [authentication](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/authentication.md) for credential setup and account access. Check the caller's [current service price](https://platform.acedata.cloud/services/024e09b4-52cf-5e98-a91a-efedf43104c4) before submitting. Lyrics generation is a separate priced operation; task lookup is free and authenticated.
+Create a song group from an idea or supplied lyrics. Read [authentication](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/authentication.md) for credential setup and account access. Check the caller's [current service price](https://platform.acedata.cloud/services/acemusic?tab=pricing) before submitting. Lyrics generation is a separate priced operation; task lookup, asset details and asset history are free and authenticated, including at zero balance.
 
 ## Choose a workflow
 
@@ -74,7 +74,7 @@ For a mashup, change `action` to `mashup` and replace `audio_id` with `"mashup_a
 
 ### Import or retrieve a reference asset
 
-Use the caller's application key with ACE Music assets permission. MIDI and video support both import and reference generation. Image imports and generation from an image currently return HTTP 503. Existing image assets can still be retrieved by ID or listed in history. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
+Use the caller's General application or ACE Music application API key. MIDI and video support both import and reference generation. Image imports and generation from an image currently return HTTP 503. Existing image assets can still be retrieved by ID or listed in history. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
 
 | Operation | Endpoint | JSON body |
 | --- | --- | --- |

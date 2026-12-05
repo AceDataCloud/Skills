@@ -2335,6 +2335,62 @@ class ConversationPersistenceProcedureTests(unittest.TestCase):
             self.assertIn(requirement, text)
 
 
+class CodingClientKeyProcedureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = read_skill("ai-chat").split("## Coding clients: choose the key, then the protocol\n", 1)[1]
+        cls.text = cls.text.split("## Currently Documented Model Families\n", 1)[0]
+
+    def test_general_key_is_sufficient_and_plan_billing_does_not_fall_back(self):
+        for requirement in (
+            "General application key", "works directly", "General balance",
+            "buying Coding Plan is not required", "Coding Plan → Manage → Manage Keys",
+            "configuration is the same for both key types", "used before expiry",
+            "current Coding Plan pricing", "does not fall back to the General balance",
+            "explicitly choose a General key", "rather than switching automatically",
+            "plan Credits and expiry", "application belonging to the key",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, self.text)
+
+    def test_protocol_catalog_and_scope_are_checked_separately(self):
+        for requirement in (
+            "Claude Code uses Messages", "ANTHROPIC_AUTH_TOKEN",
+            "https://api.acedata.cloud`", "~/.codex/config.toml",
+            "`acedatacloud` Responses provider", "https://api.acedata.cloud/v1`",
+            "GET https://api.acedata.cloud/v1/models", "data[].id",
+            "not a service/API/Application UUID", "global catalog, not a key-scoped access list",
+            "application permissions", "allowed_api_ids", "**Allowed APIs**",
+            "Installing this Skill does not configure either model provider",
+            "do not silently replace", "restart the client",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement.lower(), self.text.lower())
+        for alias in (
+            "coding-plan-integration", "claude-code-terminal-integration", "codex-terminal-integration",
+        ):
+            self.assertIn(f"https://platform.acedata.cloud/documents/{alias}", self.text)
+        self.assertNotIn("```", self.text)
+        self.assertNotIn("docs.acedata.cloud", self.text)
+
+    def test_quickstart_pairs_the_public_request_and_response_before_integrations(self):
+        text = read_skill("ai-chat").split("## Quick Start\n", 1)[1].split("## SDK integrations\n", 1)[0]
+        request = json.loads(re.search(r"-d '(.*?)'", text, re.DOTALL)[1])
+        response, = json_examples(text)
+        self.assertEqual(request, {"model": "gpt-4.1", "question": "Hello!", "stateful": True})
+        self.assertEqual(response, {
+            "answer": "Hi! I'm an AI assistant. How can I help you today?",
+            "id": "f2f4b3e8-0c0a-4d3a-aaa2-7ff80c0a1c44",
+        })
+        self.assertIn("Accept: application/json", text)
+        self.assertIn("Authorization: Bearer $ACEDATACLOUD_API_TOKEN", text)
+        self.assertIn("/documents/aichat2-conversations", text)
+        self.assertIn("OpenAPI response example", text)
+        self.assertIn("not a result obtained by running this command", text)
+        self.assertIn("do not poll a media task endpoint", text)
+        self.assertNotIn("task_id", response)
+
+
 class KeyOnboardingProcedureTests(unittest.TestCase):
     def test_shared_first_run_copies_general_key_and_omits_create_screenshot(self):
         for path, end in (
@@ -2352,6 +2408,55 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
                 self.assertNotIn("Manage Keys → Create", text.split(end, 1)[0])
                 self.assertIn("Manage Keys → Create", text.split(end, 1)[1])
                 self.assertNotIn("docs.acedata.cloud", text)
+
+    def test_short_key_steps_keep_restrictions_outside_the_copy_path(self):
+        for path, start, end in (
+            ("README.md", "### 2. Get an AceDataCloud API key", "### 3. Make the key available"),
+            ("skills/_shared/authentication.md", "## Get Your Token", "## Setup"),
+            ("skills/ai-chat/SKILL.md", "## First-time setup", "## Quick Start"),
+        ):
+            text = (ROOT / path).read_text()
+            setup = text.split(start, 1)[1].split(end, 1)[0]
+            with self.subTest(path=path):
+                self.assertIn("General application", setup)
+                self.assertIn("get-api-key-en.png", setup)
+                self.assertNotIn("Allowed APIs", setup)
+                self.assertNotIn("Manage Keys → Create", setup)
+                self.assertIn("Allowed APIs", text.split(end, 1)[1])
+
+    def test_ace_music_uses_existing_keys_and_free_owned_resource_retrieval(self):
+        text = read_skill("ace-music")
+        for requirement in (
+            "General application or ACE Music application API key",
+            "task lookup, asset details and asset history are free and authenticated",
+            "including at zero balance", "Credentials and task ownership still apply",
+            "Image imports and generation from an image currently return HTTP 503",
+        ):
+            self.assertIn(requirement, text)
+        self.assertNotIn("with ACE Music assets permission", text)
+        for filename in ("README.md", "readme.zh-CN.md"):
+            text = (ROOT / "skills/ace-music" / filename).read_text()
+            with self.subTest(filename=filename):
+                self.assertIn("get-api-key-en.png", text)
+                self.assertIn("/documents/platform-credential-create", text)
+                self.assertIn("/services/acemusic?tab=pricing", text)
+                self.assertIn("ACEDATACLOUD_API_TOKEN", text)
+                self.assertNotIn("create-api-key-en.png", text)
+                self.assertNotIn("docs.acedata.cloud", text)
+
+    def test_shared_image_guides_do_not_publish_the_retired_standalone_guide(self):
+        text = read_skill("gpt-image-2-5")
+        for alias in ("openai-images-generations-integration", "openai-images-edits-integration"):
+            self.assertIn(f"https://platform.acedata.cloud/documents/{alias}", text)
+        self.assertIn("same application key", text)
+        for variant in ("flare", "sunburst"):
+            for suffix in ("", ":reverse", ":official"):
+                self.assertIn(f"`gpt-image-2.6-{variant}{suffix}`", text)
+        for path in (ROOT / "README.md", *sorted((ROOT / "skills").glob("*/SKILL.md"))):
+            with self.subTest(path=path.relative_to(ROOT)):
+                content = path.read_text()
+                self.assertNotIn("/documents/gpt-image-2-6-api", content)
+                self.assertNotIn("/digital-human/", content)
 
     def test_credentials_procedure_does_not_promise_creation_only_visibility(self):
         text = read_skill("acedatacloud").split("### API keys / credentials", 1)[1].split("### Orders", 1)[0]
