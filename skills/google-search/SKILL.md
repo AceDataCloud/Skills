@@ -88,7 +88,7 @@ POST /serp/google
 ## Response Structure
 
 Web search returns structured data including:
-- `organic_results`: Main search results with title, link, snippet
+- `organic`: Main search results with title, link, snippet
 - `knowledge_graph`: Entity information panel (when available)
 - `related_searches`: Related query suggestions
 
