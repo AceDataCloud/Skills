@@ -1,0 +1,24 @@
+{
+  "runtime": "native",
+  "skill": "fish-audio",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md"
+  ],
+  "tools": {
+    "generate speech": "ace_service_fish_generate_audio",
+    "find a voice": "ace_service_fish_search_voices",
+    "retrieve the original task": "ace_service_fish_task_retrieve"
+  },
+  "example": {
+    "binding": "retrieve the original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  },
+  "usage": [
+    "Set `tts.provider` to `ace-fish-audio`. Set the optional `model` or `speakerVoiceId` under `tts.providers.ace-fish-audio`.",
+    "Run `/tts status` to check the selected provider. Use `/tts audio <text>` to request speech."
+  ]
+}

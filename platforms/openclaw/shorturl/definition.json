@@ -1,0 +1,14 @@
+{
+  "service": "shorturl",
+  "label": "Short URL",
+  "id": "ace-shorturl",
+  "packageName": "@acedatacloud/shorturl-openclaw",
+  "envVar": "ACEDATA_SHORTURL_API_KEY",
+  "kind": "tools",
+  "action": "shorturl_create",
+  "searchTerms": [
+    "short url",
+    "short link",
+    "url shortener"
+  ]
+}

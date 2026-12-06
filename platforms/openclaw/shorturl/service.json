@@ -1,0 +1,21 @@
+{
+  "runtime": "native",
+  "skill": "short-url",
+  "shared": [
+    "authentication.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "create a short link": "ace_service_shorturl_create"
+  },
+  "example": {
+    "binding": "create a short link",
+    "arguments": {
+      "content": "https://example.com/article",
+      "confirm": true
+    }
+  },
+  "usage": [
+    "Set `confirm` to `true` when the user asks to shorten a public URL. Check request history if the result is uncertain."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "product": "Short URL",
+  "source": "Short URL service artwork used by the Ace Data Cloud ShortURL Dify integration, converted from SVG to 256x256 PNG",
+  "reference": "https://raw.githubusercontent.com/AceDataCloud/ShortURLDify/0af450d940a98fcc0d839d28dd885b8c89229b4e/_assets/icon.svg",
+  "license": "Apache-2.0; see SHORTURLDIFY-LICENSE.txt",
+  "sourceSha256": "ff861638a8d87b42497802c15a9470b554a632d66dd5c74edb4c63e520127d54",
+  "sha256": "143fba2754f846419ebaf2d7b37b410d51bf53ff02f3f5b979d9a3d37d15f8b1"
+}

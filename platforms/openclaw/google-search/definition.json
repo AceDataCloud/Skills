@@ -1,0 +1,14 @@
+{
+  "service": "google-search",
+  "label": "Google Search (SERP)",
+  "id": "ace-serp",
+  "packageName": "@acedatacloud/serp-openclaw",
+  "envVar": "ACEDATA_SERP_API_KEY",
+  "kind": "search",
+  "action": "serp_google",
+  "searchTerms": [
+    "google search",
+    "serp",
+    "web search"
+  ]
+}

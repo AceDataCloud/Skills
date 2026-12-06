@@ -1,0 +1,36 @@
+{
+  "id": "shorturl",
+  "label": "Short URL",
+  "source": {
+    "repository": "https://github.com/AceDataCloud/ShortURLDify",
+    "commit": "0af450d940a98fcc0d839d28dd885b8c89229b4e",
+    "path": "tools/client.py"
+  },
+  "taskPath": null,
+  "endpoints": {
+    "shorturl_create": {
+      "method": "POST",
+      "path": "/shorturl",
+      "operation": "create",
+      "schema": {
+        "type": "object",
+        "required": ["content"],
+        "properties": {
+          "content": { "type": "string", "format": "uri", "minLength": 1 }
+        },
+        "additionalProperties": false
+      },
+      "properties": {
+        "content": { "type": "string", "format": "uri", "minLength": 1, "description": "User-supplied absolute HTTP or HTTPS URL to shorten. Do not send private links or credentials." }
+      },
+      "tool": {
+        "label": "Create a Short URL",
+        "description": "Create one short link for the URL supplied by the user.",
+        "input": [
+          { "name": "content", "required": true, "schema": { "type": "string" } },
+          { "name": "confirm", "required": true, "schema": { "type": "boolean", "description": "Set true only when the user requested creating this short link." } }
+        ]
+      }
+    }
+  }
+}

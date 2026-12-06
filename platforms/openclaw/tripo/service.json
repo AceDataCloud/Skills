@@ -1,0 +1,23 @@
+{
+  "runtime": "native",
+  "skill": "tripo-3d",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "generate a 3D model": "ace_service_tripo_generate",
+    "retrieve the original task": "ace_service_tripo_retrieve"
+  },
+  "example": {
+    "binding": "retrieve the original task",
+    "arguments": {
+      "id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  },
+  "usage": [
+    "Submit text, one image URL or ordered image views with `ace_service_tripo_generate`. Save its task ID for `ace_service_tripo_retrieve`."
+  ]
+}

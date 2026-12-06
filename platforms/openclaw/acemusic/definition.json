@@ -1,0 +1,16 @@
+{
+  "service": "acemusic",
+  "label": "ACE Music",
+  "id": "ace-acemusic",
+  "packageName": "@acedatacloud/acemusic-openclaw",
+  "envVar": "ACEDATA_ACEMUSIC_API_KEY",
+  "kind": "music",
+  "model": "acemusic-v1.1",
+  "action": "acemusic_generate_music",
+  "searchTerms": [
+    "ace music",
+    "acemusic",
+    "music",
+    "lyrics"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "runtime": "native",
+  "skill": "ace-music",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md"
+  ],
+  "tools": {
+    "generate from a prompt": "ace_service_acemusic_generate_music",
+    "generate with supplied lyrics": "ace_service_acemusic_generate_custom_music",
+    "retrieve the original task": "ace_service_acemusic_task_retrieve"
+  },
+  "example": {
+    "binding": "generate with supplied lyrics",
+    "arguments": {
+      "title": "The Road Home",
+      "lyric": "[Verse]\nThe evening lights are calling\n[Chorus]\nEvery road leads me home",
+      "style": "Warm acoustic folk, gentle vocals"
+    }
+  },
+  "usage": [
+    "Select `ace-acemusic/acemusic-v1.1` under `agents.defaults.mediaModels.music.primary` to use the native music provider.",
+    "Use the native music provider with an idea prompt. For supplied lyrics, use `ace_service_acemusic_generate_custom_music` with `title`, `lyric` and `style`."
+  ]
+}

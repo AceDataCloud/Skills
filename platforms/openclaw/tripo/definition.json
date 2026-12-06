@@ -1,0 +1,16 @@
+{
+  "service": "tripo",
+  "label": "Tripo 3D",
+  "id": "ace-tripo",
+  "packageName": "@acedatacloud/tripo-openclaw",
+  "envVar": "ACEDATA_TRIPO_API_KEY",
+  "kind": "tools",
+  "model": "v3.1-20260211",
+  "action": "tripo_generate",
+  "searchTerms": [
+    "tripo",
+    "tripo 3d",
+    "3d model",
+    "3d generation"
+  ]
+}

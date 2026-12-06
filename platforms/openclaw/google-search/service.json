@@ -1,0 +1,20 @@
+{
+  "runtime": "native",
+  "skill": "google-search",
+  "shared": [
+    "authentication.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "search Google": "ace_service_serp_google"
+  },
+  "example": {
+    "binding": "search Google",
+    "arguments": {
+      "query": "OpenClaw plugin documentation"
+    }
+  },
+  "usage": [
+    "Use `openclaw config set tools.web.search.provider ace-serp` to select Google Search for OpenClaw’s native `web_search` tool."
+  ]
+}
