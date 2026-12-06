@@ -19,5 +19,6 @@
   },
   "usage": [
     "Submit text, one image URL or ordered image views with `ace_service_tripo_generate`. Save its task ID for `ace_service_tripo_retrieve`."
-  ]
+  ],
+  "publish": false
 }

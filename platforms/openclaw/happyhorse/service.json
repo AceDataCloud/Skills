@@ -12,10 +12,13 @@
     "Retrieve original tasks in a batch": "ace_service_happyhorse_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve original task",
+    "binding": "Generate video",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "happyhorse-1.1-t2v",
+      "prompt": "A teal paper boat drifts across a quiet lake. Static camera, no text.",
+      "duration": 3,
+      "ratio": "16:9"
     }
-  }
+  },
+  "service_id": "9cd79226-f638-4979-9573-212328a65a31"
 }

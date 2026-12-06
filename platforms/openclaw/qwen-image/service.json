@@ -8,10 +8,12 @@
     "Retrieve a batch of original tasks": "ace_service_qwen_image_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve the original task",
+    "binding": "Generate or edit an image",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "qwen-image-3.0",
+      "prompt": "A teal paper boat on a quiet lake",
+      "n": 1
     }
-  }
+  },
+  "service_id": "9a33d10b-9f5d-438f-9701-c34906a2d891"
 }

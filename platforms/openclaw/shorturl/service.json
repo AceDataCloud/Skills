@@ -17,5 +17,6 @@
   },
   "usage": [
     "Set `confirm` to `true` when the user asks to shorten a public URL. Check request history if the result is uncertain."
-  ]
+  ],
+  "publish": false
 }

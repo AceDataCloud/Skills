@@ -71,11 +71,30 @@ class OpenClawPackagesTest(unittest.TestCase):
         self.assertTrue(routes[-1].endswith("/publication"))
 
     def test_release_decisions(self):
-        decide = packages.decide
-        self.assertEqual(decide("0.1.6", None, "new", "2026.12.6"), "publish")
-        self.assertEqual(decide("2026.12.6", "same", "same", "2026.12.7"), "current")
-        self.assertEqual(decide("2026.12.6", "old", "new", "2026.12.6"), "deferred")
-        self.assertEqual(decide("2026.12.6", "old", "new", "2026.12.7"), "publish")
+        from datetime import date
+        today = date(2026, 12, 6)
+        self.assertEqual(packages.release_version("0.1.6", today), "2026.12.6")
+        self.assertEqual(packages.release_version("2026.12.6", today), "2026.12.7")
+        self.assertEqual(packages.release_version("2026.12.31", today), "2027.1.1")
+
+    def test_focus_and_marketplace_quickstarts(self):
+        expected = {"suno", "acemusic", "fish-audio", "gpt-image", "nano-banana", "midjourney",
+                    "seedream", "qwen-image", "google-search", "happyhorse", "seedance", "wan", "kling", "minimax"}
+        self.assertEqual(set(packages.services()), expected)
+        for service in expected:
+            with self.subTest(service=service), tempfile.TemporaryDirectory() as temp:
+                target = Path(temp) / "package"
+                pkg = packages.stage(service, target)
+                readme = (target / "README.md").read_text()
+                self.assertIn("clawhub:" + pkg["name"], readme)
+                self.assertIn("https://platform.acedata.cloud/console/applications?utm_source=openclaw", readme)
+                self.assertIn("utm_medium=referral&utm_campaign=evergreen", readme)
+                self.assertIn("openclaw plugins inspect ", readme)
+                self.assertIn("tools.allow", readme)
+                self.assertIn("## 中文配置与调用", readme)
+                example = json.loads(readme.split("```json\n", 1)[1].split("\n```", 1)[0])
+                self.assertNotIn("<existing-task-id>", json.dumps(example))
+                self.assertNotIn("YOUR_ACE_API_KEY", json.dumps(example))
 
     def test_public_artifact_endpoint_returns_metadata_before_tarball(self):
         metadata = {"artifact": {"sha256": "", "downloadUrl": "https://example.org/package.tgz"}}

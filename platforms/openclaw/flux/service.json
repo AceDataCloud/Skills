@@ -20,5 +20,6 @@
       "task_id": "<existing-task-id>",
       "wait_seconds": 0
     }
-  }
+  },
+  "publish": false
 }

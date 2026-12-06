@@ -1,6 +1,6 @@
 {
   "id": "ace-acemusic",
-  "name": "ACE Music by Ace Data Cloud",
+  "name": "ACE Music",
   "description": "ACE Music by Ace Data Cloud: native music generation and 12 optional service tools for OpenClaw.",
   "categories": [
     "media"
@@ -27,9 +27,9 @@
       "provider": "ace-acemusic",
       "method": "api-key",
       "choiceId": "ace-acemusic-api-key",
-      "choiceLabel": "ACE Music by Ace Data Cloud",
+      "choiceLabel": "ACE Music",
       "groupId": "ace-acemusic",
-      "groupLabel": "ACE Music by Ace Data Cloud",
+      "groupLabel": "ACE Music",
       "groupHint": "ACE Music music",
       "onboardingScopes": [
         "music-generation"

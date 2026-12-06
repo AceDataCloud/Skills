@@ -12,10 +12,12 @@
     "Retrieve a batch of original tasks": "ace_service_gpt_image_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve the original task",
+    "binding": "Generate an image",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "gpt-image-2",
+      "prompt": "A teal paper boat on a quiet lake",
+      "n": 1
     }
-  }
+  },
+  "service_id": "06f2acb7-e4d4-43de-9909-76e27b4e2355"
 }

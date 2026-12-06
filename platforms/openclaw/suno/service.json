@@ -8,10 +8,11 @@
     "retrieve": "ace_service_suno_task_retrieve"
   },
   "example": {
-    "binding": "retrieve",
+    "binding": "generate",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "prompt": "A warm instrumental acoustic folk song about a lake at sunrise",
+      "instrumental": true
     }
-  }
+  },
+  "service_id": "f2b646d8-3cfd-46ef-969a-1ea9eebde329"
 }

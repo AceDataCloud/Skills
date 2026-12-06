@@ -14,10 +14,19 @@
     "Retrieve original tasks in a batch": "ace_service_minimax_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve original task",
+    "binding": "Generate video",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "MiniMax-H3",
+      "content": [
+        {
+          "type": "text",
+          "text": "A teal paper boat drifts across a quiet lake. Static camera, no text."
+        }
+      ],
+      "duration": 4,
+      "resolution": "768P",
+      "ratio": "16:9"
     }
-  }
+  },
+  "service_id": "2add8a2a-3577-4a0f-8fd4-e08aaabe8290"
 }

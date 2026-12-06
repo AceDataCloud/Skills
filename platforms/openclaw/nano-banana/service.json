@@ -14,10 +14,12 @@
     "Retrieve a batch of original tasks": "ace_service_nano_banana_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve the original task",
+    "binding": "Generate an image",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "nano-banana-2-lite",
+      "prompt": "A teal paper boat on a quiet lake",
+      "count": 1
     }
-  }
+  },
+  "service_id": "44fa6ed2-1ad1-4c7e-a8bd-30002728c0d1"
 }
