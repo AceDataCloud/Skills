@@ -1,0 +1,16 @@
+{
+  "displayName": "MiniMax",
+  "shortDescription": "使用 MiniMax 从文字、图片或音频参考生成视频。",
+  "mcpOverrides": {
+    "minimax": {
+      "displayName": "MiniMax",
+      "description": "使用 MiniMax 从文字、图片或音频参考生成视频。"
+    }
+  },
+  "skillOverrides": {
+    "minimax-ace": {
+      "displayName": "MiniMax",
+      "description": "使用 MiniMax 从文字、图片或音频参考生成视频。"
+    }
+  }
+}

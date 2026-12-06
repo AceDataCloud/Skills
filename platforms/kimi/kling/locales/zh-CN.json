@@ -1,0 +1,16 @@
+{
+  "displayName": "Kling",
+  "shortDescription": "用可灵从文字或图片生成视频，并支持动作控制、分镜和口型同步。",
+  "mcpOverrides": {
+    "kling": {
+      "displayName": "Kling",
+      "description": "用可灵从文字或图片生成视频，并支持动作控制、分镜和口型同步。"
+    }
+  },
+  "skillOverrides": {
+    "kling-ace": {
+      "displayName": "Kling",
+      "description": "用可灵从文字或图片生成视频，并支持动作控制、分镜和口型同步。"
+    }
+  }
+}

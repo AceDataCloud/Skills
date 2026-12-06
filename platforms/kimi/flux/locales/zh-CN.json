@@ -1,0 +1,16 @@
+{
+  "displayName": "Flux",
+  "shortDescription": "使用 Flux 生成或编辑图像，也可创建 FLUX 视频。",
+  "mcpOverrides": {
+    "flux": {
+      "displayName": "Flux",
+      "description": "使用 Flux 生成或编辑图像，也可创建 FLUX 视频。"
+    }
+  },
+  "skillOverrides": {
+    "flux-ace": {
+      "displayName": "Flux",
+      "description": "使用 Flux 生成或编辑图像，也可创建 FLUX 视频。"
+    }
+  }
+}

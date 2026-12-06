@@ -1,0 +1,16 @@
+{
+  "displayName": "Fish Audio",
+  "shortDescription": "使用 Fish Audio 音色将文字转成语音，并取回生成的音频。",
+  "mcpOverrides": {
+    "fish": {
+      "displayName": "Fish Audio",
+      "description": "使用 Fish Audio 音色将文字转成语音，并取回生成的音频。"
+    }
+  },
+  "skillOverrides": {
+    "fish-audio-ace": {
+      "displayName": "Fish Audio",
+      "description": "使用 Fish Audio 音色将文字转成语音，并取回生成的音频。"
+    }
+  }
+}

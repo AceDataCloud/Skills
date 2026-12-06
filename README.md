@@ -329,7 +329,7 @@ Open the Ace Data Cloud plugin catalog in Kimi Code:
 
 Select a service, review its source and permissions, then confirm the installation. Each plugin uses its own setup instructions. [Kimi Code plugin guide](https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/plugins.md#custom-marketplace-json)
 
-For Suno installation, three example commands, and API key setup, see the [native Suno plugin](platforms/kimi/suno/).
+See the [Kimi Code integration guide](platforms/kimi/README.md) for service commands, API key setup, and the existing chat model-provider configuration.
 
 ### OpenAI Codex
 

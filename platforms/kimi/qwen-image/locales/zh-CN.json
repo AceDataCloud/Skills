@@ -1,0 +1,16 @@
+{
+  "displayName": "Qwen Image",
+  "shortDescription": "使用通义千问生成图像，或根据提示编辑参考图片。",
+  "mcpOverrides": {
+    "qwen-image": {
+      "displayName": "Qwen Image",
+      "description": "使用通义千问生成图像，或根据提示编辑参考图片。"
+    }
+  },
+  "skillOverrides": {
+    "qwen-image-ace": {
+      "displayName": "Qwen Image",
+      "description": "使用通义千问生成图像，或根据提示编辑参考图片。"
+    }
+  }
+}

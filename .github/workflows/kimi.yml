@@ -1,0 +1,94 @@
+name: Package services for Kimi Code
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - 'platforms/kimi/**'
+      - 'skills/**'
+      - 'LICENSE'
+      - '.github/workflows/kimi.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      pending: ${{ steps.plan.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Select each service's outstanding revision
+        id: plan
+        run: |
+          mkdir -p "$RUNNER_TEMP/plugins"
+          python3 platforms/kimi/packages.py plan > "$RUNNER_TEMP/plugins/plan.json"
+          echo "pending=$(jq 'length > 0' "$RUNNER_TEMP/plugins/plan.json")" >> "$GITHUB_OUTPUT"
+      - name: Build independent release archives
+        if: steps.plan.outputs.pending == 'true'
+        run: |
+          jq -r '.[] | [.service, .version] | @tsv' "$RUNNER_TEMP/plugins/plan.json" |
+          while IFS=$'\t' read -r service version; do
+            python3 platforms/kimi/packages.py build "$service" "$RUNNER_TEMP/plugins/$service.zip" --version "$version"
+          done
+      - name: Preview and install the packages using the official Kimi CLI
+        if: steps.plan.outputs.pending == 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o kimi.tgz 'https://github.com/MoonshotAI/kimi-code/releases/download/%40moonshot-ai/kimi-code%402.9.0/kimi-code-linux-x64.tar.gz'
+          echo 'ceded3b294c2a7a7d2ae5d18e09020925286e96b3debb4ab3e70618261e10d92  kimi.tgz' | sha256sum --check
+          tar xzf kimi.tgz kimi
+          if jq -e 'any(.[]; .service == "suno")' plugins/plan.json >/dev/null; then
+            curl -fsSL --retry 3 -o previous.zip https://github.com/AceDataCloud/SunoKimiCode/releases/download/v0.1.0/SunoKimiCode-0.1.0.zip
+          fi
+          python3 "$GITHUB_WORKSPACE/platforms/kimi/check_install.py" ./kimi plugins previous.zip
+      - uses: actions/upload-artifact@v4
+        if: steps.plan.outputs.pending == 'true'
+        with:
+          name: kimi-service-packages
+          path: ${{ runner.temp }}/plugins
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.verify.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: kimi-publisher-catalog
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: kimi-service-packages
+          path: ${{ runner.temp }}/plugins
+      - name: Release verified ZIPs and read back each public download
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 platforms/kimi/release.py "$RUNNER_TEMP/plugins" >> "$GITHUB_OUTPUT"
+      - name: Propose the verified versions in the Ace publisher catalog
+        if: steps.release.outputs.ready == 'true'
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          base: main
+          branch: release/kimi-service-catalog
+          add-paths: platforms/kimi-code/marketplace.json
+          title: 'Update verified service releases in the Kimi Code publisher catalog'
+          commit-message: 'Update verified service releases in the Kimi Code catalog'
+          body: 'Each listed package passed a native Kimi install and public ZIP content verification.'

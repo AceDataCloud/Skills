@@ -1,0 +1,45 @@
+{
+  "name": "face-transform-by-ace",
+  "version": "0.1.0",
+  "description": "Analyze facial landmarks and apply portrait edits to image URLs.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/face-transform",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "face": {
+      "transport": "http",
+      "url": "https://face.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "face_beautify",
+        "face_cartoonize",
+        "face_change_age",
+        "face_change_gender",
+        "face_detect_keypoints",
+        "face_detect_liveness",
+        "face_get_usage_guide",
+        "face_swap"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Face Transform",
+    "shortDescription": "Analyze facial landmarks and apply portrait edits to image URLs.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "face": {
+        "displayName": "Face Transform",
+        "description": "Analyze facial landmarks and apply portrait edits to image URLs.",
+        "iconUrl": "https://raw.githubusercontent.com/AceDataCloud/FaceDify/31449b5de789362d392b7529bd573e26c31dff9b/_assets/icon.svg"
+      }
+    }
+  }
+}
