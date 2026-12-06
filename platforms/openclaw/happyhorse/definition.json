@@ -1,0 +1,15 @@
+{
+  "service": "happyhorse",
+  "label": "HappyHorse",
+  "id": "ace-happyhorse",
+  "packageName": "@acedatacloud/happyhorse-openclaw",
+  "envVar": "ACEDATA_HAPPYHORSE_API_KEY",
+  "kind": "video",
+  "model": "happyhorse-1.0-t2v",
+  "action": "happyhorse_generate_video",
+  "searchTerms": [
+    "happyhorse",
+    "happy horse",
+    "video"
+  ]
+}

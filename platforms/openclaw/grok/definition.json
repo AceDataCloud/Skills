@@ -1,0 +1,16 @@
+{
+  "service": "grok",
+  "label": "Grok Video",
+  "id": "ace-grok",
+  "packageName": "@acedatacloud/grok-openclaw",
+  "envVar": "ACEDATA_GROK_API_KEY",
+  "kind": "video",
+  "model": "grok-imagine-video-1.5-fast:reverse",
+  "action": "grok_generate_video",
+  "searchTerms": [
+    "grok",
+    "grok video",
+    "grok imagine",
+    "image-to-video"
+  ]
+}

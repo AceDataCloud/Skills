@@ -1,0 +1,302 @@
+{
+  "id": "ace-kling",
+  "name": "Kling",
+  "description": "Generate Kling videos and use motion, lip sync and commercial media tools through Ace Data Cloud.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-kling"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-kling",
+        "envVars": [
+          "ACEDATA_KLING_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-kling",
+      "method": "api-key",
+      "choiceId": "ace-kling-api-key",
+      "choiceLabel": "Kling",
+      "groupId": "ace-kling",
+      "groupLabel": "Kling",
+      "groupHint": "Kling video",
+      "onboardingScopes": [],
+      "optionKey": "klingAceApiKey",
+      "cliFlag": "--kling-ace-api-key",
+      "cliOption": "--kling-ace-api-key <key>",
+      "cliDescription": "Kling Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "videoGenerationProviders": [
+      "ace-kling"
+    ],
+    "tools": [
+      "ace_service_kling_generate_video",
+      "ace_service_kling_generate_motion",
+      "ace_service_kling_lip_sync",
+      "ace_service_kling_talking_photo",
+      "ace_service_kling_goods_studio",
+      "ace_service_kling_video_commerce",
+      "ace_service_kling_virtual_try_on",
+      "ace_service_kling_apparel",
+      "ace_service_kling_voices",
+      "ace_service_kling_elements",
+      "ace_service_kling_task_retrieve",
+      "ace_service_kling_tasks_retrieve_batch"
+    ]
+  },
+  "videoGenerationProviderMetadata": {
+    "ace-kling": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Kling",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_KLING_API_KEY or the ace-kling auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_kling_generate_video": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_generate_motion": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_lip_sync": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_talking_photo": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_goods_studio": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_video_commerce": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_virtual_try_on": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_apparel": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_voices": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_elements": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_kling_task_retrieve": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_kling_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-kling"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-kling.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

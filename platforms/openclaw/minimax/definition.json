@@ -1,0 +1,16 @@
+{
+  "service": "minimax",
+  "label": "MiniMax",
+  "id": "ace-minimax",
+  "packageName": "@acedatacloud/minimax-openclaw",
+  "envVar": "ACEDATA_MINIMAX_API_KEY",
+  "kind": "video",
+  "model": "MiniMax-H3",
+  "action": "minimax_generate_video",
+  "searchTerms": [
+    "minimax",
+    "minimax h3",
+    "video",
+    "image-to-video"
+  ]
+}
