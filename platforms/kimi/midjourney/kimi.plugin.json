@@ -1,0 +1,53 @@
+{
+  "name": "midjourney-by-ace",
+  "version": "0.1.0",
+  "description": "Imagine, describe, edit and transform Midjourney images or animate them into videos.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/midjourney",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "midjourney": {
+      "transport": "http",
+      "url": "https://midjourney.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "midjourney_blend",
+        "midjourney_describe",
+        "midjourney_edit",
+        "midjourney_extend_video",
+        "midjourney_generate_video",
+        "midjourney_get_prompt_guide",
+        "midjourney_get_seed",
+        "midjourney_get_task",
+        "midjourney_get_tasks_batch",
+        "midjourney_imagine",
+        "midjourney_list_actions",
+        "midjourney_list_transform_actions",
+        "midjourney_shorten",
+        "midjourney_transform",
+        "midjourney_translate",
+        "midjourney_with_reference"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Midjourney",
+    "shortDescription": "Imagine, describe, edit and transform Midjourney images or animate them into videos.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "midjourney": {
+        "displayName": "Midjourney",
+        "description": "Imagine, describe, edit and transform Midjourney images or animate them into videos.",
+        "iconUrl": "https://cdn.acedata.cloud/wto43b.png"
+      }
+    }
+  }
+}
