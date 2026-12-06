@@ -1,0 +1,16 @@
+{
+  "displayName": "HappyHorse",
+  "shortDescription": "从文字、图片或参考素材生成视频，并查询原任务。",
+  "mcpOverrides": {
+    "happyhorse": {
+      "displayName": "HappyHorse",
+      "description": "从文字、图片或参考素材生成视频，并查询原任务。"
+    }
+  },
+  "skillOverrides": {
+    "happyhorse-ace": {
+      "displayName": "HappyHorse",
+      "description": "从文字、图片或参考素材生成视频，并查询原任务。"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "displayName": "Seedream",
+  "shortDescription": "生成或编辑图片、拆分图层，并查询原任务。",
+  "mcpOverrides": {
+    "seedream": {
+      "displayName": "Seedream",
+      "description": "生成或编辑图片、拆分图层，并查询原任务。"
+    }
+  },
+  "skillOverrides": {
+    "seedream": {
+      "displayName": "Seedream",
+      "description": "生成或编辑图片、拆分图层，并查询原任务。"
+    }
+  }
+}

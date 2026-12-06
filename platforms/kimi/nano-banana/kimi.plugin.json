@@ -1,0 +1,49 @@
+{
+  "name": "nano-banana-by-ace",
+  "version": "0.1.1",
+  "description": "Nano Banana image generation and same-task results in Kimi Code, provided by Ace Data Cloud.",
+  "keywords": [
+    "nano banana",
+    "nano-banana",
+    "image",
+    "image generation",
+    "kimi-code",
+    "acedatacloud"
+  ],
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/nano-banana",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "nano-banana": {
+      "transport": "http",
+      "url": "https://nanobanana.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "nanobanana_generate_image",
+        "nanobanana_edit_image",
+        "nanobanana_get_task"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Nano Banana",
+    "shortDescription": "Nano Banana image tools and same-task results",
+    "longDescription": "Independent Nano Banana integration maintained by Ace Data Cloud. Bring your own Ace API Token. Generation and editing may incur charges; query an existing task without resubmitting it. Not an official Nano Banana or Moonshot integration.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "nano-banana": {
+        "displayName": "Nano Banana",
+        "description": "Nano Banana image tools and same-task results",
+        "iconUrl": "https://cdn.acedata.cloud/859plc.jpg"
+      }
+    }
+  }
+}

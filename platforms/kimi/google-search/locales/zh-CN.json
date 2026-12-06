@@ -1,0 +1,16 @@
+{
+  "displayName": "Google Search",
+  "shortDescription": "搜索 Google 并返回网页摘要和来源链接。",
+  "mcpOverrides": {
+    "serp": {
+      "displayName": "Google Search",
+      "description": "搜索 Google 并返回网页摘要和来源链接。"
+    }
+  },
+  "skillOverrides": {
+    "google-search": {
+      "displayName": "Google Search",
+      "description": "搜索 Google 并返回网页摘要和来源链接。"
+    }
+  }
+}

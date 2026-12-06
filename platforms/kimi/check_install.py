@@ -51,7 +51,13 @@ def check_all(kimi, packages, legacy):
                         info = api("/" + plugin)["data"]
                         assert info["state"] == "ok" and info["origin"] == "marketplace" and not info["diagnostics"], info
                         assert (info["skill_count"], info["mcp_server_count"], info["command_count"], info["hook_count"]) == (1, 1, len(commands), 0)
-                        assert info["mcp_servers"][0]["url"] == manifest["mcpServers"][server_id]["url"]
+                        declared = manifest["mcpServers"][server_id]
+                        wire, = info["mcp_servers"]
+                        assert wire["transport"] == declared["transport"], wire
+                        if declared["transport"] == "http":
+                            assert wire["url"] == declared["url"]
+                        else:
+                            assert (wire["command"], wire["args"]) == (declared["command"], declared["args"])
                         installed = Path(info["root"])
                         config = json.loads((installed / "kimi.plugin.json").read_bytes())
                         assert config["mcpServers"] == manifest["mcpServers"]

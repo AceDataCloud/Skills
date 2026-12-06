@@ -31,7 +31,12 @@ class KimiServicesTest(unittest.TestCase):
                         for filename in packages.SHARED_REFERENCES.get(service, []):
                             self.assertIn(f"references/_shared/{filename}", archive.namelist())
                         server, = manifest["mcpServers"].values()
-                        self.assertEqual(server["bearerTokenEnvVar"], "ACEDATACLOUD_API_TOKEN")
+                        if server["transport"] == "http":
+                            self.assertEqual(server["bearerTokenEnvVar"], "ACEDATACLOUD_API_TOKEN")
+                        else:
+                            self.assertEqual(server["transport"], "stdio")
+                            self.assertEqual(server["command"], "uvx")
+                            self.assertTrue(any("==" in arg for arg in server["args"]))
                         if service == "face-transform":
                             self.assertNotIn("commands/status.md", archive.namelist())
                         if service == "grok-video":

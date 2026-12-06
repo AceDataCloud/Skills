@@ -1,0 +1,52 @@
+{
+  "name": "happyhorse-by-ace",
+  "version": "0.1.1",
+  "description": "HappyHorse video generation and same-task results in Kimi Code, provided by Ace Data Cloud.",
+  "keywords": [
+    "happyhorse",
+    "happyhorse",
+    "video",
+    "video generation",
+    "kimi-code",
+    "acedatacloud"
+  ],
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/happyhorse",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "happyhorse": {
+      "transport": "http",
+      "url": "https://happyhorse.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "happyhorse_list_models",
+        "happyhorse_generate_video",
+        "happyhorse_generate_video_from_image",
+        "happyhorse_generate_video_from_references",
+        "happyhorse_edit_video",
+        "happyhorse_get_task"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "HappyHorse",
+    "shortDescription": "HappyHorse video tools and same-task results",
+    "longDescription": "Independent HappyHorse integration maintained by Ace Data Cloud. Bring your own Ace API Token. Generation and editing may incur charges; query an existing task without resubmitting it. Not an official HappyHorse or Moonshot integration.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "happyhorse": {
+        "displayName": "HappyHorse",
+        "description": "HappyHorse video tools and same-task results",
+        "iconUrl": "https://cdn.acedata.cloud/e58fce2811.jpg"
+      }
+    }
+  }
+}

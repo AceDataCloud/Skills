@@ -1,0 +1,46 @@
+{
+  "name": "wan-by-ace",
+  "version": "0.1.1",
+  "description": "Generate Wan videos with text, frames, or references and retrieve the original task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/wan",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "wan": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-wan==2026.11.28.0"
+      ],
+      "enabledTools": [
+        "wan_list_models",
+        "wan_list_resolutions",
+        "wan_generate_video",
+        "wan_generate_video_from_image",
+        "wan_generate_video_all_in_one",
+        "wan_get_task"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Wan",
+    "shortDescription": "Generate Wan videos with text, frames, or references and retrieve the original task.",
+    "longDescription": "Generate Wan videos with text, frames, or references and retrieve the original task.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "wan": {
+        "displayName": "Wan",
+        "description": "Generate Wan videos with text, frames, or references and retrieve the original task.",
+        "iconUrl": "https://cdn.acedata.cloud/a033884259.png"
+      }
+    }
+  }
+}
