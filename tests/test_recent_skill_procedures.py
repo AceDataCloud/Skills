@@ -1455,12 +1455,31 @@ class ChatGatewayProcedureTests(unittest.TestCase):
             "Chat replies do not return native thinking blocks",
             "use `n=1`", "omit non-default `temperature` and `top_p`",
             'use `tool_choice: "auto"` rather than forcing a tool',
-            "`claude-sonnet-5-5` remains a Messages model",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, opus)
         self.assertIn("`POST /v1/chat/completions` (alias `/claude/chat/completions`)", text)
         self.assertIn("`POST /gemini/chat/completions` (public alias `/v1/chat/completions`)", text)
+
+    def test_sonnet_55_chat_and_native_messages_remain_distinct(self):
+        text = read_skill("ai-chat")
+        sonnet = next(line for line in text.splitlines() if line.startswith("`claude-sonnet-5-5` is also published"))
+        for requirement in (
+            "`POST /v1/chat/completions`", "`/claude/chat/completions`",
+            "native Messages and Count Tokens", "https://api.acedata.cloud/v1",
+            "same Ace service Bearer token", "`model` and `messages`",
+            "`choices[].message.content`", "`choices[].delta.content`",
+            "native thinking blocks, signatures and tool semantics",
+            "top-level `system`", "required `max_tokens`", "actual `usage`",
+            "current Claude pricing", "Allowed APIs",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, sonnet)
+        self.assertNotIn("`claude-sonnet-5-5` remains a Messages model", text)
+        chat = next(example for example in json_examples(text) if example.get("model") == "claude-sonnet-5-5")
+        self.assertEqual(chat["messages"][0]["role"], "user")
+        self.assertNotIn("thinking", chat)
+        self.assertNotIn("max_tokens", chat)
 
     def test_protocol_billing_distinguishes_inclusive_and_separate_cache_usage(self):
         text = read_skill("ai-chat").split("## Token billing across compatible protocols\n", 1)[1]
@@ -2391,6 +2410,85 @@ class CodingClientKeyProcedureTests(unittest.TestCase):
         self.assertNotIn("task_id", response)
 
 
+class SeedMediaProcedureTests(unittest.TestCase):
+    def test_seedance_model_defaults_frames_and_reference_estimates(self):
+        text = read_skill("seedance-video")
+        for requirement in (
+            "1.0 Pro/Pro Fast `1080p`", "1.0 Lite/1.5 Pro `720p`",
+            "1.5 Pro defaults to audio enabled", "explicit `false` selects silent output and pricing",
+            "1.0 series only", "frames takes precedence", "`frames / 24`",
+            'actual `video_url` content with `role: "reference_video"`',
+            "Image-only or image/audio references use the ordinary tier",
+            "Estimates are not settled charges",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, text)
+        self.assertNotIn("720p for pro/2.0, 480p for lite", text)
+        self.assertIn('{"action":"retrieve","id":"<task_id from above>"}', text)
+        self.assertIn("query only that original task", text)
+
+    def test_seedream_reference_fees_and_successful_output_settlement(self):
+        text = read_skill("seedream-image")
+        for requirement in (
+            "5.0 Pro includes the first reference image", "0.03 Credits once per request, not per output",
+            "0.51 Credits at the low pixel tier", "1.02 Credits at the high tier",
+            "half the corresponding output rate (0.255 / 0.51 Credits)",
+            "0.51, 0.54 or 0.69 Credits", "17 outputs including the base",
+            "`sequential_image_generation_options.max_images`", "input references plus outputs ≤15",
+            "actual successful outputs and their actual pixel tiers",
+            "Preserve `z_index`, bounding boxes, item errors, `tools`, and `usage`",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, text)
+
+    def test_first_generation_requests_have_matching_usable_results(self):
+        for path, model, output in (
+            ("skills/seedance-video/SKILL.md", "doubao-seedance-2-0-fast-260128", "video_url"),
+            ("skills/seedance-video/README.md", "doubao-seedance-2-0-fast-260128", "video_url"),
+            ("skills/seedance-video/readme.zh-CN.md", "doubao-seedance-2-0-fast-260128", "video_url"),
+            ("skills/seedream-image/SKILL.md", "doubao-seedream-5-0-lite-260128", "image_url"),
+        ):
+            text = (ROOT / path).read_text()
+            with self.subTest(path=path):
+                pair = re.search(r"```bash\n(curl [\s\S]*?)\n```\s*```json\n([\s\S]*?)\n```", text)
+                self.assertIsNotNone(pair)
+                request = json.loads(re.search(r"-d '([\s\S]*?)'", pair[1])[1])
+                response = json.loads(pair[2])
+                self.assertEqual(request["model"], model)
+                self.assertNotIn("async", request)
+                self.assertIn("Authorization: Bearer $ACEDATACLOUD_API_TOKEN", pair[1])
+                self.assertTrue(response["success"])
+                self.assertTrue(response["task_id"])
+                if output == "video_url":
+                    self.assertTrue(request["content"][0]["text"])
+                    result = response["data"]
+                    self.assertEqual(result["status"], "succeeded")
+                    for field in ("model", "resolution", "duration", "ratio"):
+                        self.assertEqual(result[field], request[field])
+                else:
+                    result = response["data"][0]
+                    self.assertEqual(result["prompt"], request["prompt"])
+                self.assertTrue(result[output].startswith("https://cdn.acedata.cloud/"))
+                self.assertIn("get-api-key-en.png", text)
+                self.assertIn("/documents/platform-credential-create", text)
+                self.assertNotIn("create-api-key-en.png", text)
+                self.assertNotIn("docs.acedata.cloud", text)
+                self.assertLess(pair.end(), text.index("Manage Keys → Create"))
+        text = read_skill("seedream-image")
+        self.assertLess(text.index("## Generate or edit"), text.index("## Pick the model"))
+
+    def test_seedance_tool_does_not_override_model_specific_defaults(self):
+        contract = json.loads((ROOT / "platforms/openclaw/seedance/contract.json").read_text())
+        endpoint = contract["endpoints"]["seedance_generate_video"]
+        inputs = {item["name"]: item["schema"] for item in endpoint["tool"]["input"]}
+        for field in ("resolution", "generate_audio"):
+            self.assertNotIn(field, endpoint["defaults"])
+            self.assertNotIn("default", inputs[field])
+        service = json.loads((ROOT / "platforms/openclaw/seedance/service.json").read_text())
+        self.assertEqual(service["example"]["arguments"]["resolution"], "480p")
+        self.assertIs(service["example"]["arguments"]["generate_audio"], False)
+
+
 class KeyOnboardingProcedureTests(unittest.TestCase):
     def test_shared_first_run_copies_general_key_and_omits_create_screenshot(self):
         for path, end in (
@@ -2414,6 +2512,8 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
             ("README.md", "### 2. Get an AceDataCloud API key", "### 3. Make the key available"),
             ("skills/_shared/authentication.md", "## Get Your Token", "## Setup"),
             ("skills/ai-chat/SKILL.md", "## First-time setup", "## Quick Start"),
+            ("skills/seedance-video/SKILL.md", "## ClawHub / OpenClaw setup", "## Quick Start"),
+            ("skills/seedream-image/SKILL.md", "## First-time setup", "## Generate or edit"),
         ):
             text = (ROOT / path).read_text()
             setup = text.split(start, 1)[1].split(end, 1)[0]

@@ -21,31 +21,60 @@ Read the [illustrated first-run guide](README.md) ([简体中文](readme.zh-CN.m
 ## ClawHub / OpenClaw setup
 
 1. Install the official Skill with `clawhub install @acedatacloud/seedance`. Check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check Seedance access, balance, and current pricing. Copy its API key, or select **Manage Keys → Create** for a separate key. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
-3. If you enable **Allowed APIs** restrictions, include `/seedance/videos` and `/seedance/tasks`. Advanced workflows below may call additional routes.
-4. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
-5. Run the **Quick Start** below. If this workflow returns a task ID, query that same task until it finishes; do not submit the same billable request again just to check progress.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy its API key using the **API KEY** copy button marked **1** below. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
 
-[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Token details](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md)
+   ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+3. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
+4. Run the **Quick Start** below. If the response is still pending, query that same task until it finishes; do not submit the same billable request again just to check progress.
+
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create) · [Current Seedance pricing](https://platform.acedata.cloud/services/seedance?tab=pricing) · [API guide (简体中文)](https://platform.acedata.cloud/documents/seedance-videos-integration)
 
 ## Quick Start
+
+Check Seedance access, balance and current price before this billable synchronous request.
 
 ```bash
 curl -X POST https://api.acedata.cloud/seedance/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"model": "doubao-seedance-2-0-260128", "content": [{"type": "text", "text": "a dancer performing contemporary ballet in a misty forest"}], "async": true}'
+  -H "Accept: application/json" \
+  -d '{
+    "model": "doubao-seedance-2-0-fast-260128",
+    "content": [{"type": "text", "text": "A white ceramic coffee mug on a glossy marble countertop with soft morning window light. The camera slowly orbits 360 degrees around the mug, steam gently rising."}],
+    "resolution": "720p",
+    "ratio": "16:9",
+    "duration": 5
+  }'
 ```
 
-> **Async:** See [async task polling](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md). Poll via `POST /seedance/tasks` with `{"id": "..."}`.
-This returns a task ID immediately. Poll for the result:
-
-```bash
-curl -X POST https://api.acedata.cloud/seedance/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id": "<task_id from above>"}'
+```json
+{
+  "success": true,
+  "task_id": "9777f36b-4f44-47ff-962d-45cd2f7aeaa8",
+  "trace_id": "ce5da2ca-6695-4459-9d2c-2ef9f86db752",
+  "data": {
+    "status": "succeeded",
+    "model": "doubao-seedance-2-0-fast-260128",
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "video_url": "https://cdn.acedata.cloud/assets/examples/seedance/036f24ed-a9b1-49b3-92c4-30049a3bc152-102bf9f98e35.mp4"
+  }
+}
 ```
+
+This is an excerpt from the [public integration guide (简体中文)](https://platform.acedata.cloud/documents/seedance-videos-integration), not a call run for this Skill. New calls return their own IDs and video. Open the returned `data.video_url`; retain the top-level `task_id`, not a nested server ID. If a response uses `data.content.video_url`, use that returned field instead.
+
+## Async recovery
+
+For asynchronous submission (`"async": true`), save the returned top-level `task_id`. After pending results, disconnects or timeouts, query only that original task via `POST /seedance/tasks` with `{"action":"retrieve","id":"<task_id from above>"}` and the same Bearer token.
+
+Missing or empty `finished_at` means pending. Repeat this query with the same ID until it finishes, then inspect `response.success` and `response.data.status` (`succeeded` on success), and read the returned `response.data.video_url` or `response.data.content.video_url`. Failure is terminal too. A task ID or preview URL is not completion; never submit generation again to poll. See [async task polling](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md); use the synchronous Quick Start above for a worked request/result pair.
+
+## Optional dedicated credential and restrictions
+
+After the first run, use **Manage Keys → Create** only if a project needs a separate API scope, spending limit or expiry. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create); it is not required to use the General application key. If **Allowed APIs** restrictions are enabled, include `/seedance/videos` and `/seedance/tasks`; advanced workflows may need additional routes.
 
 ## Models
 
@@ -184,12 +213,12 @@ POST /seedance/videos
 |-----------|--------|-------------|
 | `model` | see Models table | Model to use (required) |
 | `content` | array | Input items: `text`, `image_url`, `audio_url` (2.0), `video_url` (2.0) (required) |
-| `resolution` | `"480p"`, `"720p"`, `"1080p"`, `"4k"` | Output resolution. `4k` is `doubao-seedance-2-0-260128` (standard) only; `2-0-fast` / `2-0-mini` max out at `720p` (default: 720p for pro/2.0, 480p for lite) |
+| `resolution` | `"480p"`, `"720p"`, `"1080p"`, `"4k"` | Output resolution. `4k` is `doubao-seedance-2-0-260128` (standard) only; `2-0-fast` / `2-0-mini` max out at `720p`. Omitted: 1.0 Pro/Pro Fast `1080p`; 1.0 Lite/1.5 Pro `720p` |
 | `ratio` | `"16:9"`, `"4:3"`, `"1:1"`, `"3:4"`, `"9:16"`, `"21:9"`, `"adaptive"` | Aspect ratio (default: 16:9) |
 | `duration` | `2` – `30`, or `-1` | 1.0: 2–12 (no auto); 1.5 Pro: 4–12/-1; 2.0: 4–15/-1; 2.5: 4–30/-1 |
-| `frames` | 29–289 (must satisfy 25+4n) | Frame count — mutually exclusive with `duration` |
+| `frames` | 29–289 (must satisfy 25+4n) | 1.0 series only. Prefer sending either frames or duration; if both are supplied, frames takes precedence and the estimate uses `frames / 24` seconds |
 | `seed` | -1 to 4294967295 | Seed for reproducible results (-1 = random) |
-| `generate_audio` | `true` / `false` | Generate audio (supported by `doubao-seedance-1-5-pro-251215` and the `doubao-seedance-2-0` series; other models ignore it) |
+| `generate_audio` | `true` / `false` | Supported by 1.5 Pro and 2.x. 1.5 Pro defaults to audio enabled; explicit `false` selects silent output and pricing. Other models ignore it |
 | `camerafixed` | `true` / `false` | Fix the camera position during generation |
 | `watermark` | `true` / `false` | Add a watermark to the generated video |
 | `return_last_frame` | `true` / `false` | Return the last frame of the generated video |
@@ -199,6 +228,13 @@ POST /seedance/videos
 | `priority` | 0–9 | Seedance 2.5 queue priority |
 | `safety_identifier` | string | Stable anonymous end-user ID (max 64 chars; do not send PII) |
 | `execution_expires_after` | number | Task timeout threshold in seconds |
+
+## Billing estimates
+
+- Select the model before estimating; omitted resolution is not one global default. Use the defaults above and set resolution/audio explicitly when a specific cost is intended.
+- For 1.0, `frames / 24` replaces duration in the estimate when frames is present. Do not apply frames-based estimates to 1.5 or 2.x.
+- For 2.x, video-reference pricing requires actual `video_url` content with `role: "reference_video"`. Image-only or image/audio references use the ordinary tier, not the video-reference tier.
+- Estimates are not settled charges. Preserve returned usage/cost and reconcile the original task against [current pricing](https://platform.acedata.cloud/services/seedance?tab=pricing); do not retry a billable submission to check progress.
 
 ## Inline Parameter Syntax
 
@@ -216,7 +252,7 @@ Supported inline params: `--rs` (resolution), `--rt` (ratio), `--dur` (duration)
 - The `content` array replaces the old `prompt` + `image_url` fields; always use `content`
 - Image and text scenarios are mutually exclusive per content item — each item has either `text` or `image_url`, not both
 - `first_frame` and `last_frame` may be combined in one request, but `reference_image` is mutually exclusive with `first_frame` / `last_frame` — do not mix a reference image with first/last frames
-- `generate_audio: true` is supported by `doubao-seedance-1-5-pro-251215` and the `doubao-seedance-2-0` series; other models ignore this field
+- `generate_audio: true` is supported by `doubao-seedance-1-5-pro-251215` and Seedance 2.x; other models ignore this field
 - Lite models are split: `*-lite-t2v-*` only accepts text, `*-lite-i2v-*` only accepts image-to-video
 - `audio_url` and `video_url` reference items are supported by Seedance 2.0 and 2.5; 2.5 also supports pure-audio reference
 - Resolution options are `480p`, `720p`, `1080p`, and `4k` (`4k` is `doubao-seedance-2-0-260128` only; `2-0-fast` / `2-0-mini` max out at `720p`) — there is no 360p or 540p
