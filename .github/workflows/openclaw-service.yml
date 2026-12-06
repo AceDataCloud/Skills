@@ -40,7 +40,7 @@ jobs:
             if [[ "$head" != "$GITHUB_SHA" ]]; then
               submit=false
             else
-              packages=$(python3 platforms/openclaw/packages.py plan)
+              packages=$(python3 platforms/openclaw/packages.py plan --service "$SERVICE")
               submit=$(jq -r --arg s "$SERVICE" --arg v "$VERSION" --arg d "$DIGEST" 'any(.[]; .service==$s and .version==$v and .digest==$d)' <<<"$packages")
             fi
           fi

@@ -151,13 +151,20 @@ def content_digest(directory):
 
 
 def registry(path):
-    try:
-        with urlopen(REGISTRY + path, timeout=30) as response:
-            return json.load(response)
-    except HTTPError as error:
-        if error.code == 404:
-            return None
-        raise
+    for delay in (0, 2, 5):
+        if delay:
+            time.sleep(delay)
+        try:
+            with urlopen(REGISTRY + path, timeout=25) as response:
+                return json.load(response)
+        except HTTPError as error:
+            if error.code == 404:
+                return None
+            if (error.code != 429 and not 500 <= error.code < 600) or delay == 5:
+                raise
+        except (URLError, TimeoutError):
+            if delay == 5:
+                raise
 
 
 def wait_for_publication(encoded, version, timeout=1800):
@@ -199,11 +206,14 @@ def decide(latest, published_digest, digest, today):
     return "publish"
 
 
-def plan(preview=False, changed=None):
+def plan(preview=False, changed=None, selected=None):
     today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
     version = f"{today.year}.{today.month}.{today.day}"
     include = []
-    for service in services():
+    available = services()
+    if selected is not None and selected not in available:
+        raise ValueError(f"Unknown OpenClaw service: {selected}")
+    for service in [selected] if selected else available:
         if changed is not None:
             config = read_json(PLATFORM / service / "service.json")
             runtime_dir = "native-runtime" if config.get("runtime") == "native" else "runtime"
@@ -233,6 +243,10 @@ def plan(preview=False, changed=None):
                 # number, commit time and unrelated edits elsewhere in this repo.
                 previous = public_record(encoded, latest, release["version"]["artifact"]["sha256"])
         action = decide(latest, previous, digest, version)
+        if action == "publish":
+            receipt = registry(f"{encoded}/versions/{version}/publication") or {}
+            if receipt.get("state") in {"pending", "published"}:
+                action = receipt["state"]
         print(f"{service}: {action}", file=sys.stderr)
         if action == "publish":
             include.append({"service": service, "package": pkg["name"], "version": version, "digest": digest})
@@ -286,6 +300,7 @@ def main():
     p = sub.add_parser("plan")
     p.add_argument("--preview", action="store_true")
     p.add_argument("--base", help="Git revision before the push or the PR merge base")
+    p.add_argument("--service", help="Reconcile only this service")
     b = sub.add_parser("build")
     b.add_argument("service")
     b.add_argument("version")
@@ -307,7 +322,7 @@ def main():
                               "platforms/openclaw/check_install.py", ".github/workflows/openclaw-service.yml"}
             if not paths.intersection(infrastructure):
                 changed = paths
-        value = plan(args.preview, changed)
+        value = plan(args.preview, changed, args.service)
     elif args.command == "build":
         value = build(args.service, args.version, args.output)
     else:

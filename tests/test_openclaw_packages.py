@@ -60,6 +60,16 @@ class OpenClawPackagesTest(unittest.TestCase):
             self.assertEqual(sorted(directory.rglob("SKILL.md")), [guide])
             self.assertEqual(list((ROOT / "platforms/openclaw").rglob("SKILL.md")), [])
 
+    def test_live_recheck_reads_only_the_selected_service_and_skips_an_existing_submission(self):
+        with patch.object(packages, "registry", side_effect=[
+            None, {"state": "pending", "stage": "checks"},
+        ]) as read:
+            self.assertEqual(packages.plan(selected="suno"), [])
+        routes = [call.args[0] for call in read.call_args_list]
+        self.assertEqual(len(routes), 2)
+        self.assertTrue(all(path.startswith("%40acedatacloud%2Fsuno-openclaw") for path in routes))
+        self.assertTrue(routes[-1].endswith("/publication"))
+
     def test_release_decisions(self):
         decide = packages.decide
         self.assertEqual(decide("0.1.6", None, "new", "2026.12.6"), "publish")
