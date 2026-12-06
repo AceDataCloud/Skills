@@ -1,0 +1,46 @@
+{
+  "name": "seedream-by-ace",
+  "version": "0.1.1",
+  "description": "Generate or edit Seedream images, decompose layers, and retrieve the original task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/seedream",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "seedream": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-seedream-pro==2026.11.27.0"
+      ],
+      "enabledTools": [
+        "seedream_list_models",
+        "seedream_list_sizes",
+        "seedream_generate_image",
+        "seedream_edit_image",
+        "seedream_decompose_image",
+        "seedream_get_task"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Seedream",
+    "shortDescription": "Generate or edit Seedream images, decompose layers, and retrieve the original task.",
+    "longDescription": "Generate or edit Seedream images, decompose layers, and retrieve the original task.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "seedream": {
+        "displayName": "Seedream",
+        "description": "Generate or edit Seedream images, decompose layers, and retrieve the original task.",
+        "iconUrl": "https://cdn.acedata.cloud/9egrbn.png"
+      }
+    }
+  }
+}

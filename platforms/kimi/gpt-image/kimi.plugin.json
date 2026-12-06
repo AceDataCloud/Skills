@@ -1,0 +1,57 @@
+{
+  "name": "gpt-image-by-ace",
+  "version": "0.1.1",
+  "description": "GPT Image creation, editing and same-task results through the dedicated five-tool Ace Data Cloud profile.",
+  "keywords": [
+    "gpt image",
+    "gpt-image",
+    "image",
+    "image generation",
+    "kimi-code",
+    "acedatacloud"
+  ],
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/gpt-image",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "gpt-image": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "--from",
+        "mcp-openai-pro==2026.10.19.2",
+        "mcp-openai-pro",
+        "--profile",
+        "gpt-image"
+      ],
+      "enabledTools": [
+        "gpt_image_generate",
+        "gpt_image_edit",
+        "gpt_image_get_task",
+        "gpt_image_list_tasks",
+        "gpt_image_list_models"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "GPT Image",
+    "shortDescription": "GPT Image-only tools with explicit model selection",
+    "longDescription": "Independent GPT Image integration maintained by Ace Data Cloud. Bring your own Ace API Token. Generation and editing may incur charges; query an existing task without resubmitting it. Not an official GPT Image or Moonshot integration.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "gpt-image": {
+        "displayName": "GPT Image",
+        "description": "GPT Image-only tools with explicit model selection",
+        "iconUrl": "https://cdn.acedata.cloud/7dljuv.png"
+      }
+    }
+  }
+}

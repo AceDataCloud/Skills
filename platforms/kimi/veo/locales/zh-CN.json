@@ -1,0 +1,16 @@
+{
+  "displayName": "Veo",
+  "shortDescription": "用文字或图片生成 Veo 视频，并查询原任务。",
+  "mcpOverrides": {
+    "veo": {
+      "displayName": "Veo",
+      "description": "用文字或图片生成 Veo 视频，并查询原任务。"
+    }
+  },
+  "skillOverrides": {
+    "veo": {
+      "displayName": "Veo",
+      "description": "用文字或图片生成 Veo 视频，并查询原任务。"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "displayName": "Seedance",
+  "shortDescription": "从文字或图片生成视频，并取回原任务成片。",
+  "mcpOverrides": {
+    "seedance": {
+      "displayName": "Seedance",
+      "description": "从文字或图片生成视频，并取回原任务成片。"
+    }
+  },
+  "skillOverrides": {
+    "seedance-ace": {
+      "displayName": "Seedance",
+      "description": "从文字或图片生成视频，并取回原任务成片。"
+    }
+  }
+}

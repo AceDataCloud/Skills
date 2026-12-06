@@ -1,0 +1,16 @@
+{
+  "displayName": "Nano Banana",
+  "shortDescription": "用提示词或参考图生成、编辑图片，并查询原任务。",
+  "mcpOverrides": {
+    "nano-banana": {
+      "displayName": "Nano Banana",
+      "description": "用提示词或参考图生成、编辑图片，并查询原任务。"
+    }
+  },
+  "skillOverrides": {
+    "nano-banana-ace": {
+      "displayName": "Nano Banana",
+      "description": "用提示词或参考图生成、编辑图片，并查询原任务。"
+    }
+  }
+}

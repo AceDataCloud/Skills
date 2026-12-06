@@ -13,6 +13,15 @@ ROOT = Path(__file__).resolve().parents[2]
 ADAPTERS = ROOT / "platforms/kimi"
 CATALOG = ROOT / "platforms/kimi-code/marketplace.json"
 SKILLS = {
+    "ace-music": "ace-music",
+    "google-search": "google-search",
+    "gpt-image": "gpt-image-2-5",
+    "happyhorse": "happyhorse-video",
+    "nano-banana": "nano-banana-image",
+    "seedance": "seedance-video",
+    "seedream": "seedream-image",
+    "veo": "veo-video",
+    "wan": "wan-video",
     "face-transform": "face-transform", "fish-audio": "fish-audio", "flux": "flux-image",
     "grok-video": "grok-video", "kling": "kling-video", "midjourney": "midjourney-image",
     "minimax": "minimax-video", "qwen-image": "qwen-image", "suno": "suno-music",

@@ -1,0 +1,16 @@
+{
+  "displayName": "Wan",
+  "shortDescription": "用提示词、关键帧或参考素材生成视频，并查询原任务。",
+  "mcpOverrides": {
+    "wan": {
+      "displayName": "Wan",
+      "description": "用提示词、关键帧或参考素材生成视频，并查询原任务。"
+    }
+  },
+  "skillOverrides": {
+    "wan": {
+      "displayName": "Wan",
+      "description": "用提示词、关键帧或参考素材生成视频，并查询原任务。"
+    }
+  }
+}

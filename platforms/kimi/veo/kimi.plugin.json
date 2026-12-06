@@ -1,0 +1,44 @@
+{
+  "name": "veo-by-ace",
+  "version": "0.1.1",
+  "description": "Create Veo videos from text or frames and retrieve the original task.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/veo",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "veo": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-veo==2026.11.27.0"
+      ],
+      "enabledTools": [
+        "veo_list_models",
+        "veo_text_to_video",
+        "veo_image_to_video",
+        "veo_get_task"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Veo",
+    "shortDescription": "Create Veo videos from text or frames and retrieve the original task.",
+    "longDescription": "Create Veo videos from text or frames and retrieve the original task.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "veo": {
+        "displayName": "Veo",
+        "description": "Create Veo videos from text or frames and retrieve the original task.",
+        "iconUrl": "https://cdn.acedata.cloud/8nxyy9.jpg"
+      }
+    }
+  }
+}

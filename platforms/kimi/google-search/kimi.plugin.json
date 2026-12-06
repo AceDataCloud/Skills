@@ -1,0 +1,43 @@
+{
+  "name": "google-search-by-ace",
+  "version": "0.1.1",
+  "description": "Search Google for web results with source URLs and snippets.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/google-search",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "serp": {
+      "transport": "stdio",
+      "command": "uvx",
+      "args": [
+        "mcp-serp==2026.11.27.1"
+      ],
+      "enabledTools": [
+        "serp_list_countries",
+        "serp_list_languages",
+        "serp_google_search"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Google Search",
+    "shortDescription": "Search Google for web results with source URLs and snippets.",
+    "longDescription": "Search Google for web results with source URLs and snippets.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "serp": {
+        "displayName": "Google Search",
+        "description": "Search Google for web results with source URLs and snippets.",
+        "iconUrl": "https://cdn.acedata.cloud/27e11e555d.png"
+      }
+    }
+  }
+}

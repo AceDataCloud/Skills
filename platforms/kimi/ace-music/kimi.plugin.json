@@ -1,0 +1,57 @@
+{
+  "name": "ace-music-by-ace",
+  "version": "0.1.2",
+  "description": "Create ACE Music songs and lyrics, upload reference audio, cover one owned track, blend two, and retrieve the original task.",
+  "keywords": [
+    "ace-music",
+    "acemusic",
+    "music",
+    "audio",
+    "lyrics",
+    "acedatacloud"
+  ],
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/ace-music",
+  "license": "MIT",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": {
+    "acemusic": {
+      "transport": "http",
+      "url": "https://acemusic.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "acemusic_list_models",
+        "acemusic_get_capabilities",
+        "acemusic_generate_music",
+        "acemusic_generate_custom_music",
+        "acemusic_generate_lyrics",
+        "acemusic_upload_audio",
+        "acemusic_cover_audio",
+        "acemusic_mashup_audio",
+        "acemusic_get_task",
+        "acemusic_get_tasks_batch",
+        "acemusic_list_tasks"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "ACE Music",
+    "shortDescription": "ACE Music tools and original-task results",
+    "longDescription": "Create ACE Music songs and lyrics, upload reference audio, cover one owned track, blend two, and retrieve the original task.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "acemusic": {
+        "displayName": "ACE Music",
+        "description": "ACE Music tools and original-task results",
+        "iconUrl": "https://cdn.acedata.cloud/acemusic-icon-52deddfc87b9.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "displayName": "ACE Music",
+  "shortDescription": "用文字或歌词创作音乐，翻唱或混合授权音轨。",
+  "mcpOverrides": {
+    "acemusic": {
+      "displayName": "ACE Music",
+      "description": "用文字或歌词创作音乐，翻唱或混合授权音轨。"
+    }
+  },
+  "skillOverrides": {
+    "ace-music": {
+      "displayName": "ACE Music",
+      "description": "用文字或歌词创作音乐，翻唱或混合授权音轨。"
+    }
+  }
+}

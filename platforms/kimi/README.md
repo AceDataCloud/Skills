@@ -17,8 +17,17 @@ Open the Ace publisher catalog in Kimi Code and select the service you need. Set
 | [MiniMax](minimax/) | `/minimax-by-ace:create A snow-covered road at sunrise` |
 | [Qwen Image](qwen-image/) | `/qwen-image-by-ace:create Edit <image_url> to change the background` |
 | [Suno](suno/) | `/suno-by-ace:create An instrumental piano melody` |
+| [ACE Music](ace-music/) | `/ace-music-by-ace:check` |
+| [Google Search](google-search/) | `/google-search-by-ace:check` |
+| [GPT Image](gpt-image/) | `/gpt-image-by-ace:check` |
+| [HappyHorse](happyhorse/) | `/happyhorse-by-ace:check` |
+| [Nano Banana](nano-banana/) | `/nano-banana-by-ace:check` |
+| [Seedance](seedance/) | `/seedance-by-ace:check` |
+| [Seedream](seedream/) | `/seedream-by-ace:check` |
+| [Veo](veo/) | `/veo-by-ace:check` |
+| [Wan](wan/) | `/wan-by-ace:check` |
 
-The same [publisher catalog](../kimi-code/marketplace.json) distributes ACE Music, Google Search, GPT Image, HappyHorse, Nano Banana, Seedance, Seedream, Veo and Wan from their existing repositories. Use the [Ace Data Cloud model-provider configuration](https://docs.acedata.cloud/zh-Hans/guides/coding/kimi_code) for chat models.
+All 18 independently installable packages in the [publisher catalog](../kimi-code/marketplace.json) are built here. Use the [Ace Data Cloud model-provider configuration](https://docs.acedata.cloud/zh-Hans/guides/coding/kimi_code) for chat models.
 
 ## Build and release
 

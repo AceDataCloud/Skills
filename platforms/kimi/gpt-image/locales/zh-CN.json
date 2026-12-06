@@ -1,0 +1,16 @@
+{
+  "displayName": "GPT Image",
+  "shortDescription": "通过提示或参考图片生成和编辑图像，并查询原任务。",
+  "mcpOverrides": {
+    "gpt-image": {
+      "displayName": "GPT Image",
+      "description": "通过提示或参考图片生成和编辑图像，并查询原任务。"
+    }
+  },
+  "skillOverrides": {
+    "gpt-image-ace": {
+      "displayName": "GPT Image",
+      "description": "通过提示或参考图片生成和编辑图像，并查询原任务。"
+    }
+  }
+}
