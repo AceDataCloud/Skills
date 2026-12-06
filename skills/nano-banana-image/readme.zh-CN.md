@@ -25,9 +25,7 @@ npx --yes skills@1.7.2 list
 
 ![复制Key与管理密钥](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![创建专用Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-两图来自既有 [SunoDify 教程的脱敏 Ace 控制台截图](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md)，2026-10-18 核验；不是 Nano Banana 在 skills.sh 跑通的截图。图中 `Dify tutorial` 只是名称示例，请改为自己的名称。只复制完整 Token 字符串，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。
+上图来自既有 [SunoDify 教程的脱敏 Ace 控制台截图](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md)，2026-10-18 核验；不是 Nano Banana 在 skills.sh 跑通的截图。只复制完整 Token 字符串，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。
 
 ## 3. Key 放在哪里
 

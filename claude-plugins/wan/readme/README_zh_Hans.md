@@ -15,7 +15,7 @@
 /plugin install wan@acedatacloud-skills
 ```
 
-在[应用管理](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)中[找到应用](../assets/get-api-key-en.png)，为 Wan [创建独立密钥](../assets/create-api-key-en.png)。把原始密钥填入插件受保护的 **Ace Data Cloud API Token** 选项。Claude Code 会将其传给启动的 Wan 进程。
+在[应用管理](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)中[找到应用](../assets/get-api-key-en.png)，为 Wan 创建独立密钥。把原始密钥填入插件受保护的 **Ace Data Cloud API Token** 选项。Claude Code 会将其传给启动的 Wan 进程。
 
 ## 初次使用
 

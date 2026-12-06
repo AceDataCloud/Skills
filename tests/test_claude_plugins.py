@@ -160,7 +160,7 @@ class ClaudeServicePluginTests(unittest.TestCase):
                     resolved = (doc.parent / target.split("#")[0]).resolve()
                     self.assertTrue(resolved.is_relative_to(folder), (doc, target))
                     self.assertTrue(resolved.is_file(), (doc, target))
-            for name in ["get-api-key-en.png", "create-api-key-en.png"]:
+            for name in ["get-api-key-en.png"]:
                 self.assertTrue((folder / "assets" / name).read_bytes().startswith(b"\x89PNG"))
 
     def test_signup_key_and_price_links_use_current_supported_attribution(self):

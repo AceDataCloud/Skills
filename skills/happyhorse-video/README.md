@@ -30,9 +30,7 @@ Actual account-Skill page captured on 2026-10-17, showing the same installation 
 
 ![Copy API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create an optional dedicated key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are existing, redacted **Ace console** screenshots from the [Suno Dify guide](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md), checked on 2026-10-18. They illustrate the shared key controls, not a HappyHorse run in skills.sh. The example name “Dify tutorial” is illustrative; use your own name. Menu labels may change.
+This is a redacted **Ace console** screenshot from the [Suno Dify guide](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md), checked on 2026-10-18. It illustrates the shared key controls, not a HappyHorse run in skills.sh. Use your own name. Menu labels may change.
 
 ## 3. Put the key in the assistant's execution environment
 

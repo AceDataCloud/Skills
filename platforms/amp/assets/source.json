@@ -19,13 +19,6 @@
       "retrieved_at": "2026-10-18",
       "what_it_shows": "Real redacted Ace Applications key card",
       "limits": "Dify guide source; Key creation dialog is shared Ace console, not Amp UI."
-    },
-    {
-      "source_url": "https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png",
-      "official_page_url": "https://github.com/AceDataCloud/SunoDify/blob/main/README.md",
-      "retrieved_at": "2026-10-18",
-      "what_it_shows": "Real redacted Ace dedicated-key dialog",
-      "limits": "Example key name is Dify; replace with own Amp key name."
     }
   ]
 }

@@ -73,7 +73,7 @@ def onboarding_readme(pkg, manifest, config, credential, english=True):
             f"1. Sign in to [Ace Data Cloud Applications]({applications}). Open **General Application**, or choose **Initialize General Application** if it is missing. A dedicated application key can also be used if it has {label} access.\n"
             "2. If the card has no key, choose **Create API Key**. Use the copy icon on the card, or **Manage Keys → Create** to make a separately named OpenClaw key. Set any desired expiration and usage limit.\n"
             f"3. Check [{label} access and pricing]({pricing}) and your balance. With **Allowed APIs** restrictions, allow the operations you intend to use, including task lookup for asynchronous work. Copy just the key value. A platform management token is for account administration.",
-            f"![Copy an existing Ace key or open Manage Keys]({images}/get-api-key-en.png)\n\n![Create a separately named application key]({images}/create-api-key-en.png)",
+            f"![Copy an existing Ace key or open Manage Keys]({images}/get-api-key-en.png)",
             "## Configure OpenClaw"]
         if login:
             sections += [f"Run the onboarding command and paste the Ace key at its credential prompt.\n\n```sh\n{login}\n```"]

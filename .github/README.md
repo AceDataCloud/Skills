@@ -65,8 +65,6 @@ New account? Register and sign in first. If the Applications page has no General
 
 ![Where to copy an API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Creating a separate API key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
 Copy the **key value only**. Do not include `Bearer ` or quotation marks when pasting into a credential field. A platform-management token beginning with `platform-` is for the [account-management Skill](../skills/acedatacloud/), not for generation/search requests to `api.acedata.cloud`.
 
 ### 3. Make the key available to OpenClaw

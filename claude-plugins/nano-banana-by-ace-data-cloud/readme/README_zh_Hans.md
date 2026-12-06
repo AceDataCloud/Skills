@@ -27,9 +27,7 @@
 
 ![通用应用复制 Key 与管理密钥入口，真实信息已遮盖](../assets/get-api-key-en.png)
 
-![创建密钥的真实原图，图中旧示例名为 Dify tutorial](../assets/create-api-key-en.png)
-
-两图来自 [SunoDify 固定版本](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial)，2026-10-18 下载并目视核对，拍摄日期未知。旧图中的 **Dify tutorial** 只是原例子，请为此插件填写 **Nano Banana Claude Code**。复制 Token 本身，不加 `Bearer `、空格或引号；`platform-...` 管理 Token、Anthropic 或模型厂商的 Key 都不能代替 Ace 服务 Key。
+上图来自 [SunoDify 固定版本](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial)，2026-10-18 下载并目视核对，拍摄日期未知。复制 Token 本身，不加 `Bearer `、空格或引号；`platform-...` 管理 Token、Anthropic 或模型厂商的 Key 都不能代替 Ace 服务 Key。
 
 ## 3. 在插件原生配置中粘贴
 
@@ -48,8 +46,6 @@
 付费首用前明确模型、输入、张数/时长和当前价格，执行须以你对该次请求的授权为准。返回任务 ID 后只查询 **同一 ID** 直到成功/失败，不重新发生成；返回最终成功和媒体 URL 后再显示结果。仅有 Connected、工具列表、任务 ID 或部分预览不代表完成。查询旧任务也不能授权新生成。
 
 工具名：`nanobanana_generate_image`, `nanobanana_edit_image`, `nanobanana_get_task`。
-
-
 
 ## 常见问题与隐私
 

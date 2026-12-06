@@ -61,9 +61,7 @@ WeKnora documents [manual MCP connections](https://weknora.weixin.qq.com/docs/03
 
 ![Copy a key or open Manage Keys in the real Ace console](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Create a dedicated key in the real Ace console](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These real console images are reused from the pinned SunoDify tutorial (source commit above; reviewed 2026-10-18). They show where to obtain a key, not WeKnora's unreleased preset UI. Existing WeKnora setup and result screenshots below retain their 2026-10-12 test dates.
+This console image is reused from the pinned SunoDify tutorial (source commit above; reviewed 2026-10-18). It shows where to obtain a key, not WeKnora's unreleased preset UI. Existing WeKnora setup and result screenshots below retain their 2026-10-12 test dates.
 
 ## 2. Import the Suno MCP service
 

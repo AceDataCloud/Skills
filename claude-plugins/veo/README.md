@@ -15,7 +15,7 @@ Install [uv](https://docs.astral.sh/uv/) so `uvx` is available to Claude Code. T
 /plugin install veo@acedatacloud-skills
 ```
 
-Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), [locate the application](assets/get-api-key-en.png), and [create a dedicated key](assets/create-api-key-en.png) for Veo. Enter the raw token in the plugin's masked **Ace Data Cloud API Token** setting. Keep it out of prompts and project files.
+Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), [locate the application](assets/get-api-key-en.png), and create a dedicated key for Veo. Enter the raw token in the plugin's masked **Ace Data Cloud API Token** setting. Keep it out of prompts and project files.
 
 ## First use
 

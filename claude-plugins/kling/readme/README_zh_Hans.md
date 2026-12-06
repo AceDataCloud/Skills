@@ -15,7 +15,7 @@
 /plugin install kling@acedatacloud-skills
 ```
 
-在[应用管理](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)中[找到应用](../assets/get-api-key-en.png)，为 Kling [创建专用密钥](../assets/create-api-key-en.png)。把原始密钥填入本插件的 **Ace Data Cloud API Token** 掩码设置，不要贴到对话或项目文件。
+在[应用管理](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)中[找到应用](../assets/get-api-key-en.png)，为 Kling 创建专用密钥。把原始密钥填入本插件的 **Ace Data Cloud API Token** 掩码设置，不要贴到对话或项目文件。
 
 ## 使用
 

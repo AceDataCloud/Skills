@@ -15,7 +15,7 @@ Use Claude Code 2.1.328 or later and install [uv](https://docs.astral.sh/uv/) so
 /plugin install wan@acedatacloud-skills
 ```
 
-Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), [locate the application](assets/get-api-key-en.png), and [create a dedicated key](assets/create-api-key-en.png) for Wan. Enter its raw token in the plugin's masked **Ace Data Cloud API Token** setting. Claude Code supplies the token to the launched Wan process.
+Open [Applications](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen), [locate the application](assets/get-api-key-en.png), and create a dedicated key for Wan. Enter its raw token in the plugin's masked **Ace Data Cloud API Token** setting. Claude Code supplies the token to the launched Wan process.
 
 ## First use
 
