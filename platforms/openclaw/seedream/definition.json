@@ -1,0 +1,16 @@
+{
+  "service": "seedream",
+  "version": "0.1.2",
+  "label": "Seedream",
+  "id": "ace-seedream",
+  "packageName": "@acedatacloud/seedream-openclaw",
+  "envVar": "ACEDATA_SEEDREAM_API_KEY",
+  "kind": "image",
+  "model": "doubao-seedream-5-0-lite-260128",
+  "action": "seedream_generate_image",
+  "searchTerms": [
+    "seedream",
+    "image",
+    "image editing"
+  ]
+}

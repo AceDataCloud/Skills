@@ -1,0 +1,271 @@
+{
+  "id": "ace-midjourney",
+  "name": "Midjourney by Ace Data Cloud",
+  "description": "Midjourney by Ace Data Cloud: native image and video generation and 9 optional service tools for OpenClaw. Requires an Ace Data Cloud application with existing Midjourney API access.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-midjourney"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-midjourney",
+        "envVars": [
+          "ACEDATA_MIDJOURNEY_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-midjourney",
+      "method": "api-key",
+      "choiceId": "ace-midjourney-api-key",
+      "choiceLabel": "Midjourney by Ace Data Cloud",
+      "groupId": "ace-midjourney",
+      "groupLabel": "Midjourney by Ace Data Cloud",
+      "groupHint": "Midjourney image",
+      "onboardingScopes": [
+        "image-generation"
+      ],
+      "optionKey": "midjourneyAceApiKey",
+      "cliFlag": "--midjourney-ace-api-key",
+      "cliOption": "--midjourney-ace-api-key <key>",
+      "cliDescription": "Midjourney Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "imageGenerationProviders": [
+      "ace-midjourney"
+    ],
+    "videoGenerationProviders": [
+      "ace-midjourney"
+    ],
+    "tools": [
+      "ace_service_midjourney_imagine",
+      "ace_service_midjourney_edits",
+      "ace_service_midjourney_describe",
+      "ace_service_midjourney_translate",
+      "ace_service_midjourney_videos",
+      "ace_service_midjourney_get_seed",
+      "ace_service_midjourney_shorten",
+      "ace_service_midjourney_task_retrieve",
+      "ace_service_midjourney_tasks_retrieve_batch"
+    ]
+  },
+  "imageGenerationProviderMetadata": {
+    "ace-midjourney": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "videoGenerationProviderMetadata": {
+    "ace-midjourney": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Midjourney",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_MIDJOURNEY_API_KEY or the ace-midjourney auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_midjourney_imagine": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_edits": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_describe": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_translate": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_videos": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_get_seed": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_shorten": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_midjourney_task_retrieve": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_midjourney_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-midjourney"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-midjourney.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

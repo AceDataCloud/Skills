@@ -1,0 +1,151 @@
+{
+  "id": "ace-qwen-image",
+  "name": "Qwen Image by Ace Data Cloud",
+  "description": "Qwen Image by Ace Data Cloud: native image generation and 3 optional service tools for OpenClaw.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-qwen-image"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-qwen-image",
+        "envVars": [
+          "ACEDATA_QWEN_IMAGE_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-qwen-image",
+      "method": "api-key",
+      "choiceId": "ace-qwen-image-api-key",
+      "choiceLabel": "Qwen Image by Ace Data Cloud",
+      "groupId": "ace-qwen-image",
+      "groupLabel": "Qwen Image by Ace Data Cloud",
+      "groupHint": "Qwen Image image",
+      "onboardingScopes": [
+        "image-generation"
+      ],
+      "optionKey": "qwenImageAceApiKey",
+      "cliFlag": "--qwen-image-ace-api-key",
+      "cliOption": "--qwen-image-ace-api-key <key>",
+      "cliDescription": "Qwen Image Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "imageGenerationProviders": [
+      "ace-qwen-image"
+    ],
+    "tools": [
+      "ace_service_qwen_image",
+      "ace_service_qwen_image_task_retrieve",
+      "ace_service_qwen_image_tasks_retrieve_batch"
+    ]
+  },
+  "imageGenerationProviderMetadata": {
+    "ace-qwen-image": {
+      "authProviders": [
+        "ace-qwen-image"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-qwen-image.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Qwen Image",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_QWEN_IMAGE_API_KEY or the ace-qwen-image auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_qwen_image": {
+      "authProviders": [
+        "ace-qwen-image"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-qwen-image.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_qwen_image_task_retrieve": {
+      "authProviders": [
+        "ace-qwen-image"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-qwen-image.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_qwen_image_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-qwen-image"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-qwen-image.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

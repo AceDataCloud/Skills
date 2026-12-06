@@ -1,0 +1,17 @@
+{
+  "service": "flux",
+  "version": "0.1.0",
+  "label": "FLUX",
+  "id": "ace-flux",
+  "packageName": "@acedatacloud/flux-openclaw",
+  "envVar": "ACEDATA_FLUX_API_KEY",
+  "kind": "image",
+  "model": "flux-dev",
+  "action": "flux_generate_image",
+  "searchTerms": [
+    "flux",
+    "flux image",
+    "flux 3 video",
+    "image editing"
+  ]
+}

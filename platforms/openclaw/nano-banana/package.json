@@ -1,0 +1,56 @@
+{
+  "name": "@acedatacloud/nano-banana-openclaw",
+  "description": "Nano Banana by Ace Data Cloud: native image generation and 4 optional service tools for OpenClaw.",
+  "keywords": [
+    "openclaw-plugin",
+    "nano-banana",
+    "nano banana",
+    "image editing",
+    "acedatacloud"
+  ],
+  "license": "MIT",
+  "author": "Ace Data Cloud <dev@acedata.cloud>",
+  "type": "module",
+  "homepage": "https://clawhub.ai/acedatacloud/plugins/nano-banana-openclaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceDataCloud/Skills.git",
+    "directory": "platforms/openclaw/nano-banana"
+  },
+  "bugs": "https://github.com/AceDataCloud/Skills/issues",
+  "engines": {
+    "node": ">=24.16.0 <25 || >=26.1.0"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.6.8"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "install": {
+      "clawhubSpec": "@acedatacloud/nano-banana-openclaw",
+      "npmSpec": "@acedatacloud/nano-banana-openclaw",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.6.8"
+    },
+    "compat": {
+      "pluginApi": ">=2026.6.8"
+    },
+    "build": {
+      "openclawVersion": "2026.9.8",
+      "pluginSdkVersion": "2026.9.8",
+      "bundledDist": false
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": true
+    }
+  }
+}
