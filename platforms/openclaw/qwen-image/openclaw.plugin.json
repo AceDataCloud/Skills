@@ -1,6 +1,6 @@
 {
   "id": "ace-qwen-image",
-  "name": "Qwen Image by Ace Data Cloud",
+  "name": "Qwen Image",
   "description": "Qwen Image by Ace Data Cloud: native image generation and 3 optional service tools for OpenClaw.",
   "categories": [
     "media"
@@ -27,9 +27,9 @@
       "provider": "ace-qwen-image",
       "method": "api-key",
       "choiceId": "ace-qwen-image-api-key",
-      "choiceLabel": "Qwen Image by Ace Data Cloud",
+      "choiceLabel": "Qwen Image",
       "groupId": "ace-qwen-image",
-      "groupLabel": "Qwen Image by Ace Data Cloud",
+      "groupLabel": "Qwen Image",
       "groupHint": "Qwen Image image",
       "onboardingScopes": [
         "image-generation"

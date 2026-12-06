@@ -1,6 +1,6 @@
 {
   "id": "ace-fish-audio",
-  "name": "Fish Audio by Ace Data Cloud",
+  "name": "Fish Audio",
   "description": "Fish Audio by Ace Data Cloud: native speech generation and 7 optional service tools for OpenClaw.",
   "categories": [
     "voice"
@@ -27,9 +27,9 @@
       "provider": "ace-fish-audio",
       "method": "api-key",
       "choiceId": "ace-fish-audio-api-key",
-      "choiceLabel": "Fish Audio by Ace Data Cloud",
+      "choiceLabel": "Fish Audio",
       "groupId": "ace-fish-audio",
-      "groupLabel": "Fish Audio by Ace Data Cloud",
+      "groupLabel": "Fish Audio",
       "groupHint": "Fish Audio speech",
       "onboardingScopes": [],
       "optionKey": "fishAudioAceApiKey",

@@ -1,6 +1,6 @@
 {
   "id": "ace-nano-banana",
-  "name": "Nano Banana by Ace Data Cloud",
+  "name": "Nano Banana",
   "description": "Nano Banana by Ace Data Cloud: native image generation and 4 optional service tools for OpenClaw.",
   "categories": [
     "media"
@@ -27,9 +27,9 @@
       "provider": "ace-nano-banana",
       "method": "api-key",
       "choiceId": "ace-nano-banana-api-key",
-      "choiceLabel": "Nano Banana by Ace Data Cloud",
+      "choiceLabel": "Nano Banana",
       "groupId": "ace-nano-banana",
-      "groupLabel": "Nano Banana by Ace Data Cloud",
+      "groupLabel": "Nano Banana",
       "groupHint": "Nano Banana image",
       "onboardingScopes": [
         "image-generation"

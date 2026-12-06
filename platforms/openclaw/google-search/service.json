@@ -16,5 +16,6 @@
   },
   "usage": [
     "Use `openclaw config set tools.web.search.provider ace-serp` to select Google Search for OpenClaw’s native `web_search` tool."
-  ]
+  ],
+  "service_id": "a9af5926-e8d8-4c5e-bdef-bbebf19cdbc3"
 }

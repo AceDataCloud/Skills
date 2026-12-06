@@ -11,7 +11,7 @@ on:
         type: boolean
         default: false
   schedule:
-    # Reconcile edits deferred after a same-day release, and interrupted runs.
+    # Reconcile unshipped edits and interrupted runs.
     - cron: '17 1 * * *'
 
 permissions:
@@ -72,5 +72,5 @@ jobs:
       live: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
     permissions:
       actions: read
-      contents: read
+      contents: write
       id-token: write

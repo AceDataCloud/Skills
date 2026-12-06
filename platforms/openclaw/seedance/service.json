@@ -12,10 +12,20 @@
     "Retrieve original tasks in a batch": "ace_service_seedance_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve original task",
+    "binding": "Generate video",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "doubao-seedance-2-0-mini-260615",
+      "content": [
+        {
+          "type": "text",
+          "text": "A teal paper boat drifts across a quiet lake. Static camera, no text."
+        }
+      ],
+      "duration": 4,
+      "resolution": "480p",
+      "ratio": "16:9",
+      "generate_audio": false
     }
-  }
+  },
+  "service_id": "762c5fd0-a81e-4c59-b9fe-16bcffad7d4a"
 }

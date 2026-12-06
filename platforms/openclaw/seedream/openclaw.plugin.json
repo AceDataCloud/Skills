@@ -1,6 +1,6 @@
 {
   "id": "ace-seedream",
-  "name": "Seedream by Ace Data Cloud",
+  "name": "Seedream",
   "description": "Seedream by Ace Data Cloud: native image generation and 5 optional service tools for OpenClaw.",
   "categories": [
     "media"
@@ -27,9 +27,9 @@
       "provider": "ace-seedream",
       "method": "api-key",
       "choiceId": "ace-seedream-api-key",
-      "choiceLabel": "Seedream by Ace Data Cloud",
+      "choiceLabel": "Seedream",
       "groupId": "ace-seedream",
-      "groupLabel": "Seedream by Ace Data Cloud",
+      "groupLabel": "Seedream",
       "groupHint": "Seedream image",
       "onboardingScopes": [
         "image-generation"

@@ -20,10 +20,14 @@
     "Retrieve original tasks in a batch": "ace_service_kling_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve original task",
+    "binding": "Generate video",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "kling-v3-turbo",
+      "prompt": "A teal paper boat drifts across a quiet lake. Static camera, no text.",
+      "action": "text2video",
+      "duration": 5,
+      "aspect_ratio": "16:9"
     }
-  }
+  },
+  "service_id": "3369e077-2500-4263-86c7-cae0f0e7e843"
 }

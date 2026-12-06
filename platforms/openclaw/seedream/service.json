@@ -14,10 +14,12 @@
     "Retrieve a batch of original tasks": "ace_service_seedream_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve the original task",
+    "binding": "Generate an image",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "doubao-seedream-5-0-lite-260128",
+      "prompt": "A teal paper boat on a quiet lake",
+      "size": "2K"
     }
-  }
+  },
+  "service_id": "a0a296f0-22de-422b-943d-1c623a73b8dd"
 }

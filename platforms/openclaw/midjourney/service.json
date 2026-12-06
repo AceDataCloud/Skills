@@ -18,10 +18,12 @@
     "Retrieve a batch of original tasks": "ace_service_midjourney_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve the original task",
+    "binding": "Generate an image",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "prompt": "A teal paper boat on a quiet lake",
+      "version": "8.2",
+      "mode": "fast"
     }
-  }
+  },
+  "service_id": "d87e5e99-b797-4ade-9e73-b896896b0461"
 }

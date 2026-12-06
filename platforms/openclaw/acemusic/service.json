@@ -21,5 +21,6 @@
   "usage": [
     "Select `ace-acemusic/acemusic-v1.1` under `agents.defaults.mediaModels.music.primary` to use the native music provider.",
     "Use the native music provider with an idea prompt. For supplied lyrics, use `ace_service_acemusic_generate_custom_music` with `title`, `lyric` and `style`."
-  ]
+  ],
+  "service_id": "024e09b4-52cf-5e98-a91a-efedf43104c4"
 }

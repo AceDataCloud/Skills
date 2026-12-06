@@ -1,6 +1,6 @@
 {
   "id": "ace-gpt-image",
-  "name": "GPT Image by Ace Data Cloud",
+  "name": "GPT Image",
   "description": "GPT Image by Ace Data Cloud: native image generation and 5 optional service tools for OpenClaw.",
   "categories": [
     "media"
@@ -27,9 +27,9 @@
       "provider": "ace-gpt-image",
       "method": "api-key",
       "choiceId": "ace-gpt-image-api-key",
-      "choiceLabel": "GPT Image by Ace Data Cloud",
+      "choiceLabel": "GPT Image",
       "groupId": "ace-gpt-image",
-      "groupLabel": "GPT Image by Ace Data Cloud",
+      "groupLabel": "GPT Image",
       "groupHint": "GPT Image image",
       "onboardingScopes": [
         "image-generation"

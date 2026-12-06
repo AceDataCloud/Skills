@@ -42,6 +42,7 @@ def check(host, archive, previous=None):
         if hashlib.sha256((root / "assets/icon.png").read_bytes()).digest() != icon_hash:
             raise ValueError("Installed artwork differs from archive")
         service = Path(package["repository"]["directory"]).name
+        subprocess.run(["node", Path(__file__).parent / "tests/readme-first-call.mjs", root], env=env, check=True, timeout=60)
         fixture = Path(__file__).parent / "tests" / f"{service}.mjs"
         if fixture.exists():
             subprocess.run(["node", fixture, root], env=env, check=True, timeout=60)

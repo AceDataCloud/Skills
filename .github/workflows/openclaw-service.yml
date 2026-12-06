@@ -109,3 +109,36 @@ jobs:
         run: |
           result=$(python3 platforms/openclaw/packages.py verify "$PKG" "$VERSION" "$SHA256" "$GITHUB_SHA" "platforms/openclaw/$SERVICE" --wait)
           test "$(jq -r .contentSha256 <<<"$result")" = "$DIGEST"
+
+  author-release:
+    needs: [build, verify]
+    if: inputs.live && needs.build.outputs.submit == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: openclaw-${{ inputs.service }}
+          path: release
+      - name: Publish the verified archive on the service's GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SERVICE: ${{ inputs.service }}
+          VERSION: ${{ inputs.version }}
+          PACKAGE: ${{ inputs.package }}
+          DIGEST: ${{ needs.build.outputs.sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="openclaw-$SERVICE-v$VERSION"
+          files=(release/*.tgz)
+          [[ ${#files[@]} -eq 1 && -f "${files[0]}" ]]
+          asset=${files[0]##*/}
+          echo "$DIGEST  ${files[0]}" | sha256sum -c -
+          if ! gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            printf "OpenClaw package %s@%s. [ClawHub listing](https://clawhub.ai/acedatacloud/plugins/%s).\n" "$PACKAGE" "$VERSION" "${PACKAGE#*/}" > "$RUNNER_TEMP/release-notes.md"
+            gh release create "$tag" "${files[0]}" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "$PACKAGE $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
+          fi
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" | jq -e --arg filename "$asset" --arg digest "sha256:$DIGEST" '(.draft or .prerelease | not) and any(.assets[]; .name == $filename and .digest == $digest)'

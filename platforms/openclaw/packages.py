@@ -1,6 +1,6 @@
 """Stage reproducible OpenClaw plugins from the repository's canonical skills."""
 import argparse
-from datetime import datetime
+from datetime import date, datetime, timedelta
 import hashlib
 import json
 import os
@@ -40,7 +40,73 @@ def contained(base, value):
 
 
 def services():
-    return sorted(p.parent.name for p in PLATFORM.glob("*/service.json"))
+    return sorted(p.parent.name for p in PLATFORM.glob("*/service.json") if read_json(p).get("publish", True))
+
+
+def onboarding_readme(pkg, manifest, config, credential, english=True):
+    label = manifest["name"]
+    plugin_id = manifest["id"]
+    tags = "utm_source=openclaw&utm_medium=referral&utm_campaign=evergreen"
+    applications = f"https://platform.acedata.cloud/console/applications?{tags}"
+    pricing = f"https://platform.acedata.cloud/services/{config['service_id']}?tab=pricing&{tags}"
+    usage = f"https://platform.acedata.cloud/console/usages?{tags}"
+    # These redacted screenshots show the Ace console common to all products.
+    images = "https://raw.githubusercontent.com/AceDataCloud/SeedanceDify/ba8338fa035907677c2613c2087d75c9bdb41bc2/_assets/tutorial"
+    skill = config["skill"]
+    tool = config["tools"][config["example"]["binding"]]
+    args = json.dumps(config["example"]["arguments"], ensure_ascii=False, indent=2)
+    query = next((v for v in config["tools"].values() if v.endswith("_task_retrieve")), None)
+    is_search = "webSearchProviders" in manifest["contracts"]
+    language = "README.md" if english else "readme.zh-CN.md"
+    guide = f"https://github.com/{REPO}/blob/main/skills/{skill}/{language}"
+    choices = manifest.get("providerAuthChoices", [])
+    login = f"openclaw onboard --auth-choice {choices[0]['choiceId']}" if choices else None
+    install = f"openclaw plugins install clawhub:{pkg['name']}"
+    inspect = f"openclaw plugins inspect {plugin_id} --runtime --json"
+
+    if english:
+        sections = [f"# {label} for OpenClaw", pkg["description"],
+            f"[Get an Ace API key]({applications}) · [{label} access and pricing]({pricing}) · [中文服务指南]({guide.replace('/README.md', '/readme.zh-CN.md')})",
+            "## Install", f"Run these commands on the machine hosting your OpenClaw Gateway. The inspection should show `{plugin_id}` loaded and its registered tools.",
+            f"```sh\n{install}\n{inspect}\n```",
+            "## Get your API key",
+            f"1. Sign in to [Ace Data Cloud Applications]({applications}). Open **General Application**, or choose **Initialize General Application** if it is missing. A dedicated application key can also be used if it has {label} access.\n"
+            "2. If the card has no key, choose **Create API Key**. Use the copy icon on the card, or **Manage Keys → Create** to make a separately named OpenClaw key. Set any desired expiration and usage limit.\n"
+            f"3. Check [{label} access and pricing]({pricing}) and your balance. With **Allowed APIs** restrictions, allow the operations you intend to use, including task lookup for asynchronous work. Copy just the key value. A platform management token is for account administration.",
+            f"![Copy an existing Ace key or open Manage Keys]({images}/get-api-key-en.png)\n\n![Create a separately named application key]({images}/create-api-key-en.png)",
+            "## Configure OpenClaw"]
+        if login:
+            sections += [f"Run the onboarding command and paste the Ace key at its credential prompt.\n\n```sh\n{login}\n```"]
+        sections += [f"Set `{credential}` in the Gateway process environment, or add this line to `~/.openclaw/.env` on the Gateway host as an alternative. Replace the placeholder locally, restart the Gateway and start a new chat. Keep the key out of agent messages.\n\n```dotenv\n{credential}=YOUR_ACE_API_KEY\n```",
+            "## First request", f"In an OpenClaw chat, ask the agent to call `{tool}` once with the JSON below. This uses the API access and Credits of your Ace application. Enable optional tool `{tool}` in the existing `tools.allow` list" + (f" along with `{query}` for lookup." if query else "."),
+            f"```json\n{args}\n```"]
+        if query:
+            sections += ["## Retrieve the result",f"Keep the returned `task_id`. If the call is pending, ask the agent to call `{query}` with the same ID. A timeout can also be recovered this way. When the tool returns a succeeded status, open the delivered file from `media_urls` or the returned asset data. For failed tasks, keep the error and task ID for support.",
+                '```json\n{"task_id": "TASK_ID_FROM_THE_FIRST_CALL", "wait_seconds": 0}\n```']
+        elif is_search:
+            sections += ["## Read the result","Open the returned result links and check their titles and snippets. Google Search returns results in this call."]
+        sections += [f"**Troubleshooting.** For HTTP 401, verify the copied key and the Gateway environment. For 403, check the application’s {label} access and Allowed APIs. Check limits and balance in the account. [Usage history and charges]({usage}) · [Full service guide]({guide})"]
+    else:
+        sections = [f"# {label} 的 OpenClaw 插件",f"[在 Ace 获取 API Key]({applications}) · [开通服务和价格]({pricing})",
+            "## 安装",f"在运行 OpenClaw Gateway 的机器执行以下命令，确认 `{plugin_id}` 已加载。\n\n```sh\n{install}\n{inspect}\n```",
+            "## 获取并配置密钥",f"登录 [Ace Data Cloud 应用控制台]({applications})，打开「通用应用」。首次使用时先点「初始化通用应用」。可以复制应用卡片上的 Key，或在「管理密钥 → 创建」里创建名为 OpenClaw 的独立 Key。卡片没有密钥时先点「创建 API Key」。核对 [{label} 服务权限、价格]({pricing}) 和余额。受限密钥需要允许本次操作和相应任务查询 API。",
+            f"![复制密钥或打开管理密钥]({images}/get-api-key-en.png)"]
+        if login:
+            sections.append(f"在命令的凭据提示框粘贴 Key 原值：\n\n```sh\n{login}\n```")
+        sections += [f"也可在 Gateway 所在机器的 `~/.openclaw/.env` 设置 `{credential}=YOUR_ACE_API_KEY`。本地替换占位符后重启 Gateway 并新开会话。API Key 只放在凭据配置中。",
+            "## 第一次调用",f"在 OpenClaw 对话中要求助手用下面的参数调用 `{tool}` 一次。该请求使用当前应用的额度。在现有 `tools.allow` 列表中放行这个可选工具" + (f"及查询工具 `{query}`。" if query else "。"),
+            f"```json\n{args}\n```"]
+        if query: sections.append(f"保存返回的 `task_id`。如仍在处理或超时，使用 `{query}` 查询原任务，例如 `{{\"task_id\":\"原任务 ID\",\"wait_seconds\":0}}`。成功后打开输出的媒体链接。")
+        elif is_search: sections.append("在返回的搜索结果中查看标题、摘要和目标链接。")
+        sections.append(f"遇到 401 时核对密钥，遇到 403 时检查服务权限与 Allowed APIs。[用量与账单]({usage}) · [完整服务指南]({guide})")
+    if english and query:
+        sections.append("**Agent prompt.** " + f"“Use `{tool}` with the example above, submit once, then use `{query}` to retrieve the same task and return the finished file.”")
+    if config["skill"] == "midjourney-image":
+        sections.insert(2, ("This package requires an application with existing Midjourney access. Check entitlement before the first request."
+                            if english else "使用前请确认应用已有 Midjourney 权限。"))
+    if config.get("usage") and english: sections.extend(["## Native OpenClaw settings", *config["usage"]])
+    if english: sections.append("[简体中文 OpenClaw 配置与调用](#中文配置与调用)")
+    return "\n\n".join(sections) + "\n"
 
 
 def stage(service, directory):
@@ -136,7 +202,10 @@ def stage(service, directory):
         native.append(f"\nExample: call `{tool}` with `{json.dumps(example['arguments'])}`.")
     native.extend(["", "The service reference below also covers the HTTP API and standalone Skill installation."])
     guide.write_text("---\n" + front + "\n---\n\n" + "\n".join(native) + "\n" + body)
-    (directory / "README.md").write_text("\n".join(native[:-1]) + f"\n[Service guide](skills/{name}/SKILL.md)\n")
+    credential = env_keys[0] if env_keys else definition["envVar"]
+    readme = onboarding_readme(pkg, manifest, config, credential)
+    chinese = onboarding_readme(pkg, manifest, config, credential, english=False)
+    (directory / "README.md").write_text(readme + "\n## 中文配置与调用\n\n" + chinese)
     return pkg
 
 
@@ -196,19 +265,14 @@ def wait_for_publication(encoded, version, timeout=1800):
         time.sleep(min(15, remaining))
 
 
-def decide(latest, published_digest, digest, today):
-    if digest == published_digest:
-        return "current"
-    # One stable release per calendar day per package. The daily reconciliation
-    # picks up subsequent same-day changes. Semver 0.x releases sort first.
-    if latest and tuple(map(int, latest.split("."))) >= tuple(map(int, today.split("."))):
-        return "deferred"
-    return "publish"
+def release_version(latest, today):
+    if latest and re.fullmatch(r"\d{4}\.\d{1,2}\.\d{1,2}", latest):
+        today = max(today, date(*map(int, latest.split("."))) + timedelta(days=1))
+    return f"{today.year}.{today.month}.{today.day}"
 
 
 def plan(preview=False, changed=None, selected=None):
     today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
-    version = f"{today.year}.{today.month}.{today.day}"
     include = []
     available = services()
     if selected is not None and selected not in available:
@@ -228,7 +292,7 @@ def plan(preview=False, changed=None, selected=None):
             digest = content_digest(directory)
         encoded = quote(pkg["name"], safe="")
         if preview:
-            include.append({"service": service, "package": pkg["name"], "version": version, "digest": digest})
+            include.append({"service": service, "package": pkg["name"], "version": release_version(None, today), "digest": digest})
             continue
         prior = registry(encoded)
         latest = None if prior is None else prior["package"]["latestVersion"]
@@ -242,7 +306,8 @@ def plan(preview=False, changed=None, selected=None):
                 # The public archive contains the fingerprint, independent of run
                 # number, commit time and unrelated edits elsewhere in this repo.
                 previous = public_record(encoded, latest, release["version"]["artifact"]["sha256"])
-        action = decide(latest, previous, digest, version)
+        version = release_version(latest, today)
+        action = "current" if previous == digest else "publish"
         if action == "publish":
             receipt = registry(f"{encoded}/versions/{version}/publication") or {}
             if receipt.get("state") in {"pending", "published"}:
@@ -319,7 +384,8 @@ def main():
             names = subprocess.check_output(["git", "diff", "--no-renames", "--name-only", "-z", args.base, "HEAD"], cwd=ROOT)
             paths = set(os.fsdecode(names).split("\0"))
             infrastructure = {"platforms/openclaw/packages.py", ".github/workflows/openclaw.yml",
-                              "platforms/openclaw/check_install.py", ".github/workflows/openclaw-service.yml"}
+                              "platforms/openclaw/check_install.py", "platforms/openclaw/tests/readme-first-call.mjs",
+                              ".github/workflows/openclaw-service.yml"}
             if not paths.intersection(infrastructure):
                 changed = paths
         value = plan(args.preview, changed, args.service)
