@@ -1,0 +1,203 @@
+{
+  "id": "ace-flux",
+  "name": "FLUX by Ace Data Cloud",
+  "description": "FLUX by Ace Data Cloud: native image and video generation and 5 optional service tools for OpenClaw.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-flux"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-flux",
+        "envVars": [
+          "ACEDATA_FLUX_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-flux",
+      "method": "api-key",
+      "choiceId": "ace-flux-api-key",
+      "choiceLabel": "FLUX by Ace Data Cloud",
+      "groupId": "ace-flux",
+      "groupLabel": "FLUX by Ace Data Cloud",
+      "groupHint": "FLUX image",
+      "onboardingScopes": [
+        "image-generation"
+      ],
+      "optionKey": "fluxAceApiKey",
+      "cliFlag": "--flux-ace-api-key",
+      "cliOption": "--flux-ace-api-key <key>",
+      "cliDescription": "FLUX Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "imageGenerationProviders": [
+      "ace-flux"
+    ],
+    "videoGenerationProviders": [
+      "ace-flux"
+    ],
+    "tools": [
+      "ace_service_flux_generate_image",
+      "ace_service_flux_edit_image",
+      "ace_service_flux_generate_video",
+      "ace_service_flux_task_retrieve",
+      "ace_service_flux_tasks_retrieve_batch"
+    ]
+  },
+  "imageGenerationProviderMetadata": {
+    "ace-flux": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "videoGenerationProviderMetadata": {
+    "ace-flux": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for FLUX",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_FLUX_API_KEY or the ace-flux auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_flux_generate_image": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_flux_edit_image": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_flux_generate_video": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_flux_task_retrieve": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_flux_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-flux"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-flux.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

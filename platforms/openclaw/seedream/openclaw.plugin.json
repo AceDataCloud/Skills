@@ -1,0 +1,185 @@
+{
+  "id": "ace-seedream",
+  "name": "Seedream by Ace Data Cloud",
+  "description": "Seedream by Ace Data Cloud: native image generation and 5 optional service tools for OpenClaw.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-seedream"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-seedream",
+        "envVars": [
+          "ACEDATA_SEEDREAM_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-seedream",
+      "method": "api-key",
+      "choiceId": "ace-seedream-api-key",
+      "choiceLabel": "Seedream by Ace Data Cloud",
+      "groupId": "ace-seedream",
+      "groupLabel": "Seedream by Ace Data Cloud",
+      "groupHint": "Seedream image",
+      "onboardingScopes": [
+        "image-generation"
+      ],
+      "optionKey": "seedreamAceApiKey",
+      "cliFlag": "--seedream-ace-api-key",
+      "cliOption": "--seedream-ace-api-key <key>",
+      "cliDescription": "Seedream Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "imageGenerationProviders": [
+      "ace-seedream"
+    ],
+    "tools": [
+      "ace_service_seedream_generate_image",
+      "ace_service_seedream_edit_image",
+      "ace_service_seedream_decompose_image",
+      "ace_service_seedream_task_retrieve",
+      "ace_service_seedream_tasks_retrieve_batch"
+    ]
+  },
+  "imageGenerationProviderMetadata": {
+    "ace-seedream": {
+      "authProviders": [
+        "ace-seedream"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-seedream.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Seedream",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_SEEDREAM_API_KEY or the ace-seedream auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_seedream_generate_image": {
+      "authProviders": [
+        "ace-seedream"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-seedream.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_seedream_edit_image": {
+      "authProviders": [
+        "ace-seedream"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-seedream.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_seedream_decompose_image": {
+      "authProviders": [
+        "ace-seedream"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-seedream.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_seedream_task_retrieve": {
+      "authProviders": [
+        "ace-seedream"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-seedream.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_seedream_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-seedream"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-seedream.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

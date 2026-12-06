@@ -1,0 +1,15 @@
+{
+  "service": "gpt-image",
+  "label": "GPT Image",
+  "id": "ace-gpt-image",
+  "packageName": "@acedatacloud/gpt-image-openclaw",
+  "envVar": "ACEDATA_GPT_IMAGE_API_KEY",
+  "kind": "image",
+  "model": "gpt-image-2",
+  "action": "gpt_image_generate_image",
+  "searchTerms": [
+    "gpt image",
+    "gpt-image",
+    "image editing"
+  ]
+}

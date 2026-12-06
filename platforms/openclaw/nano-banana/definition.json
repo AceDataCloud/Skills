@@ -1,0 +1,15 @@
+{
+  "service": "nano-banana",
+  "label": "Nano Banana",
+  "id": "ace-nano-banana",
+  "packageName": "@acedatacloud/nano-banana-openclaw",
+  "envVar": "ACEDATA_NANO_BANANA_API_KEY",
+  "kind": "image",
+  "model": "nano-banana-2-lite",
+  "action": "nano_banana_generate_image",
+  "searchTerms": [
+    "nano banana",
+    "nano-banana",
+    "image editing"
+  ]
+}

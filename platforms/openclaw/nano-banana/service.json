@@ -1,0 +1,22 @@
+{
+  "skill": "nano-banana-image",
+  "shared": [
+    "async-tasks.md",
+    "authentication.md",
+    "mcp-servers.md"
+  ],
+  "runtime": "native",
+  "tools": {
+    "Generate an image": "ace_service_nano_banana_generate_image",
+    "Edit an image": "ace_service_nano_banana_edit_image",
+    "Retrieve the original task": "ace_service_nano_banana_task_retrieve",
+    "Retrieve a batch of original tasks": "ace_service_nano_banana_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve the original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

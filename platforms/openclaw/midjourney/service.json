@@ -1,0 +1,26 @@
+{
+  "skill": "midjourney-image",
+  "shared": [
+    "async-tasks.md",
+    "authentication.md"
+  ],
+  "runtime": "native",
+  "tools": {
+    "Generate an image": "ace_service_midjourney_imagine",
+    "Edit an image": "ace_service_midjourney_edits",
+    "Describe an image": "ace_service_midjourney_describe",
+    "Translate a prompt": "ace_service_midjourney_translate",
+    "Generate a video": "ace_service_midjourney_videos",
+    "Get a task's seed": "ace_service_midjourney_get_seed",
+    "Shorten a prompt": "ace_service_midjourney_shorten",
+    "Retrieve the original task": "ace_service_midjourney_task_retrieve",
+    "Retrieve a batch of original tasks": "ace_service_midjourney_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve the original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

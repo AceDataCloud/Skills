@@ -1,0 +1,17 @@
+{
+  "skill": "qwen-image",
+  "shared": [],
+  "runtime": "native",
+  "tools": {
+    "Generate or edit an image": "ace_service_qwen_image",
+    "Retrieve the original task": "ace_service_qwen_image_task_retrieve",
+    "Retrieve a batch of original tasks": "ace_service_qwen_image_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve the original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

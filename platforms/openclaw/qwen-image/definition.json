@@ -1,0 +1,17 @@
+{
+  "service": "qwen-image",
+  "version": "0.1.0",
+  "label": "Qwen Image",
+  "id": "ace-qwen-image",
+  "packageName": "@acedatacloud/qwen-image-openclaw",
+  "envVar": "ACEDATA_QWEN_IMAGE_API_KEY",
+  "kind": "image",
+  "model": "qwen-image-3.0",
+  "action": "qwen_image",
+  "searchTerms": [
+    "qwen image",
+    "qwen image 3",
+    "image",
+    "image editing"
+  ]
+}

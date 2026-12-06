@@ -1,0 +1,16 @@
+{
+  "service": "midjourney",
+  "version": "0.1.0",
+  "label": "Midjourney",
+  "id": "ace-midjourney",
+  "packageName": "@acedatacloud/midjourney-openclaw",
+  "envVar": "ACEDATA_MIDJOURNEY_API_KEY",
+  "kind": "image",
+  "model": "midjourney",
+  "action": "midjourney_imagine",
+  "searchTerms": [
+    "midjourney",
+    "image",
+    "image-to-video"
+  ]
+}

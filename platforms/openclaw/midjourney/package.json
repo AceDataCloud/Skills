@@ -1,0 +1,56 @@
+{
+  "name": "@acedatacloud/midjourney-openclaw",
+  "description": "Midjourney by Ace Data Cloud: native image and video generation and 9 optional service tools for OpenClaw. Requires an Ace Data Cloud application with existing Midjourney API access.",
+  "keywords": [
+    "openclaw-plugin",
+    "midjourney",
+    "image",
+    "image-to-video",
+    "acedatacloud"
+  ],
+  "license": "MIT",
+  "author": "Ace Data Cloud <dev@acedata.cloud>",
+  "type": "module",
+  "homepage": "https://clawhub.ai/acedatacloud/plugins/midjourney-openclaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceDataCloud/Skills.git",
+    "directory": "platforms/openclaw/midjourney"
+  },
+  "bugs": "https://github.com/AceDataCloud/Skills/issues",
+  "engines": {
+    "node": ">=24.16.0 <25 || >=26.1.0"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.6.8"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "install": {
+      "clawhubSpec": "@acedatacloud/midjourney-openclaw",
+      "npmSpec": "@acedatacloud/midjourney-openclaw",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.6.8"
+    },
+    "compat": {
+      "pluginApi": ">=2026.6.8"
+    },
+    "build": {
+      "openclawVersion": "2026.9.8",
+      "pluginSdkVersion": "2026.9.8",
+      "bundledDist": false
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": true
+    }
+  }
+}

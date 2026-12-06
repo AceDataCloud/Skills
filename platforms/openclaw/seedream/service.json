@@ -1,0 +1,22 @@
+{
+  "skill": "seedream-image",
+  "shared": [
+    "async-tasks.md",
+    "authentication.md"
+  ],
+  "runtime": "native",
+  "tools": {
+    "Generate an image": "ace_service_seedream_generate_image",
+    "Edit an image": "ace_service_seedream_edit_image",
+    "Decompose an image into layers": "ace_service_seedream_decompose_image",
+    "Retrieve the original task": "ace_service_seedream_task_retrieve",
+    "Retrieve a batch of original tasks": "ace_service_seedream_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve the original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}
