@@ -78,7 +78,6 @@ jobs:
       id-token: write
     with:
       package_artifact_name: openclaw-${{ inputs.service }}
-      owner: acedatacloud
       family: code-plugin
       version: ${{ inputs.version }}
       source_repo: ${{ github.repository }}
