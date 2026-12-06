@@ -1,0 +1,44 @@
+{
+  "name": "flux-by-ace",
+  "version": "0.1.0",
+  "description": "Generate and edit Flux images, or create FLUX videos.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/flux",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "flux": {
+      "transport": "http",
+      "url": "https://flux.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "flux_edit_image",
+        "flux_generate_image",
+        "flux_generate_video",
+        "flux_get_task",
+        "flux_get_tasks_batch",
+        "flux_list_actions",
+        "flux_list_models"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Flux",
+    "shortDescription": "Generate and edit Flux images, or create FLUX videos.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "flux": {
+        "displayName": "Flux",
+        "description": "Generate and edit Flux images, or create FLUX videos.",
+        "iconUrl": "https://cdn.acedata.cloud/ogm2oa.png"
+      }
+    }
+  }
+}

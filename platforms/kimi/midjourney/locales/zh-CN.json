@@ -1,0 +1,16 @@
+{
+  "displayName": "Midjourney",
+  "shortDescription": "用 Midjourney 绘图、描述或编辑图像，也可将图像生成视频。",
+  "mcpOverrides": {
+    "midjourney": {
+      "displayName": "Midjourney",
+      "description": "用 Midjourney 绘图、描述或编辑图像，也可将图像生成视频。"
+    }
+  },
+  "skillOverrides": {
+    "midjourney-ace": {
+      "displayName": "Midjourney",
+      "description": "用 Midjourney 绘图、描述或编辑图像，也可将图像生成视频。"
+    }
+  }
+}

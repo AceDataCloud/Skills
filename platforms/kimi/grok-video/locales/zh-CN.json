@@ -1,0 +1,16 @@
+{
+  "displayName": "Grok Video",
+  "shortDescription": "通过文字提示或参考图片生成 Grok 视频。",
+  "mcpOverrides": {
+    "grok": {
+      "displayName": "Grok Video",
+      "description": "通过文字提示或参考图片生成 Grok 视频。"
+    }
+  },
+  "skillOverrides": {
+    "grok-video-ace": {
+      "displayName": "Grok Video",
+      "description": "通过文字提示或参考图片生成 Grok 视频。"
+    }
+  }
+}

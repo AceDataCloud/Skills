@@ -1,0 +1,46 @@
+{
+  "name": "minimax-by-ace",
+  "version": "0.1.0",
+  "description": "Generate MiniMax videos from prompts, images or audio references.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/minimax",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "minimax": {
+      "transport": "http",
+      "url": "https://minimax.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "minimax_generate_video",
+        "minimax_generate_video_from_audio",
+        "minimax_generate_video_from_images",
+        "minimax_generate_video_from_text",
+        "minimax_get_task",
+        "minimax_get_tasks_batch",
+        "minimax_list_actions",
+        "minimax_list_models",
+        "minimax_list_tasks"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "MiniMax",
+    "shortDescription": "Generate MiniMax videos from prompts, images or audio references.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "minimax": {
+        "displayName": "MiniMax",
+        "description": "Generate MiniMax videos from prompts, images or audio references.",
+        "iconUrl": "https://cdn.acedata.cloud/2440b75bb8.png"
+      }
+    }
+  }
+}

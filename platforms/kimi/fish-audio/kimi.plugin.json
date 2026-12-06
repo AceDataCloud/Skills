@@ -1,0 +1,44 @@
+{
+  "name": "fish-audio-by-ace",
+  "version": "0.1.0",
+  "description": "Synthesize speech from text using a Fish Audio voice and retrieve the audio.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/fish-audio",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "fish": {
+      "transport": "http",
+      "url": "https://fish.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "fish_create_model",
+        "fish_generate_audio",
+        "fish_get_model",
+        "fish_get_task",
+        "fish_get_tasks_batch",
+        "fish_get_usage_guide",
+        "fish_list_models"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Fish Audio",
+    "shortDescription": "Synthesize speech from text using a Fish Audio voice and retrieve the audio.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "fish": {
+        "displayName": "Fish Audio",
+        "description": "Synthesize speech from text using a Fish Audio voice and retrieve the audio.",
+        "iconUrl": "https://cdn.acedata.cloud/e40fccc727.png"
+      }
+    }
+  }
+}

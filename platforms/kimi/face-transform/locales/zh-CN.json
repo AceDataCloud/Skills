@@ -1,0 +1,16 @@
+{
+  "displayName": "Face Transform",
+  "shortDescription": "检测人脸关键点，或对图片中的人像进行美颜、年龄调整和卡通化。",
+  "mcpOverrides": {
+    "face": {
+      "displayName": "Face Transform",
+      "description": "检测人脸关键点，或对图片中的人像进行美颜、年龄调整和卡通化。"
+    }
+  },
+  "skillOverrides": {
+    "face-transform-ace": {
+      "displayName": "Face Transform",
+      "description": "检测人脸关键点，或对图片中的人像进行美颜、年龄调整和卡通化。"
+    }
+  }
+}

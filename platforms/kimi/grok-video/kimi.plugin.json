@@ -1,0 +1,44 @@
+{
+  "name": "grok-video-by-ace",
+  "version": "0.1.0",
+  "description": "Generate Grok videos from text or a reference image.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/grok-video",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "grok": {
+      "transport": "http",
+      "url": "https://grok.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "grok_get_prompt_guide",
+        "grok_get_task",
+        "grok_get_tasks_batch",
+        "grok_image_to_video",
+        "grok_list_actions",
+        "grok_list_models",
+        "grok_text_to_video"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Grok Video",
+    "shortDescription": "Generate Grok videos from text or a reference image.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "grok": {
+        "displayName": "Grok Video",
+        "description": "Generate Grok videos from text or a reference image.",
+        "iconUrl": "https://cdn.acedata.cloud/p1ge98.png"
+      }
+    }
+  }
+}

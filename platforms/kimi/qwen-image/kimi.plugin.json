@@ -1,0 +1,42 @@
+{
+  "name": "qwen-image-by-ace",
+  "version": "0.1.0",
+  "description": "Generate Qwen images or edit one or more reference images.",
+  "author": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/qwen-image",
+  "license": "Apache-2.0",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "qwen-image": {
+      "transport": "http",
+      "url": "https://qwen-image.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "qwen_image_edit",
+        "qwen_image_generate",
+        "qwen_image_get_task",
+        "qwen_image_get_tasks_batch",
+        "qwen_image_list_models"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Qwen Image",
+    "shortDescription": "Generate Qwen images or edit one or more reference images.",
+    "developerName": "Ace Data Cloud",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "websiteURL": "https://platform.acedata.cloud/console/applications?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "mcpOverrides": {
+      "qwen-image": {
+        "displayName": "Qwen Image",
+        "description": "Generate Qwen images or edit one or more reference images.",
+        "iconUrl": "https://cdn.acedata.cloud/eff9c34a52.png"
+      }
+    }
+  }
+}
