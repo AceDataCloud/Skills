@@ -1,0 +1,110 @@
+name: Build and submit one OpenClaw service
+on:
+  workflow_call:
+    inputs:
+      service: {type: string, required: true}
+      package: {type: string, required: true}
+      version: {type: string, required: true}
+      digest: {type: string, required: true}
+      live: {type: boolean, required: true}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.pack.outputs.sha256 }}
+      submit: ${{ steps.check.outputs.submit }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+      - id: check
+        name: Check again after obtaining the per-service release slot
+        env:
+          LIVE: ${{ inputs.live }}
+          SERVICE: ${{ inputs.service }}
+          VERSION: ${{ inputs.version }}
+          DIGEST: ${{ inputs.digest }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          submit=true
+          if [[ "$LIVE" = true ]]; then
+            head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+            if [[ "$head" != "$GITHUB_SHA" ]]; then
+              submit=false
+            else
+              packages=$(python3 platforms/openclaw/packages.py plan)
+              submit=$(jq -r --arg s "$SERVICE" --arg v "$VERSION" --arg d "$DIGEST" 'any(.[]; .service==$s and .version==$v and .digest==$d)' <<<"$packages")
+            fi
+          fi
+          echo "submit=$submit" >> "$GITHUB_OUTPUT"
+      - id: pack
+        if: steps.check.outputs.submit == 'true'
+        env:
+          SERVICE: ${{ inputs.service }}
+          VERSION: ${{ inputs.version }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          result=$(python3 platforms/openclaw/packages.py build "$SERVICE" "$VERSION" "$RUNNER_TEMP/package")
+          test "$(jq -r .digest <<<"$result")" = "$DIGEST"
+          echo "sha256=$(jq -r .sha256 <<<"$result")" >> "$GITHUB_OUTPUT"
+          echo "ARCHIVE=$(jq -r .archive <<<"$result")" >> "$GITHUB_ENV"
+      - name: Install a pinned OpenClaw host and check the packed plugin
+        if: steps.check.outputs.submit == 'true'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/host" --no-audit --no-fund openclaw@2026.9.8
+          python3 platforms/openclaw/check_install.py "$RUNNER_TEMP/host/node_modules/openclaw/openclaw.mjs" "$ARCHIVE"
+      - uses: actions/upload-artifact@v4
+        if: steps.check.outputs.submit == 'true'
+        with:
+          name: openclaw-${{ inputs.service }}
+          path: ${{ runner.temp }}/package/*.tgz
+          if-no-files-found: error
+
+  submit:
+    needs: build
+    if: needs.build.outputs.submit == 'true' && (inputs.live || github.event_name == 'workflow_dispatch')
+    uses: openclaw/clawhub/.github/workflows/package-publish.yml@f583355c96b4011706e9e0a6b7913cca2bcda89f
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    with:
+      package_artifact_name: openclaw-${{ inputs.service }}
+      owner: acedatacloud
+      family: code-plugin
+      version: ${{ inputs.version }}
+      source_repo: ${{ github.repository }}
+      source_commit: ${{ github.sha }}
+      source_path: platforms/openclaw/${{ inputs.service }}
+      dry_run: ${{ !inputs.live }}
+      wait_for_publication: true
+      inspector_artifact_name: inspect-${{ inputs.service }}
+      publish_json_artifact_name: receipt-${{ inputs.service }}
+
+  verify:
+    needs: [build, submit]
+    if: inputs.live
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify the exact ClawHub archive and source revision
+        env:
+          PKG: ${{ inputs.package }}
+          SERVICE: ${{ inputs.service }}
+          VERSION: ${{ inputs.version }}
+          SHA256: ${{ needs.build.outputs.sha256 }}
+          DIGEST: ${{ inputs.digest }}
+        run: |
+          result=$(python3 platforms/openclaw/packages.py verify "$PKG" "$VERSION" "$SHA256" "$GITHUB_SHA" "platforms/openclaw/$SERVICE")
+          test "$(jq -r .contentSha256 <<<"$result")" = "$DIGEST"

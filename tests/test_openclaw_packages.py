@@ -1,0 +1,82 @@
+import importlib.util
+import io
+import json
+from pathlib import Path
+import shutil
+import tarfile
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("openclaw_packages", ROOT / "platforms/openclaw/packages.py")
+packages = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(packages)
+
+
+class OpenClawPackagesTest(unittest.TestCase):
+    def test_selection_uses_each_service_inputs(self):
+        with tempfile.TemporaryDirectory() as scratch:
+            root = Path(scratch)
+            shutil.copytree(ROOT / "platforms/openclaw", root / "platforms/openclaw")
+            shutil.copytree(ROOT / "skills/suno-music", root / "skills/suno-music")
+            shutil.copytree(ROOT / "skills/_shared", root / "skills/_shared")
+            shutil.copy(ROOT / "LICENSE", root / "LICENSE")
+            platform = root / "platforms/openclaw"
+            # Model onboarding another product, without adding a production listing.
+            shutil.copytree(platform / "suno", platform / "fixture")
+            other = platform / "fixture/service.json"
+            data = json.loads(other.read_text())
+            data.update(skill="another-skill", shared=[])
+            other.write_text(json.dumps(data))
+            shutil.copytree(root / "skills/suno-music", root / "skills/another-skill")
+            with patch.object(packages, "ROOT", root), patch.object(packages, "PLATFORM", platform):
+                def match(*paths):
+                    return [row["service"] for row in packages.plan(True, paths)]
+                self.assertEqual(match("skills/suno-music/README.md"), ["suno"])
+                self.assertEqual(match("platforms/openclaw/suno/parameters.js"), ["suno"])
+                self.assertEqual(match("skills/_shared/mcp-servers.md"), ["suno"])
+                self.assertEqual(match("skills/another-skill/SKILL.md"), ["fixture"])
+                self.assertEqual(match("platforms/openclaw/runtime/client.js"), ["fixture", "suno"])
+                self.assertEqual(match("skills/onepage-pdf/SKILL.md"), [])
+                first = packages.plan(True, ["skills/suno-music"])[0]["digest"]
+                file = root / "skills/suno-music/README.md"
+                file.write_text(file.read_text() + "\nA revised example.\n")
+                self.assertNotEqual(packages.plan(True, ["skills/suno-music"])[0]["digest"], first)
+
+    def test_packaged_canonical_references_and_identity(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp) / "package"
+            pkg = packages.stage("suno", directory)
+            guide = directory / "skills/ace-suno/SKILL.md"
+            self.assertIn("name: ace-suno\n", guide.read_text())
+            self.assertIn("ace_service_suno_generate_audios", guide.read_text())
+            self.assertIn("../_shared/mcp-servers.md", guide.read_text())
+            for ref in ["README.md", "readme.zh-CN.md", "../_shared/mcp-servers.md"]:
+                self.assertTrue((guide.parent / ref).is_file(), ref)
+            self.assertEqual(pkg["name"], "@acedatacloud/suno-openclaw")
+            self.assertEqual(sorted(directory.rglob("SKILL.md")), [guide])
+            self.assertEqual(list((ROOT / "platforms/openclaw").rglob("SKILL.md")), [])
+
+    def test_release_decisions(self):
+        decide = packages.decide
+        self.assertEqual(decide("0.1.6", None, "new", "2026.12.6"), "publish")
+        self.assertEqual(decide("2026.12.6", "same", "same", "2026.12.7"), "current")
+        self.assertEqual(decide("2026.12.6", "old", "new", "2026.12.6"), "deferred")
+        self.assertEqual(decide("2026.12.6", "old", "new", "2026.12.7"), "publish")
+
+    def test_public_artifact_endpoint_returns_metadata_before_tarball(self):
+        metadata = {"artifact": {"sha256": "", "downloadUrl": "https://example.org/package.tgz"}}
+        content = io.BytesIO()
+        with tarfile.open(fileobj=content, mode="w:gz") as archive:
+            raw = b'{"contentSha256":"fingerprint"}'
+            info = tarfile.TarInfo("package/openclaw-source.json")
+            info.size = len(raw)
+            archive.addfile(info, io.BytesIO(raw))
+        raw_archive = content.getvalue()
+        digest = packages.hashlib.sha256(raw_archive).hexdigest()
+        metadata["artifact"]["sha256"] = digest
+        with patch.object(packages, "registry", return_value=metadata), patch.object(packages, "urlopen", return_value=io.BytesIO(raw_archive)) as fetch:
+            self.assertEqual(packages.public_record("encoded", "2026.12.6", digest), "fingerprint")
+            fetch.assert_called_once_with(metadata["artifact"]["downloadUrl"], timeout=60)
