@@ -3,7 +3,8 @@
   "shared": [
     "async-tasks.md",
     "authentication.md",
-    "mcp-servers.md"
+    "mcp-servers.md",
+    "scripts/media_job.py"
   ],
   "runtime": "native",
   "tools": {

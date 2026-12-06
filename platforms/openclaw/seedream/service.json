@@ -2,7 +2,8 @@
   "skill": "seedream-image",
   "shared": [
     "async-tasks.md",
-    "authentication.md"
+    "authentication.md",
+    "scripts/media_job.py"
   ],
   "runtime": "native",
   "tools": {
