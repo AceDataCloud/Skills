@@ -1,0 +1,217 @@
+{
+  "id": "ace-veo",
+  "name": "Veo",
+  "description": "Generate, extend, edit and upsample Veo videos through Ace Data Cloud.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-veo"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-veo",
+        "envVars": [
+          "ACEDATA_VEO_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-veo",
+      "method": "api-key",
+      "choiceId": "ace-veo-api-key",
+      "choiceLabel": "Veo",
+      "groupId": "ace-veo",
+      "groupLabel": "Veo",
+      "groupHint": "Veo video",
+      "onboardingScopes": [],
+      "optionKey": "veoAceApiKey",
+      "cliFlag": "--veo-ace-api-key",
+      "cliOption": "--veo-ace-api-key <key>",
+      "cliDescription": "Veo Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "videoGenerationProviders": [
+      "ace-veo"
+    ],
+    "tools": [
+      "ace_service_veo_generate_video",
+      "ace_service_veo_extend_video",
+      "ace_service_veo_edit_objects",
+      "ace_service_veo_reshoot_video",
+      "ace_service_veo_upsample_video",
+      "ace_service_veo_task_retrieve",
+      "ace_service_veo_tasks_retrieve_batch"
+    ]
+  },
+  "videoGenerationProviderMetadata": {
+    "ace-veo": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Veo",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_VEO_API_KEY or the ace-veo auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_veo_generate_video": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_veo_extend_video": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_veo_edit_objects": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_veo_reshoot_video": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_veo_upsample_video": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_veo_task_retrieve": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_veo_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-veo"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-veo.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

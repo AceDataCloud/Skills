@@ -1,0 +1,22 @@
+{
+  "skill": "grok-video",
+  "runtime": "native",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "Generate video": "ace_service_grok_generate_video",
+    "Existing chat automations (use the unified Ace Data Cloud model provider for new chat setup)": "ace_service_grok_chat_completions",
+    "Retrieve original task": "ace_service_grok_task_retrieve",
+    "Retrieve original tasks in a batch": "ace_service_grok_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

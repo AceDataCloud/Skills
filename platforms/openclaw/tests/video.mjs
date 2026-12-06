@@ -1,0 +1,168 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const root = process.argv[2];
+const plugin = (await import(pathToFileURL(join(root, "index.js")))).default;
+const definition = JSON.parse(await readFile(join(root, "definition.json"), "utf8"));
+const { service, id, envVar, action } = definition;
+const prompt = "A paper boat floats in a quiet stream";
+const imageUrl = "https://example.org/first.png";
+const image = { url: imageUrl, mimeType: "image/png" };
+const videoUrl = "https://example.org/final.mp4";
+const imageContent = [
+  { type: "text", text: prompt },
+  { type: "image_url", role: "first_frame", image_url: { url: imageUrl } },
+];
+const cases = {
+  happyhorse: {
+    model: "happyhorse-1.1-i2v",
+    body: { action: "image_to_video", image_url: imageUrl },
+  },
+  seedance: {
+    model: "doubao-seedance-2-0-mini-260615",
+    body: { content: imageContent },
+  },
+  wan: {
+    model: "wan3.0-video",
+    body: { action: "image2video", media: [{ type: "reference_image", url: imageUrl }] },
+  },
+  kling: {
+    model: "kling-v3-turbo",
+    body: { action: "image2video", start_image_url: imageUrl },
+  },
+  minimax: {
+    model: "MiniMax-H3",
+    body: { content: imageContent, resolution: "768P", duration: 4 },
+  },
+  veo: {
+    model: "veo31-fast-ingredients",
+    body: { action: "ingredients2video", image_urls: [imageUrl] },
+  },
+  grok: {
+    model: "grok-imagine-video:reverse",
+    body: { image_url: imageUrl },
+  },
+};
+const mediaCase = cases[service];
+assert.ok(mediaCase);
+
+const key = "fixture-video-key";
+const cfg = { plugins: { entries: { [id]: { config: { apiKey: key } } } } };
+const tools = new Map();
+let auth;
+let video;
+let catalog;
+plugin.register({
+  registerProvider(provider) { auth = provider; },
+  registerVideoGenerationProvider(provider) { video = provider; },
+  registerModelCatalogProvider(provider) { catalog = provider; },
+  registerTool(factory, { name, optional }) {
+    assert.equal(optional, true);
+    tools.set(name, factory({ config: cfg }));
+  },
+  runtime: { modelAuth: { resolveApiKeyForProvider() { assert.fail("Expected the service-scoped credential"); } } },
+});
+assert.equal(auth.id, id);
+assert.deepEqual(auth.envVars, [envVar]);
+assert.equal(video.id, id);
+assert.ok(video.isConfigured({ cfg }));
+assert.ok(video.models.includes(video.defaultModel));
+assert.deepEqual(catalog.kinds, ["video_generation"]);
+assert.deepEqual(catalog.staticCatalog().map(({ model }) => model), video.models);
+
+const taskId = "original-task";
+const taskPath = `/${service}/tasks`;
+const videoPath = `/${service}/videos`;
+const final = {
+  id: taskId,
+  finished_at: 1780000000,
+  response: { success: true, data: [{ video_url: videoUrl }] },
+};
+const requests = [];
+const replies = [];
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, request) => {
+  requests.push({
+    url: new URL(url),
+    method: request.method,
+    authorization: new Headers(request.headers).get("authorization"),
+    redirect: request.redirect,
+    body: JSON.parse(request.body),
+  });
+  return Response.json(replies.shift());
+};
+const call = (name, args) => tools.get(`ace_service_${name}`).execute("fixture", args);
+
+try {
+  // Native OpenClaw video adapter maps references, submits once and polls the original task.
+  replies.push({ task_id: taskId }, final);
+  const native = await video.generateVideo({
+    provider: id,
+    model: mediaCase.model,
+    prompt,
+    inputImages: [image],
+    cfg,
+    timeoutMs: 15000,
+  });
+  assert.deepEqual(native.videos, [{ url: videoUrl, mimeType: "video/mp4" }]);
+  assert.equal(native.metadata.taskId, taskId);
+  assert.equal(requests[0].body.model, mediaCase.model);
+  assert.equal(requests[0].body.async, true);
+  for (const [field, value] of Object.entries(mediaCase.body)) {
+    assert.deepEqual(requests[0].body[field], value, field);
+  }
+  assert.deepEqual(requests.slice(0, 2).map(({ url }) => url.pathname), [videoPath, taskPath]);
+  assert.deepEqual(requests[1].body, { action: "retrieve", id: taskId });
+
+  // The optional tools surface the same task ID across pending, completed and batch reads.
+  replies.push({ task_id: taskId }, { ...final, finished_at: null }, final, [final], { ...final, id: "different-task" });
+  const args = service === "seedance" || service === "minimax" ? { content: [{ type: "text", text: prompt }] } : { prompt };
+  let result = await call(action, args);
+  assert.equal(result.details.task_id, taskId);
+  assert.equal(result.details.status, "pending");
+  result = await call(`${service}_task_retrieve`, { task_id: taskId, wait_seconds: 0 });
+  assert.equal(result.details.status, "pending");
+  assert.deepEqual(result.details.media_urls, []);
+  result = await call(`${service}_task_retrieve`, { task_id: taskId, wait_seconds: 0 });
+  assert.equal(result.details.status, "succeeded");
+  assert.deepEqual(result.details.media_urls, [videoUrl]);
+  result = await call(`${service}_tasks_retrieve_batch`, { ids: [taskId] });
+  assert.equal(result.details.status, "succeeded");
+  assert.deepEqual(result.details.media_urls, [videoUrl]);
+  await assert.rejects(call(`${service}_task_retrieve`, { task_id: taskId, wait_seconds: 0 }), /does not match/);
+  assert.deepEqual(requests.slice(2).map(({ url }) => url.pathname), [videoPath, taskPath, taskPath, taskPath, taskPath]);
+  assert.deepEqual(requests.slice(3, 5).map(({ body }) => body.id), [taskId, taskId]);
+  assert.deepEqual(requests[5].body, { action: "retrieve_batch", ids: [taskId] });
+
+  if (service === "grok") {
+    const choices = [{ message: { role: "assistant", content: "Hello" } }];
+    const messages = [{ role: "user", content: "Say hello" }];
+    replies.push({ choices });
+    const chat = await call("grok_chat_completions", { model: "grok-4.7", messages });
+    assert.deepEqual(chat.details.result.choices, choices);
+    const { url, body } = requests.at(-1);
+    assert.equal(url.pathname, "/grok/chat/completions");
+    assert.deepEqual(body.messages, messages);
+    assert.equal(body.stream, false);
+  }
+
+  if (service === "minimax") {
+    const count = requests.length;
+    await assert.rejects(call("minimax_delete_task", { id: taskId }), /confirm/);
+    await assert.rejects(call("minimax_delete_task", { id: " ", confirm: true }), /specific MiniMax task ID/);
+    assert.equal(requests.length, count);
+  }
+
+  assert.equal(replies.length, 0);
+  for (const request of requests) {
+    assert.equal(request.url.origin, "https://api.acedata.cloud");
+    assert.equal(request.method, "POST");
+    assert.equal(request.redirect, "error");
+    assert.equal(request.authorization, `Bearer ${key}`);
+  }
+} finally {
+  globalThis.fetch = originalFetch;
+}
+console.log(`Installed ${id} passed native generation and optional original-task fixtures.`);

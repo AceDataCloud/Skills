@@ -1,0 +1,16 @@
+{
+  "service": "kling",
+  "label": "Kling",
+  "id": "ace-kling",
+  "packageName": "@acedatacloud/kling-openclaw",
+  "envVar": "ACEDATA_KLING_API_KEY",
+  "kind": "video",
+  "model": "kling-v3-turbo",
+  "action": "kling_generate_video",
+  "searchTerms": [
+    "kling",
+    "kling video",
+    "image-to-video",
+    "motion control"
+  ]
+}

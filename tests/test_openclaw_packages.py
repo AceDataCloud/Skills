@@ -19,7 +19,8 @@ class OpenClawPackagesTest(unittest.TestCase):
     def test_selection_uses_each_service_inputs(self):
         with tempfile.TemporaryDirectory() as scratch:
             root = Path(scratch)
-            shutil.copytree(ROOT / "platforms/openclaw", root / "platforms/openclaw")
+            for component in ("runtime", "suno"):
+                shutil.copytree(ROOT / "platforms/openclaw" / component, root / "platforms/openclaw" / component)
             shutil.copytree(ROOT / "skills/suno-music", root / "skills/suno-music")
             shutil.copytree(ROOT / "skills/_shared", root / "skills/_shared")
             shutil.copy(ROOT / "LICENSE", root / "LICENSE")

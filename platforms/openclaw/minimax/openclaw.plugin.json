@@ -1,0 +1,183 @@
+{
+  "id": "ace-minimax",
+  "name": "MiniMax",
+  "description": "Generate MiniMax H3 videos and manage original tasks through Ace Data Cloud.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-minimax"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-minimax",
+        "envVars": [
+          "ACEDATA_MINIMAX_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-minimax",
+      "method": "api-key",
+      "choiceId": "ace-minimax-api-key",
+      "choiceLabel": "MiniMax",
+      "groupId": "ace-minimax",
+      "groupLabel": "MiniMax",
+      "groupHint": "MiniMax video",
+      "onboardingScopes": [],
+      "optionKey": "minimaxAceApiKey",
+      "cliFlag": "--minimax-ace-api-key",
+      "cliOption": "--minimax-ace-api-key <key>",
+      "cliDescription": "MiniMax H3 Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "videoGenerationProviders": [
+      "ace-minimax"
+    ],
+    "tools": [
+      "ace_service_minimax_generate_video",
+      "ace_service_minimax_list_tasks",
+      "ace_service_minimax_delete_task",
+      "ace_service_minimax_task_retrieve",
+      "ace_service_minimax_tasks_retrieve_batch"
+    ]
+  },
+  "videoGenerationProviderMetadata": {
+    "ace-minimax": {
+      "authProviders": [
+        "ace-minimax"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-minimax.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ]
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for MiniMax H3",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_MINIMAX_API_KEY or the ace-minimax auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_minimax_generate_video": {
+      "authProviders": [
+        "ace-minimax"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-minimax.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_minimax_list_tasks": {
+      "authProviders": [
+        "ace-minimax"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-minimax.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_minimax_delete_task": {
+      "authProviders": [
+        "ace-minimax"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-minimax.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_minimax_task_retrieve": {
+      "authProviders": [
+        "ace-minimax"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-minimax.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_minimax_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-minimax"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-minimax.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

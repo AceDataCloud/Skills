@@ -1,0 +1,15 @@
+{
+  "service": "seedance",
+  "label": "Seedance",
+  "id": "ace-seedance",
+  "packageName": "@acedatacloud/seedance-openclaw",
+  "envVar": "ACEDATA_SEEDANCE_API_KEY",
+  "kind": "video",
+  "model": "doubao-seedance-2-0-mini-260615",
+  "action": "seedance_generate_video",
+  "searchTerms": [
+    "seedance",
+    "video",
+    "text-to-video"
+  ]
+}

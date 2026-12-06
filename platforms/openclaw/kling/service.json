@@ -1,0 +1,29 @@
+{
+  "skill": "kling-video",
+  "runtime": "native",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md"
+  ],
+  "tools": {
+    "Generate video": "ace_service_kling_generate_video",
+    "Motion control": "ace_service_kling_generate_motion",
+    "Lip sync": "ace_service_kling_lip_sync",
+    "Talking photo": "ace_service_kling_talking_photo",
+    "Goods Studio": "ace_service_kling_goods_studio",
+    "Video commerce": "ace_service_kling_video_commerce",
+    "Virtual try-on": "ace_service_kling_virtual_try_on",
+    "Apparel": "ace_service_kling_apparel",
+    "Manage voices": "ace_service_kling_voices",
+    "Manage elements": "ace_service_kling_elements",
+    "Retrieve original task": "ace_service_kling_task_retrieve",
+    "Retrieve original tasks in a batch": "ace_service_kling_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

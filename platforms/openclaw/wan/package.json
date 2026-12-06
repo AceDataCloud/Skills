@@ -1,0 +1,57 @@
+{
+  "name": "@acedatacloud/wan-openclaw",
+  "description": "Generate Wan videos with text and media references through Ace Data Cloud.",
+  "keywords": [
+    "openclaw-plugin",
+    "wan",
+    "wan video",
+    "wan 3.0",
+    "video",
+    "acedatacloud"
+  ],
+  "license": "MIT",
+  "author": "Ace Data Cloud <dev@acedata.cloud>",
+  "type": "module",
+  "homepage": "https://clawhub.ai/acedatacloud/plugins/wan-openclaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceDataCloud/Skills.git",
+    "directory": "platforms/openclaw/wan"
+  },
+  "bugs": "https://github.com/AceDataCloud/Skills/issues",
+  "engines": {
+    "node": ">=24.16.0 <25 || >=26.1.0"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.6.8"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "install": {
+      "clawhubSpec": "@acedatacloud/wan-openclaw",
+      "npmSpec": "@acedatacloud/wan-openclaw",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.6.8"
+    },
+    "compat": {
+      "pluginApi": ">=2026.6.8"
+    },
+    "build": {
+      "openclawVersion": "2026.9.8",
+      "pluginSdkVersion": "2026.9.8",
+      "bundledDist": false
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": false
+    }
+  }
+}

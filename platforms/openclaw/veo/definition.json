@@ -1,0 +1,15 @@
+{
+  "service": "veo",
+  "label": "Veo",
+  "id": "ace-veo",
+  "packageName": "@acedatacloud/veo-openclaw",
+  "envVar": "ACEDATA_VEO_API_KEY",
+  "kind": "video",
+  "model": "veo31-fast",
+  "action": "veo_generate_video",
+  "searchTerms": [
+    "veo",
+    "video",
+    "image-to-video"
+  ]
+}
