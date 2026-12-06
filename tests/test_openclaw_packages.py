@@ -80,3 +80,18 @@ class OpenClawPackagesTest(unittest.TestCase):
         with patch.object(packages, "registry", return_value=metadata), patch.object(packages, "urlopen", return_value=io.BytesIO(raw_archive)) as fetch:
             self.assertEqual(packages.public_record("encoded", "2026.12.6", digest), "fingerprint")
             fetch.assert_called_once_with(metadata["artifact"]["downloadUrl"], timeout=60)
+
+    def test_wait_reads_the_same_version_until_it_is_public(self):
+        replies = [None, {"state": "pending", "stage": "checks"}, {"state": "published"}]
+        with patch.object(packages, "registry", side_effect=replies) as read, patch.object(packages.time, "sleep"):
+            packages.wait_for_publication("scoped-name", "2026.12.6")
+        self.assertEqual([call.args for call in read.call_args_list],
+                         [("scoped-name/versions/2026.12.6/publication",)] * 3)
+
+    def test_failed_or_timed_out_attempt_is_not_treated_as_public(self):
+        with patch.object(packages, "registry", return_value={"state": "failed", "attemptId": "original"}):
+            with self.assertRaisesRegex(ValueError, "original"):
+                packages.wait_for_publication("scoped-name", "2026.12.6")
+        with patch.object(packages, "registry", return_value={"state": "pending"}):
+            with self.assertRaises(TimeoutError):
+                packages.wait_for_publication("scoped-name", "2026.12.6", timeout=0)
