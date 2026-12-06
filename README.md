@@ -329,6 +329,8 @@ Open the Ace Data Cloud plugin catalog in Kimi Code:
 
 Select a service, review its source and permissions, then confirm the installation. Each plugin uses its own setup instructions. [Kimi Code plugin guide](https://github.com/MoonshotAI/kimi-code/blob/main/docs/en/customization/plugins.md#custom-marketplace-json)
 
+For Suno installation, three example commands, and API key setup, see the [native Suno plugin](platforms/kimi/suno/).
+
 ### OpenAI Codex
 
 [Native Codex plugins for Veo, Google Search, Seedream, and Wan](platforms/codex/README.md) can be installed individually from the author catalog.

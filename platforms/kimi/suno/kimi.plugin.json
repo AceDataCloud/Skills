@@ -1,0 +1,37 @@
+{
+  "name": "suno-by-ace",
+  "version": "0.1.1",
+  "description": "Create Suno songs or instrumentals and retrieve finished audio by task ID.",
+  "keywords": ["suno", "music", "songwriting", "instrumental", "音乐"],
+  "author": {"name": "Ace Data Cloud", "email": "dev@acedata.cloud"},
+  "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/suno",
+  "license": "MIT",
+  "commands": "./commands/",
+  "skills": "./skills/",
+  "mcpServers": {
+    "suno": {
+      "transport": "http",
+      "url": "https://suno.mcp.acedata.cloud/mcp",
+      "bearerTokenEnvVar": "ACEDATACLOUD_API_TOKEN",
+      "enabledTools": [
+        "suno_list_models",
+        "suno_list_actions",
+        "suno_generate_music",
+        "suno_generate_custom_music",
+        "suno_get_task"
+      ]
+    }
+  },
+  "interface": {
+    "displayName": "Suno",
+    "shortDescription": "Generate songs from a prompt or your own lyrics.",
+    "longDescription": "Create songs and instrumentals, then retrieve the finished audio with the original task ID. Music generation is billed to your Ace Data Cloud account.",
+    "developerName": "Ace Data Cloud",
+    "websiteURL": "https://platform.acedata.cloud/services/suno?utm_source=kimi_code&utm_medium=referral&utm_campaign=evergreen",
+    "defaultLocale": "en-US",
+    "locales": "./locales/",
+    "mcpOverrides": {
+      "suno": {"displayName": "Suno", "description": "Music generation and task lookup", "iconUrl": "https://cdn.acedata.cloud/l3ffw7.jpg"}
+    }
+  }
+}
