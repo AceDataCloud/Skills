@@ -142,8 +142,7 @@ export function adaptParameters(service, params, endpoint) {
       p.content = content;
     }
     for (const k of helpers) delete p[k];
-    if (p.frames !== undefined && p.duration !== undefined)
-      throw new Error("Use frames or duration, not both.");
+    if (p.frames !== undefined) delete p.duration;
   }
   return p;
 }

@@ -21,11 +21,11 @@ npx --yes skills@1.7.2 list
 
 ## 2. 注册、登录和复制 Token
 
-打开 [Ace Data Cloud → 我的应用](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)，先注册/登录。进入 **General application（通用应用）**；没有则初始化通用应用。核对 **Seedance** 的权限、余额和当前价。复制卡片上的 Key，或 **Manage Keys → Create** 创建单独 Key，例如 `skills.sh Seedance`。按需设置过期时间和用量限制；启用 Allowed APIs 时至少放行 `/seedance/videos`、`/seedance/tasks`，高级动作另查 SKILL.md。
+打开 [Ace Data Cloud → 我的应用](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)，先注册/登录。进入 **General application（通用应用）**；没有则初始化通用应用。核对 **Seedance** 的权限、余额和当前价，点击下图标记 **1** 的 **API KEY** 复制按钮。只复制完整 Key 值，不加 `Bearer ` 或遮挡字符；不能用 `platform-...` 管理 Token 代替服务 API Key。
 
-![复制Key与管理密钥](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
+![通用应用 API KEY 复制按钮，标记 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-上图来自既有 [SunoDify 教程的脱敏 Ace 控制台截图](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md)，2026-10-18 核验；不是 Seedance 在 skills.sh 跑通的截图。只复制完整 Token 字符串，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。
+[详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create) · [当前 Seedance 价格](https://platform.acedata.cloud/services/seedance?tab=pricing) · [API 指南（简体中文）](https://platform.acedata.cloud/documents/seedance-videos-integration)
 
 ## 3. Key 放在哪里
 
@@ -39,29 +39,45 @@ export ACEDATACLOUD_API_TOKEN="your_api_key_here"
 
 ## 4. 首次提交与结果
 
-先读 [SKILL.md](SKILL.md) 的精确请求参数，要求助手用 **Seedance by Ace Data Cloud** 和 `doubao-seedance-2-0-260128` 准备一条请求，核当前费用后才确认向 `/seedance/videos` 提交。异步返回时保存 task ID，只向 `/seedance/tasks` 查询同一任务，直到成功/失败终态；不要重发生成来查看进度。结果字段按 SKILL.md 读取：Wait for the terminal `succeeded` result and use its returned video URL.
+先读 [SKILL.md](SKILL.md) 的精确请求参数，要求助手用 **Seedance by Ace Data Cloud** 和 `doubao-seedance-2-0-fast-260128` 准备一条请求，核当前费用后才确认向 `/seedance/videos` 提交。异步返回时保存 task ID，只向 `/seedance/tasks` 查询同一任务，直到成功/失败终态；不要重发生成来查看进度。结果字段按 SKILL.md 读取：Wait for the terminal `succeeded` result and use its returned video URL.
 
-下面直接复用本技能 Quick Start 参数。**这是收费提交示例，只能在确认服务、当前价格与具体请求后执行；本教程未执行它：**
+下面复用 [API 指南（简体中文）](https://platform.acedata.cloud/documents/seedance-videos-integration) 的同步请求。**这是收费提交示例，只能在确认服务、当前价格与具体请求后执行；本教程未执行它：**
 
 ```bash
 curl -X POST https://api.acedata.cloud/seedance/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"model": "doubao-seedance-2-0-260128", "content": [{"type": "text", "text": "a dancer performing contemporary ballet in a misty forest"}], "async": true}'
+  -H "Accept: application/json" \
+  -d '{
+    "model": "doubao-seedance-2-0-fast-260128",
+    "content": [{"type": "text", "text": "A white ceramic coffee mug on a glossy marble countertop with soft morning window light. The camera slowly orbits 360 degrees around the mug, steam gently rising."}],
+    "resolution": "720p",
+    "ratio": "16:9",
+    "duration": 5
+  }'
 ```
 
-若返回 task ID，用原 ID 替换 `YOUR_TASK_ID` 后只查询同一任务：
-
-```bash
-curl -X POST https://api.acedata.cloud/seedance/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"YOUR_TASK_ID"}'
+```json
+{
+  "success": true,
+  "task_id": "9777f36b-4f44-47ff-962d-45cd2f7aeaa8",
+  "trace_id": "ce5da2ca-6695-4459-9d2c-2ef9f86db752",
+  "data": {
+    "status": "succeeded",
+    "model": "doubao-seedance-2-0-fast-260128",
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "video_url": "https://cdn.acedata.cloud/assets/examples/seedance/036f24ed-a9b1-49b3-92c4-30049a3bc152-102bf9f98e35.mp4"
+  }
+}
 ```
 
-异步或 pending 要继续同 ID 查询。最终应拿到真实返回的音频/视频/图片 URL；本页不伪造结果或账单。
+这是来源指南的响应节选，不是本教程的实际调用结果。打开你收到的 `data.video_url`，保留顶层 `task_id`。pending 或超时按 SKILL.md 的 **Async recovery** 查询同一 ID，不要重发收费生成。用原 task/request 记录核实唯一账单。
 
-本教程没有实际生成媒体。拿到媒体后，还需用原 task/request 对应记录核实唯一账单，不能把安装或示例当真实调用结果。
+## 可选：独立凭证与权限限制
+
+首次跑通后，如需独立权限、额度或过期时间，可用 **Manage Keys → Create**；参见 [详细密钥指南](https://platform.acedata.cloud/documents/platform-credential-create)。启用 **Allowed APIs** 时放行 `/seedance/videos`、`/seedance/tasks`，高级动作另查 SKILL.md。
 
 ## 常见问题
 

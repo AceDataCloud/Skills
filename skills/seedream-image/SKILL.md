@@ -15,12 +15,50 @@ Use `POST https://api.acedata.cloud/seedream/images`. Authenticate with `Authori
 ## First-time setup
 
 1. Install the official Skill with `clawhub install @acedatacloud/seedream`. Check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check Seedream access, balance, and current pricing. Copy its API key, or select **Manage Keys → Create** for a separate key. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
-3. If you enable **Allowed APIs** restrictions, include `/seedream/images` and `/seedream/tasks`. Advanced workflows below may call additional routes.
-4. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
-5. Follow the **Generate or edit** example below. If this workflow returns a task ID, query that same task until it finishes; do not submit the same billable request again just to check progress.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy its API key using the **API KEY** copy button marked **1** below. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
 
-[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Token details](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md)
+   ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+3. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
+4. Follow the **Generate or edit** example below. If the response is still pending, query that same task until it finishes; do not submit the same billable request again just to check progress.
+
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create) · [Current Seedream pricing](https://platform.acedata.cloud/services/seedream?tab=pricing) · [API guide (简体中文)](https://platform.acedata.cloud/documents/seedream-images-integration)
+
+## Generate or edit
+
+Check Seedream access, balance and current price before this billable synchronous request.
+
+```bash
+curl https://api.acedata.cloud/seedream/images \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{
+    "model": "doubao-seedream-5-0-lite-260128",
+    "prompt": "A single matte blue cube centered on a clean white studio background, neutral lighting"
+  }'
+```
+
+```json
+{
+  "success": true,
+  "task_id": "80ceeed1-17d4-4eb7-82e0-18b34290f36e",
+  "trace_id": "96b7fdc8-0fc8-4e2e-82a9-83c0a82f0a08",
+  "data": [
+    {
+      "prompt": "A single matte blue cube centered on a clean white studio background, neutral lighting",
+      "size": "2048x2048",
+      "image_url": "https://cdn.acedata.cloud/assets/examples/seedream/db93b46e-c302-4676-8a11-63f0ba638a27-1c6f66f6b7e8.jpg"
+    }
+  ]
+}
+```
+
+This is the [public integration guide's response (简体中文)](https://platform.acedata.cloud/documents/seedream-images-integration), not a call run for this Skill. New calls return their own IDs and images. Open `data[].image_url` and persist the files promptly; retain the top-level `task_id` for recovery.
+
+## Optional dedicated credential and restrictions
+
+After the first run, use **Manage Keys → Create** only if a project needs a separate API scope, spending limit or expiry. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create); it is not required to use the General application key. If **Allowed APIs** restrictions are enabled, include `/seedream/images` and `/seedream/tasks`; advanced workflows may need additional routes.
 
 ## Pick the model from the requested capability
 
@@ -33,20 +71,18 @@ Use `POST https://api.acedata.cloud/seedream/images`. Authenticate with `Authori
 
 5.5, 5.0 Flash and 5.0 Pro accept up to 10 references and support `1K`, `1.5K` and `2K`. Use 5.0 Lite for grouped generation. Its supported presets are `2K`, `3K` and `4K`. Seedream 4.5 and 4.0 remain available for compatibility.
 
-## Generate or edit
+## Related image sets and editing
 
-```bash
-curl https://api.acedata.cloud/seedream/images \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "model": "doubao-seedream-5-0-lite-260128",
-    "prompt": "a four-panel storyboard of a courier crossing a rainy neon city",
-    "size": "2K",
-    "sequential_image_generation": "auto",
-    "sequential_image_generation_options": {"max_images": 4},
-    "watermark": false
-  }'
+```json
+POST /seedream/images
+{
+  "model": "doubao-seedream-5-0-lite-260128",
+  "prompt": "a four-panel storyboard of a courier crossing a rainy neon city",
+  "size": "2K",
+  "sequential_image_generation": "auto",
+  "sequential_image_generation_options": {"max_images": 4},
+  "watermark": false
+}
 ```
 
 For editing, add `image` as one URL/Base64 string or an array. `response_format` is `url` or `b64_json`; 5.5 and 5.0 Pro/Flash/Lite support `output_format` as `jpeg` or `png`. Explicit dimensions use `WIDTHxHEIGHT` and must satisfy the selected model's pixel and aspect-ratio limits.
@@ -96,14 +132,9 @@ The response contains one base image (`z_index: 0`) and the generated transparen
 
 ## Async tasks
 
-Generation can take time. Prefer `"async": true`; the response returns `task_id`. Poll using:
+Generation can take time. For asynchronous submission (`"async": true`), save the returned top-level `task_id`. Query `POST /seedream/tasks` with `{"action":"retrieve","id":"<task_id from above>"}` and the same Bearer token. Missing or empty `finished_at` means pending; query that same ID until it finishes, then inspect `response.success` and successful `response.data[].image_url` or per-item errors. Never submit generation again to check progress.
 
-```json
-POST /seedream/tasks
-{"action": "retrieve", "id": "<task_id>"}
-```
-
-Follow [async task polling](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md). Use `callback_url` only when a real public webhook exists. Do not use a health endpoint as a fake callback.
+Follow [async task polling](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md); use the synchronous example above for a worked request/result pair. Use `callback_url` only when a real public webhook exists. Do not use a health endpoint as a fake callback.
 
 ## Streaming
 
@@ -126,5 +157,8 @@ MCP image tools are asynchronous, so use REST or CLI for real-time streaming.
 - URL results expire; persist files promptly.
 - Lite `data[]` may mix successful images and per-item `error` objects. Count only successful images.
 - The base and each layer count as outputs. 5.5 charges for each reference image and each output by its pixel tier. 5.0 Flash charges a flat rate per successful output and includes reference images.
+- 5.0 Pro includes the first reference image; each additional reference costs 0.03 Credits once per request, not per output. Ordinary successful outputs cost 0.51 Credits at the low pixel tier or 1.02 Credits at the high tier; decomposition uses half the corresponding output rate (0.255 / 0.51 Credits). One low-tier output with 1, 2 or 7 references therefore estimates 0.51, 0.54 or 0.69 Credits.
+- Pro decomposition estimates allow up to 17 outputs including the base. Lite/4.5/4.0 grouped estimates use the requested `sequential_image_generation_options.max_images`, limited by input references plus outputs ≤15. A requested maximum is not the successful output count.
+- Settle by actual successful outputs and their actual pixel tiers; apply reference fees only once under the selected model's rules. Do not multiply reference fees by group/layer output count.
 - Preserve `z_index`, bounding boxes, item errors, `tools`, and `usage`; do not flatten the response to a URL list.
 - Never estimate final billed cost from requested size alone. Use the returned `cost`/usage and the live pricing page: https://platform.acedata.cloud/services/seedream?tab=pricing.

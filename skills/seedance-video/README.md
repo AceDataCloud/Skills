@@ -25,12 +25,11 @@ Actual account-Skill page captured on 2026-10-17, showing the same installation 
 
 1. Open [Ace Data Cloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen); register and sign in if needed.
 2. Open **General application**. If absent, choose **Initialize General Application**. Check **Seedance** access, current balance and price before submitting anything.
-3. Copy the key on the application card, or open **Manage Keys → Create** to create a separate key such as `skills.sh Seedance`. Set expiry and API/usage limits as needed. If **Allowed APIs** is enabled, include `/seedance/videos` and `/seedance/tasks`. Other actions in SKILL.md may need extra routes.
-4. Copy only the key value. Do not include `Bearer ` or screenshot redaction characters. A `platform-...` management token is not the service key.
+3. Use the **API KEY** copy button marked **1** below. Copy only the key value without `Bearer ` or redaction characters. A `platform-...` management token is not the service key.
 
-![Copy API key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
+![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-This is a redacted **Ace console** screenshot from the [Suno Dify guide](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md), checked on 2026-10-18. It illustrates the shared key controls, not a Seedance run in skills.sh. Use your own name. Menu labels may change.
+[Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create) · [Current Seedance pricing](https://platform.acedata.cloud/services/seedance?tab=pricing) · [API guide (简体中文)](https://platform.acedata.cloud/documents/seedance-videos-integration)
 
 ## 3. Put the key in the assistant's execution environment
 
@@ -44,31 +43,47 @@ For an already running IDE, restart it from the configured environment or use th
 
 ## 4. Submit once and inspect the result
 
-Read [SKILL.md](SKILL.md) and its exact request shape first. Ask your assistant to use **Seedance by Ace Data Cloud**, inspect the current price, and prepare a single video request using `doubao-seedance-2-0-260128`. Approve the intended cost before it submits `/seedance/videos`. Installation and a prepared request do not prove that generation ran.
+Read [SKILL.md](SKILL.md) and its exact request shape first. Ask your assistant to use **Seedance by Ace Data Cloud**, inspect the current price, and prepare a single video request using `doubao-seedance-2-0-fast-260128`. Approve the intended cost before it submits `/seedance/videos`. Installation and a prepared request do not prove that generation ran.
 
 Run the existing Quick Start only after the key and intended cost are correct. For an asynchronous response, save its task ID and query **that same ID** at `/seedance/tasks`. Do not resubmit generation to check progress. Wait for the terminal `succeeded` result and use its returned video URL.
 
-Example request copied from this Skill's current Quick Start. **Billable: run only after confirming the service, price and intended request.** It has not been executed for this guide:
+Synchronous Quick Start from the [API guide (简体中文)](https://platform.acedata.cloud/documents/seedance-videos-integration). **Billable: run only after confirming the service, price and intended request.** It has not been executed for this guide:
 
 ```bash
 curl -X POST https://api.acedata.cloud/seedance/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"model": "doubao-seedance-2-0-260128", "content": [{"type": "text", "text": "a dancer performing contemporary ballet in a misty forest"}], "async": true}'
+  -H "Accept: application/json" \
+  -d '{
+    "model": "doubao-seedance-2-0-fast-260128",
+    "content": [{"type": "text", "text": "A white ceramic coffee mug on a glossy marble countertop with soft morning window light. The camera slowly orbits 360 degrees around the mug, steam gently rising."}],
+    "resolution": "720p",
+    "ratio": "16:9",
+    "duration": 5
+  }'
 ```
 
-If the response returns a task ID, query that ID with the following command; replace `YOUR_TASK_ID` with the existing ID.
-
-```bash
-curl -X POST https://api.acedata.cloud/seedance/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"YOUR_TASK_ID"}'
+```json
+{
+  "success": true,
+  "task_id": "9777f36b-4f44-47ff-962d-45cd2f7aeaa8",
+  "trace_id": "ce5da2ca-6695-4459-9d2c-2ef9f86db752",
+  "data": {
+    "status": "succeeded",
+    "model": "doubao-seedance-2-0-fast-260128",
+    "duration": 5,
+    "resolution": "720p",
+    "ratio": "16:9",
+    "video_url": "https://cdn.acedata.cloud/assets/examples/seedance/036f24ed-a9b1-49b3-92c4-30049a3bc152-102bf9f98e35.mp4"
+  }
+}
 ```
 
-The expected output is an actual returned audio/video/image URL after terminal success, not a URL copied from this guide. Keep the same task ID while pending.
+This is a source-guide response excerpt, not proof of a run here. Open your returned `data.video_url` and retain the top-level `task_id`. For pending results or timeouts, follow **Async recovery** in SKILL.md with that same ID, not another generation request. Check the original request/task history for one intended charge.
 
-Use the exact task response fields and terminal states in SKILL.md. A URL in this guide would be illustrative; no media generation was performed for this tutorial. Check the request/task history for one intended charge; a completed media link alone does not prove the final bill.
+## Optional dedicated credential and restrictions
+
+After the first run, use **Manage Keys → Create** only if a separate scope, spending limit or expiry is needed; follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create). With **Allowed APIs**, include `/seedance/videos` and `/seedance/tasks`; advanced actions may need other routes.
 
 ## Troubleshooting
 

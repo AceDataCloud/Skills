@@ -19,7 +19,7 @@ AceDataCloud exposes the following documented chat surfaces:
 | `POST /openai/chat/completions` (public alias `/v1/chat/completions`) | OpenAI-compatible stateless chat completions |
 | `POST /openai/responses` (public alias `/v1/responses`) | OpenAI-compatible responses API |
 | `POST /kimi/chat/completions` (public alias `/v1/chat/completions`) | Kimi Chat Completions with model-specific reasoning controls |
-| `POST /v1/chat/completions` (alias `/claude/chat/completions`) | Claude Chat Completions, including Opus 5.5 |
+| `POST /v1/chat/completions` (alias `/claude/chat/completions`) | Claude Chat Completions, including Sonnet 5.5 and Opus 5.5 |
 | `POST /gemini/chat/completions` (public alias `/v1/chat/completions`) | Gemini Chat Completions, including Gemini 4 Argon |
 | `POST /v1/messages` (alias `/claude/messages`) | Native Claude Messages and published compatible models in Messages format |
 | `POST /v1/messages/count_tokens` (alias `/claude/messages/count_tokens`) | Count input tokens for the selected published Messages model without generating output |
@@ -122,7 +122,17 @@ To select `gpt-5.6-sol-fast`, send that exact public model ID on Chat Completion
 
 `claude-fable-5-2` is available on Claude Messages, Chat Completions, and `/aichat2/conversations`. Use that exact public ID; Fable 5.1 and Fable 5 remain separate models. Prefer Messages for native thinking and tool blocks. Adaptive thinking stays enabled; omit `temperature`, `top_p`, and `top_k`. Use Messages `tool_choice: {"type":"auto"}` or Chat `tool_choice: "auto"`; do not force `any` or a named tool. On Messages, adjust reasoning effort with `output_config.effort` and budget `max_tokens` for both thinking and final text. Responses and Count Tokens are not available for this model, even though shared settlement rules exist; read final `usage` from the generation response instead of substituting another model's token count. At the current maximum package rate, standard input/output costs are 40% of Anthropic standard API prices (60% lower); consult the live pricing page for the selected package.
 
-`claude-opus-5-5` is available on Claude Chat Completions (`POST /v1/chat/completions`) and native Messages (`POST /v1/messages`). Messages remains the recommended route for complete thinking blocks and native tool semantics. Ordinary and streaming Chat Completions are supported, but Chat replies do not return native thinking blocks. For Chat Completions, use `n=1`, omit non-default `temperature` and `top_p`, and use `tool_choice: "auto"` rather than forcing a tool. `claude-sonnet-5-5` remains a Messages model. Check the current public model list and account access before using another route; cross-protocol pricing rules do not establish identical feature support.
+`claude-opus-5-5` is available on Claude Chat Completions (`POST /v1/chat/completions`) and native Messages (`POST /v1/messages`). Messages remains the recommended route for complete thinking blocks and native tool semantics. Ordinary and streaming Chat Completions are supported, but Chat replies do not return native thinking blocks. For Chat Completions, use `n=1`, omit non-default `temperature` and `top_p`, and use `tool_choice: "auto"` rather than forcing a tool. Check the current public model list and account access before using another route; cross-protocol pricing rules do not establish identical feature support.
+
+`claude-sonnet-5-5` is also published on Claude Chat Completions (`POST /v1/chat/completions`, alias `/claude/chat/completions`) as well as native Messages and Count Tokens. For an OpenAI-compatible client, use Base URL `https://api.acedata.cloud/v1`, the same Ace service Bearer token, and that exact public model ID. Send `model` and `messages`; read text from `choices[].message.content` and retain actual `usage`. For streaming, set `stream:true` and read `choices[].delta.content`. Use Messages for native thinking blocks, signatures and tool semantics; use its top-level `system` and required `max_tokens` rather than sending Chat fields to Messages. Check [current Claude pricing](https://platform.acedata.cloud/services/claude?tab=pricing), account access and **Allowed APIs** before submitting. See the [Claude Chat Completions guide (简体中文)](https://platform.acedata.cloud/documents/claude-chat-completions).
+
+```json
+POST /v1/chat/completions
+{
+  "model": "claude-sonnet-5-5",
+  "messages": [{"role": "user", "content": "Review this implementation plan."}]
+}
+```
 
 `/aichat2/conversations` also accepts `model_group` values
 `chatgpt`, `claude`, `gemini`, `grok`, `kimi`, `glm`, `mimo`, and `deepseek`.

@@ -136,6 +136,53 @@ try {
   assert.deepEqual(requests.slice(3, 5).map(({ body }) => body.id), [taskId, taskId]);
   assert.deepEqual(requests[5].body, { action: "retrieve_batch", ids: [taskId] });
 
+  if (service === "seedance") {
+    assert.equal(Object.hasOwn(requests[0].body, "resolution"), false);
+    assert.equal(Object.hasOwn(requests[0].body, "generate_audio"), false);
+    for (const model of [
+      "doubao-seedance-1-0-pro-250528",
+      "doubao-seedance-1-0-pro-fast-251015",
+      "doubao-seedance-1-0-lite-t2v-250428",
+      "doubao-seedance-1-5-pro-251215",
+    ]) {
+      replies.push({ task_id: taskId });
+      await call(action, { model, content: [{ type: "text", text: prompt }] });
+      const body = requests.at(-1).body;
+      assert.equal(body.model, model);
+      assert.equal(Object.hasOwn(body, "resolution"), false);
+      assert.equal(Object.hasOwn(body, "generate_audio"), false);
+    }
+    replies.push({ task_id: taskId });
+    await call(action, {
+      model: "doubao-seedance-1-5-pro-251215",
+      content: [{ type: "text", text: prompt }],
+      resolution: "480p",
+      generate_audio: false,
+    });
+    assert.equal(requests.at(-1).body.resolution, "480p");
+    assert.equal(requests.at(-1).body.generate_audio, false);
+    replies.push({ task_id: taskId });
+    await call(action, {
+      model: "doubao-seedance-1-5-pro-251215",
+      content: [{ type: "text", text: prompt }],
+      generate_audio: true,
+      duration: 4,
+    });
+    assert.equal(requests.at(-1).body.generate_audio, true);
+    assert.equal(requests.at(-1).body.duration, 4);
+    for (const frames of [29, 121, 289]) {
+      replies.push({ task_id: taskId });
+      await call(action, {
+        model: "doubao-seedance-1-0-pro-250528",
+        content: [{ type: "text", text: prompt }],
+        frames,
+        duration: 5,
+      });
+      assert.equal(requests.at(-1).body.frames, frames);
+      assert.equal(Object.hasOwn(requests.at(-1).body, "duration"), false);
+    }
+  }
+
   if (service === "grok") {
     const choices = [{ message: { role: "assistant", content: "Hello" } }];
     const messages = [{ role: "user", content: "Say hello" }];
