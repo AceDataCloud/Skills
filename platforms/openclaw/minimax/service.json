@@ -1,0 +1,23 @@
+{
+  "skill": "minimax-video",
+  "runtime": "native",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "Generate video": "ace_service_minimax_generate_video",
+    "List existing tasks": "ace_service_minimax_list_tasks",
+    "Delete a confirmed task": "ace_service_minimax_delete_task",
+    "Retrieve original task": "ace_service_minimax_task_retrieve",
+    "Retrieve original tasks in a batch": "ace_service_minimax_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

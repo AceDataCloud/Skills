@@ -1,0 +1,57 @@
+{
+  "name": "@acedatacloud/kling-openclaw",
+  "description": "Generate Kling videos and use motion, lip sync and commercial media tools through Ace Data Cloud.",
+  "keywords": [
+    "openclaw-plugin",
+    "kling",
+    "kling video",
+    "image-to-video",
+    "motion control",
+    "acedatacloud"
+  ],
+  "license": "MIT",
+  "author": "Ace Data Cloud <dev@acedata.cloud>",
+  "type": "module",
+  "homepage": "https://clawhub.ai/acedatacloud/plugins/kling-openclaw",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AceDataCloud/Skills.git",
+    "directory": "platforms/openclaw/kling"
+  },
+  "bugs": "https://github.com/AceDataCloud/Skills/issues",
+  "engines": {
+    "node": ">=24.16.0 <25 || >=26.1.0"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.6.8"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.js"
+    ],
+    "install": {
+      "clawhubSpec": "@acedatacloud/kling-openclaw",
+      "npmSpec": "@acedatacloud/kling-openclaw",
+      "defaultChoice": "clawhub",
+      "minHostVersion": ">=2026.6.8"
+    },
+    "compat": {
+      "pluginApi": ">=2026.6.8"
+    },
+    "build": {
+      "openclawVersion": "2026.9.8",
+      "pluginSdkVersion": "2026.9.8",
+      "bundledDist": false
+    },
+    "release": {
+      "publishToClawHub": true,
+      "publishToNpm": false
+    }
+  }
+}

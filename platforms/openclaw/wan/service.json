@@ -1,0 +1,22 @@
+{
+  "skill": "wan-video",
+  "runtime": "native",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "Generate video": "ace_service_wan_generate_video",
+    "Generate with Wan 3.0": "ace_service_wan3_generate",
+    "Retrieve original task": "ace_service_wan_task_retrieve",
+    "Retrieve original tasks in a batch": "ace_service_wan_tasks_retrieve_batch"
+  },
+  "example": {
+    "binding": "Retrieve original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

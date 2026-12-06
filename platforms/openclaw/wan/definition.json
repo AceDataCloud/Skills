@@ -1,0 +1,15 @@
+{
+  "service": "wan",
+  "label": "Wan",
+  "id": "ace-wan",
+  "packageName": "@acedatacloud/wan-openclaw",
+  "envVar": "ACEDATA_WAN_API_KEY",
+  "kind": "video",
+  "model": "wan3.0-video",
+  "action": "wan_generate_video",
+  "searchTerms": [
+    "wan video",
+    "wan 3.0",
+    "video"
+  ]
+}
