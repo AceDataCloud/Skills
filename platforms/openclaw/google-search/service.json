@@ -13,5 +13,8 @@
     "arguments": {
       "query": "OpenClaw plugin documentation"
     }
-  }
+  },
+  "usage": [
+    "Use `openclaw config set tools.web.search.provider ace-serp` to select Google Search for OpenClaw’s native `web_search` tool."
+  ]
 }
