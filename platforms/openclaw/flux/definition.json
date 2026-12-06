@@ -1,7 +1,7 @@
 {
   "service": "flux",
   "version": "0.1.0",
-  "label": "FLUX",
+  "label": "Flux",
   "id": "ace-flux",
   "packageName": "@acedatacloud/flux-openclaw",
   "envVar": "ACEDATA_FLUX_API_KEY",

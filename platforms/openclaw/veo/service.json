@@ -16,11 +16,13 @@
     "Retrieve original tasks in a batch": "ace_service_veo_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve original task",
+    "binding": "Generate video",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "veo31-fast",
+      "action": "text2video",
+      "prompt": "A small sailboat crosses a calm lake. Static wide shot.",
+      "aspect_ratio": "16:9"
     }
   },
-  "publish": false
+  "service_id": "73cd74ba-a1bd-4a12-8df6-11d64c38df14"
 }

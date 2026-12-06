@@ -1,7 +1,7 @@
 {
   "id": "ace-flux",
-  "name": "FLUX by Ace Data Cloud",
-  "description": "FLUX by Ace Data Cloud: native image and video generation and 5 optional service tools for OpenClaw.",
+  "name": "Flux",
+  "description": "Generate and edit Flux images or generate FLUX 3 videos through Ace Data Cloud.",
   "categories": [
     "media"
   ],
@@ -27,10 +27,10 @@
       "provider": "ace-flux",
       "method": "api-key",
       "choiceId": "ace-flux-api-key",
-      "choiceLabel": "FLUX by Ace Data Cloud",
+      "choiceLabel": "Flux",
       "groupId": "ace-flux",
-      "groupLabel": "FLUX by Ace Data Cloud",
-      "groupHint": "FLUX image",
+      "groupLabel": "Flux",
+      "groupHint": "Flux image",
       "onboardingScopes": [
         "image-generation"
       ],
