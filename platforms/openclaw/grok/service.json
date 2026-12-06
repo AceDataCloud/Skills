@@ -13,11 +13,14 @@
     "Retrieve original tasks in a batch": "ace_service_grok_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve original task",
+    "binding": "Generate video",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "grok-imagine-video-1.5-fast:reverse",
+      "prompt": "A small sailboat crosses a calm lake. Static wide shot.",
+      "duration": 6,
+      "resolution": "480p",
+      "aspect_ratio": "16:9"
     }
   },
-  "publish": false
+  "service_id": "cbfe0ade-0b4e-4c42-83f4-3e2d5b429545"
 }

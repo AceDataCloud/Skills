@@ -10,7 +10,7 @@ Each service has one directory under `platforms/openclaw/`. Its `service.json` p
 | `platforms/openclaw/native-runtime/**` | Migrated services using the Provider-compatible runtime |
 | Another service's guide | Its registered OpenClaw package, if present |
 
-The 14 focus services are enabled for ClawHub. Set `publish: false` in a retired service’s `service.json` to exclude it from PR, push, dispatch and scheduled publication.
+The 17 focus services are enabled for ClawHub. Set `publish: false` in a retired service’s `service.json` to exclude it from PR, push, dispatch and scheduled publication.
 
 The packer stages the guide, its local files, declared shared references, native tool names, credential binding, licenses and product icon in a temporary directory. The repository holds one editable service guide. A service can have a different Skill slug, package name and OpenClaw ID.
 

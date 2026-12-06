@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/flux-openclaw",
-  "description": "FLUX by Ace Data Cloud: native image and video generation and 5 optional service tools for OpenClaw.",
+  "description": "Generate and edit Flux images or generate FLUX 3 videos through Ace Data Cloud.",
   "keywords": [
     "openclaw-plugin",
     "flux",

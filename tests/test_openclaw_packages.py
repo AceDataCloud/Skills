@@ -79,7 +79,8 @@ class OpenClawPackagesTest(unittest.TestCase):
 
     def test_focus_and_marketplace_quickstarts(self):
         expected = {"suno", "acemusic", "fish-audio", "gpt-image", "nano-banana", "midjourney",
-                    "seedream", "qwen-image", "google-search", "happyhorse", "seedance", "wan", "kling", "minimax"}
+                    "seedream", "qwen-image", "google-search", "happyhorse", "seedance", "wan", "kling", "minimax",
+                    "flux", "veo", "grok"}
         self.assertEqual(set(packages.services()), expected)
         for service in expected:
             with self.subTest(service=service), tempfile.TemporaryDirectory() as temp:

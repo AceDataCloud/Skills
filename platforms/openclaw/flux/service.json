@@ -15,11 +15,13 @@
     "Retrieve a batch of original tasks": "ace_service_flux_tasks_retrieve_batch"
   },
   "example": {
-    "binding": "Retrieve the original task",
+    "binding": "Generate an image",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "flux-dev",
+      "prompt": "A small sailboat on a calm lake, watercolor illustration.",
+      "size": "1024x1024",
+      "count": 1
     }
   },
-  "publish": false
+  "service_id": "e8ebe055-429a-48e9-9d34-5089eae5fd89"
 }
