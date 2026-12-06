@@ -1,0 +1,121 @@
+name: Package Suno for Kimi Code
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &inputs
+      - 'platforms/kimi/suno/**'
+      - 'platforms/kimi/package_suno.py'
+      - 'platforms/kimi/check_suno_install.py'
+      - 'skills/suno-music/**'
+      - 'LICENSE'
+      - '.github/workflows/kimi-suno.yml'
+  push:
+    branches: [main]
+    paths: *inputs
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+      revision: ${{ steps.package.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Build from the shared Skill
+        id: package
+        run: |
+          version=$(jq -r .version platforms/kimi/suno/kimi.plugin.json)
+          revision=$(git rev-list -1 --first-parent HEAD -- platforms/kimi/suno platforms/kimi/{package_suno,check_suno_install}.py skills/suno-music LICENSE .github/workflows/kimi-suno.yml)
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            date_prefix=$(date -u -d "@$(git show -s --format=%ct "$revision")" +%Y.%-m%d)
+            version="$date_prefix.$(git rev-list --count --first-parent "$revision")"
+          fi
+          python3 platforms/kimi/package_suno.py build "$RUNNER_TEMP/suno.zip" --version "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
+      - name: Test fresh install, upgrade and integrity with the official Kimi CLI
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 -o kimi.tgz 'https://github.com/MoonshotAI/kimi-code/releases/download/%40moonshot-ai/kimi-code%402.9.0/kimi-code-linux-x64.tar.gz'
+          echo 'ceded3b294c2a7a7d2ae5d18e09020925286e96b3debb4ab3e70618261e10d92  kimi.tgz' | sha256sum --check
+          tar xzf kimi.tgz kimi
+          curl -fsSL --retry 3 -o previous.zip https://github.com/AceDataCloud/SunoKimiCode/releases/download/v0.1.0/SunoKimiCode-0.1.0.zip
+          python3 "$GITHUB_WORKSPACE/platforms/kimi/check_suno_install.py" ./kimi previous.zip suno.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kimi-suno
+          path: ${{ runner.temp }}/suno.zip
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: kimi-suno-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Check for a newer Suno revision
+        id: current
+        env:
+          REVISION: ${{ needs.verify.outputs.revision }}
+        run: |
+          latest=$(git rev-list -1 --first-parent HEAD -- platforms/kimi/suno platforms/kimi/{package_suno,check_suno_install}.py skills/suno-music LICENSE .github/workflows/kimi-suno.yml)
+          if [[ "$latest" == "$REVISION" ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/download-artifact@v4
+        if: steps.current.outputs.publish == 'true'
+        with:
+          name: kimi-suno
+          path: ${{ runner.temp }}/package
+      - name: Publish the exact tested ZIP and verify its public download
+        if: steps.current.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          REVISION: ${{ needs.verify.outputs.revision }}
+        run: |
+          tag="kimi-suno-v$VERSION"
+          file="$RUNNER_TEMP/package/suno.zip"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$REVISION" --draft --latest=false --title "Suno for Kimi Code $VERSION" --notes "Native Suno plugin for Kimi Code. Verified with Kimi Code CLI 2.9.0."
+          fi
+          if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fxq 'suno.zip'; then
+            gh release upload "$tag" "$file"
+          fi
+          gh release download "$tag" --pattern suno.zip --output "$RUNNER_TEMP/verify.zip"
+          cmp "$file" "$RUNNER_TEMP/verify.zip"
+          if [[ "$(gh release view "$tag" --json isDraft --jq .isDraft)" == true ]]; then
+            gh release edit "$tag" --draft=false --latest=false
+          fi
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$tag/suno.zip"
+          curl -fsSL --retry 3 --retry-all-errors "$url" -o "$RUNNER_TEMP/public.zip"
+          cmp "$file" "$RUNNER_TEMP/public.zip"
+          python3 platforms/kimi/package_suno.py catalog "$file" "$url"
+      - name: Propose the verified release in the existing publisher catalog
+        if: steps.current.outputs.publish == 'true'
+        uses: peter-evans/create-pull-request@22a9089034f40e5a961c8808d113e2c98fb63676 # v7
+        with:
+          base: main
+          branch: release/kimi-suno-catalog
+          add-paths: platforms/kimi-code/marketplace.json
+          title: 'Update the Suno release in the Kimi Code publisher catalog'
+          commit-message: 'Update the verified Suno ZIP in the Kimi Code catalog'
+          body: 'Promote the tested Suno ZIP to the Ace publisher catalog. The release workflow verified the SHA-256 against the public download.'

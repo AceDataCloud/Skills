@@ -1,0 +1,11 @@
+{
+  "displayName": "Suno",
+  "shortDescription": "用提示词或自己的歌词创作歌曲和纯音乐。",
+  "longDescription": "生成歌曲或纯音乐，用原任务 ID 查询进度并取回音频。音乐生成费用由你的 Ace Data Cloud 账户承担。",
+  "mcpOverrides": {
+    "suno": {"displayName": "Suno", "description": "生成音乐、查询任务和获取音频"}
+  },
+  "skillOverrides": {
+    "suno-ace": {"displayName": "Suno 音乐创作", "description": "用提示词或歌词创作音乐，或取回已有任务的音频。"}
+  }
+}
