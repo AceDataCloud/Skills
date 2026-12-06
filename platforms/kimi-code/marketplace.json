@@ -3,45 +3,105 @@
   "plugins": [
     {
       "id": "ace-music-by-ace",
-      "displayName": "ACE Music by Ace Data Cloud",
-      "version": "0.1.1",
-      "source": "https://github.com/AceDataCloud/ACEMusicKimiCode/releases/download/v0.1.1/ACEMusicKimiCode-0.1.1.zip",
-      "sha256sum": "fdd4ff5f3df656b6fd1a47809923eec69acd5b80c2c43a5013c351c49adc1049"
+      "displayName": "ACE Music",
+      "version": "2026.1206.442",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-ace-music-v2026.1206.442/ace-music.zip",
+      "sha256sum": "25098b49e985365baca9888968f09e986109453ac4f8ee85ac51b182224ca286",
+      "description": "Create ACE Music songs and lyrics, upload reference audio, cover one owned track, blend two, and retrieve the original task.",
+      "iconUrl": "https://cdn.acedata.cloud/acemusic-icon-52deddfc87b9.png",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/ace-music",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "ACE Music",
+          "shortDescription": "用文字或歌词创作音乐，翻唱或混合授权音轨。",
+          "cliDescription": "用文字或歌词创作音乐，翻唱或混合授权音轨。",
+          "longDescription": "用文字或歌词创作音乐，翻唱或混合授权音轨。"
+        }
+      }
     },
     {
       "id": "gpt-image-by-ace",
-      "displayName": "GPT Image by Ace Data Cloud",
-      "version": "0.1.0",
-      "source": "https://github.com/AceDataCloud/GPTImageKimiCode/releases/download/v0.1.0/GPTImageKimiCode-0.1.0.zip",
-      "sha256sum": "ae5252c588246ed27dbbf8d4cfc24e914bf6e48a554c2ab5b6a82e2683396347"
+      "displayName": "GPT Image",
+      "version": "2026.1206.442",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-gpt-image-v2026.1206.442/gpt-image.zip",
+      "sha256sum": "164bad43df6a2e03e1e0f165dcfbb2e2688cf59272e2b4e2b56438276c951ef3",
+      "description": "GPT Image creation, editing and same-task results through the dedicated five-tool Ace Data Cloud profile.",
+      "iconUrl": "https://cdn.acedata.cloud/7dljuv.png",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/gpt-image",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "GPT Image",
+          "shortDescription": "通过提示或参考图片生成和编辑图像，并查询原任务。",
+          "cliDescription": "通过提示或参考图片生成和编辑图像，并查询原任务。",
+          "longDescription": "通过提示或参考图片生成和编辑图像，并查询原任务。"
+        }
+      }
     },
     {
       "id": "happyhorse-by-ace",
-      "displayName": "HappyHorse by Ace Data Cloud",
-      "version": "0.1.0",
-      "source": "https://github.com/AceDataCloud/HappyHorseKimiCode/releases/download/v0.1.0/HappyHorseKimiCode-0.1.0.zip",
-      "sha256sum": "df2b77b4fd1ba04af076997d75523a979f5919acad9a9b65bc6b73c8c429bd86"
+      "displayName": "HappyHorse",
+      "version": "2026.1206.442",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-happyhorse-v2026.1206.442/happyhorse.zip",
+      "sha256sum": "d5b248cc470d67f0f59120cd731c86d28f56270b1a0025985984cf66e7d116d3",
+      "description": "HappyHorse video generation and same-task results in Kimi Code, provided by Ace Data Cloud.",
+      "iconUrl": "https://cdn.acedata.cloud/e58fce2811.jpg",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/happyhorse",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "HappyHorse",
+          "shortDescription": "从文字、图片或参考素材生成视频，并查询原任务。",
+          "cliDescription": "从文字、图片或参考素材生成视频，并查询原任务。",
+          "longDescription": "从文字、图片或参考素材生成视频，并查询原任务。"
+        }
+      }
     },
     {
       "id": "nano-banana-by-ace",
-      "displayName": "Nano Banana by Ace Data Cloud",
-      "version": "0.1.0",
-      "source": "https://github.com/AceDataCloud/NanoBananaKimiCode/releases/download/v0.1.0/NanoBananaKimiCode-0.1.0.zip",
-      "sha256sum": "4e5fc4ef163c2876ef13d9c304e4bc891e4d564eb67cf15fd2c61f9caf079469"
+      "displayName": "Nano Banana",
+      "version": "2026.1206.442",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-nano-banana-v2026.1206.442/nano-banana.zip",
+      "sha256sum": "5f048b8f4d5baf2c9210efa3ec45bec6c810bea51fb4d20fc37db10bcd46a843",
+      "description": "Nano Banana image generation and same-task results in Kimi Code, provided by Ace Data Cloud.",
+      "iconUrl": "https://cdn.acedata.cloud/859plc.jpg",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/nano-banana",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Nano Banana",
+          "shortDescription": "用提示词或参考图生成、编辑图片，并查询原任务。",
+          "cliDescription": "用提示词或参考图生成、编辑图片，并查询原任务。",
+          "longDescription": "用提示词或参考图生成、编辑图片，并查询原任务。"
+        }
+      }
     },
     {
       "id": "seedance-by-ace",
-      "displayName": "Seedance by Ace Data Cloud",
-      "version": "0.1.0",
-      "source": "https://github.com/AceDataCloud/SeedanceKimiCode/releases/download/v0.1.0/SeedanceKimiCode-0.1.0.zip",
-      "sha256sum": "81aa29003dc4a21fe3569610f36d10a2f320757ceae6d9ff328838beb87ecf82"
+      "displayName": "Seedance",
+      "version": "2026.1206.442",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-seedance-v2026.1206.442/seedance.zip",
+      "sha256sum": "a987ad21ced88009dd38b71848ffce9def4ddb2094426d748cf962d1cec4ad7a",
+      "description": "Seedance video generation and same-task results in Kimi Code, provided by Ace Data Cloud.",
+      "iconUrl": "https://cdn.acedata.cloud/9q90dl.png",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/seedance",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Seedance",
+          "shortDescription": "从文字或图片生成视频，并取回原任务成片。",
+          "cliDescription": "从文字或图片生成视频，并取回原任务成片。",
+          "longDescription": "从文字或图片生成视频，并取回原任务成片。"
+        }
+      }
     },
     {
       "id": "suno-by-ace",
       "displayName": "Suno",
-      "version": "2026.1206.440",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-suno-v2026.1206.440/suno.zip",
-      "sha256sum": "fe101974cb61a7ce3118f3499dcd702d217d6cc79101febf437569c9dcab970d",
+      "version": "2026.1206.442",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-suno-v2026.1206.442/suno.zip",
+      "sha256sum": "21a4ad26be750dcb6a4232db54f516cc1919547aae624015777f8334b5997c98",
       "description": "Create Suno songs or instrumentals and retrieve finished audio by task ID.",
       "iconUrl": "https://cdn.acedata.cloud/l3ffw7.jpg",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/suno",
@@ -57,43 +117,87 @@
     },
     {
       "id": "veo-by-ace",
-      "displayName": "Veo by Ace Data Cloud",
-      "version": "0.1.0",
+      "displayName": "Veo",
+      "version": "2026.1206.442",
       "description": "Create Veo videos from text or frames and retrieve the original task.",
-      "source": "https://github.com/AceDataCloud/VeoKimiCode/releases/download/v0.1.0/VeoKimiCode-0.1.0.zip",
-      "sha256sum": "5c510eee30739426056b1e482ac3f0232f464ad4bf3d5711c21e41678788c011"
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-veo-v2026.1206.442/veo.zip",
+      "sha256sum": "0a6d74d36927a95e08503219e7e47e1f9efcd7a66984f1fbe46db92143b899e3",
+      "iconUrl": "https://cdn.acedata.cloud/8nxyy9.jpg",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/veo",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Veo",
+          "shortDescription": "用文字或图片生成 Veo 视频，并查询原任务。",
+          "cliDescription": "用文字或图片生成 Veo 视频，并查询原任务。",
+          "longDescription": "用文字或图片生成 Veo 视频，并查询原任务。"
+        }
+      }
     },
     {
       "id": "google-search-by-ace",
-      "displayName": "Google Search by Ace Data Cloud",
-      "version": "0.1.0",
+      "displayName": "Google Search",
+      "version": "2026.1206.442",
       "description": "Search Google for web results with source URLs and snippets.",
-      "source": "https://github.com/AceDataCloud/GoogleSearchKimiCode/releases/download/v0.1.0/GoogleSearchKimiCode-0.1.0.zip",
-      "sha256sum": "7ae0ad7ed26a9e97e95f24fbcf0e0a906c6146078bed7fe4eba10c691288cb3d"
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-google-search-v2026.1206.442/google-search.zip",
+      "sha256sum": "cb4e1d96282b7454f632388cbdd99500c3aeec61bfae7df0db5d36490546361c",
+      "iconUrl": "https://cdn.acedata.cloud/27e11e555d.png",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/google-search",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Google Search",
+          "shortDescription": "搜索 Google 并返回网页摘要和来源链接。",
+          "cliDescription": "搜索 Google 并返回网页摘要和来源链接。",
+          "longDescription": "搜索 Google 并返回网页摘要和来源链接。"
+        }
+      }
     },
     {
       "id": "seedream-by-ace",
-      "displayName": "Seedream by Ace Data Cloud",
-      "version": "0.1.0",
+      "displayName": "Seedream",
+      "version": "2026.1206.442",
       "description": "Generate or edit Seedream images, decompose layers, and retrieve the original task.",
-      "source": "https://github.com/AceDataCloud/SeedreamKimiCode/releases/download/v0.1.0/SeedreamKimiCode-0.1.0.zip",
-      "sha256sum": "7bcef04dd40a092dd53e443d792b28c0e4b3222db87a57a3cc6e34198e7a927f"
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-seedream-v2026.1206.442/seedream.zip",
+      "sha256sum": "534add5a776112ccc64ddb367f38ed9c634909511743491780c89e55353b112d",
+      "iconUrl": "https://cdn.acedata.cloud/9egrbn.png",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/seedream",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Seedream",
+          "shortDescription": "生成或编辑图片、拆分图层，并查询原任务。",
+          "cliDescription": "生成或编辑图片、拆分图层，并查询原任务。",
+          "longDescription": "生成或编辑图片、拆分图层，并查询原任务。"
+        }
+      }
     },
     {
       "id": "wan-by-ace",
-      "displayName": "Wan by Ace Data Cloud",
-      "version": "0.1.0",
+      "displayName": "Wan",
+      "version": "2026.1206.442",
       "description": "Generate Wan videos with text, frames, or references and retrieve the original task.",
-      "source": "https://github.com/AceDataCloud/WanKimiCode/releases/download/v0.1.0/WanKimiCode-0.1.0.zip",
-      "sha256sum": "36a206bf4f1a682e601f4baa0231982d744f0a16e36da3c51cd996d69c4e7428"
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-wan-v2026.1206.442/wan.zip",
+      "sha256sum": "a8f04b5055f304cf5ff4ec68697b37bb16ce564e241dd54826270164abfa4b7f",
+      "iconUrl": "https://cdn.acedata.cloud/a033884259.png",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/wan",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Wan",
+          "shortDescription": "用提示词、关键帧或参考素材生成视频，并查询原任务。",
+          "cliDescription": "用提示词、关键帧或参考素材生成视频，并查询原任务。",
+          "longDescription": "用提示词、关键帧或参考素材生成视频，并查询原任务。"
+        }
+      }
     },
     {
       "id": "face-transform-by-ace",
       "displayName": "Face Transform",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Analyze facial landmarks and apply portrait edits to image URLs.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-face-transform-v2026.1206.440/face-transform.zip",
-      "sha256sum": "8b337199bc52ed37abab7aaee8a31c2eb326d35da8dd7bfb8330052d6dc6ac83",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-face-transform-v2026.1206.442/face-transform.zip",
+      "sha256sum": "136956203ba5ce43b1e412edc39d6e9b8266a8fb46d4e319a1b24e2ecc0684f0",
       "iconUrl": "https://raw.githubusercontent.com/AceDataCloud/FaceDify/31449b5de789362d392b7529bd573e26c31dff9b/_assets/icon.svg",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/face-transform",
       "locale": {
@@ -109,10 +213,10 @@
     {
       "id": "fish-audio-by-ace",
       "displayName": "Fish Audio",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Synthesize speech from text using a Fish Audio voice and retrieve the audio.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-fish-audio-v2026.1206.440/fish-audio.zip",
-      "sha256sum": "fd8305d164f0e9e68394cc480f415d99dcfaea4da0e0c4ecf28e1137aae6037f",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-fish-audio-v2026.1206.442/fish-audio.zip",
+      "sha256sum": "69615527496a7b1104a4c23754a5e7adb1c4c7a6682d2a522c1645d073353791",
       "iconUrl": "https://cdn.acedata.cloud/e40fccc727.png",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/fish-audio",
       "locale": {
@@ -128,10 +232,10 @@
     {
       "id": "flux-by-ace",
       "displayName": "Flux",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Generate and edit Flux images, or create FLUX videos.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-flux-v2026.1206.440/flux.zip",
-      "sha256sum": "9da1af842395bbf5c3c6d830a273fb328ae5d181c36d58b6e747f63abc8a2f29",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-flux-v2026.1206.442/flux.zip",
+      "sha256sum": "da1d64ac5233e9d997145a1e6c345bac4e86ff5401ce6d76a7c55fb9c3b48d66",
       "iconUrl": "https://cdn.acedata.cloud/ogm2oa.png",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/flux",
       "locale": {
@@ -147,10 +251,10 @@
     {
       "id": "grok-video-by-ace",
       "displayName": "Grok Video",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Generate Grok videos from text or a reference image.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-grok-video-v2026.1206.440/grok-video.zip",
-      "sha256sum": "34e9e3e6a9ebd2473e1a79715575d96dc984946210ce83050d60390ef5520721",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-grok-video-v2026.1206.442/grok-video.zip",
+      "sha256sum": "789168dc5463c8aff64fb66d167a7781c8d68dde682d0e22dc109a99c2a76e36",
       "iconUrl": "https://cdn.acedata.cloud/p1ge98.png",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/grok-video",
       "locale": {
@@ -166,10 +270,10 @@
     {
       "id": "kling-by-ace",
       "displayName": "Kling",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Generate Kling videos and work with reference images, motion, storyboards or lip sync.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-kling-v2026.1206.440/kling.zip",
-      "sha256sum": "ee991b07a5339ba5f77c2f027ae4b7662b94e3c94ecd84dfc02c827df4a4182f",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-kling-v2026.1206.442/kling.zip",
+      "sha256sum": "db00fa1555815f9e65bf8769e1566d277df215f87e8bd34e6ce3f08ccbbd7320",
       "iconUrl": "https://cdn.acedata.cloud/qpbbbb.jpg",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/kling",
       "locale": {
@@ -185,10 +289,10 @@
     {
       "id": "midjourney-by-ace",
       "displayName": "Midjourney",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Imagine, describe, edit and transform Midjourney images or animate them into videos.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-midjourney-v2026.1206.440/midjourney.zip",
-      "sha256sum": "bd9d954b8a308c7d8f46701a0033af0b804d8016faf5802a2a1a15688d32baf3",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-midjourney-v2026.1206.442/midjourney.zip",
+      "sha256sum": "760e78317d6037ae2aa4f0c51d0fe8bc5115e7eefea5ca9fd2d66166d5d5f89e",
       "iconUrl": "https://cdn.acedata.cloud/wto43b.png",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/midjourney",
       "locale": {
@@ -204,10 +308,10 @@
     {
       "id": "minimax-by-ace",
       "displayName": "MiniMax",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Generate MiniMax videos from prompts, images or audio references.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-minimax-v2026.1206.440/minimax.zip",
-      "sha256sum": "6fa9e28c864a6785c79edb82b716b03e6e7fd09e82c9b163ed093a74e87deeb9",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-minimax-v2026.1206.442/minimax.zip",
+      "sha256sum": "de4b3297e76fabf582462f6abd0bfbea766936e2d88a889c136f350e063ac1e7",
       "iconUrl": "https://cdn.acedata.cloud/2440b75bb8.png",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/minimax",
       "locale": {
@@ -223,10 +327,10 @@
     {
       "id": "qwen-image-by-ace",
       "displayName": "Qwen Image",
-      "version": "2026.1206.440",
+      "version": "2026.1206.442",
       "description": "Generate Qwen images or edit one or more reference images.",
-      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-qwen-image-v2026.1206.440/qwen-image.zip",
-      "sha256sum": "9f74f04037415c6f0fc8e7ba2baefde6336f41fa281f75a0c457b645f34762fa",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-qwen-image-v2026.1206.442/qwen-image.zip",
+      "sha256sum": "c16f7b52b2113ed4966dd0794f55da08e70bdf178c84111f4dfeedeff6900275",
       "iconUrl": "https://cdn.acedata.cloud/eff9c34a52.png",
       "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/qwen-image",
       "locale": {
