@@ -1,0 +1,76 @@
+name: OpenClaw services
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Preview the ClawHub upload without publishing
+        type: boolean
+        default: false
+  schedule:
+    # Reconcile edits deferred after a same-day release, and interrupted runs.
+    - cron: '17 1 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  select:
+    if: github.event_name != 'schedule' && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: plan
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            packages=$(python3 platforms/openclaw/packages.py plan)
+          else
+            packages=$(python3 platforms/openclaw/packages.py plan --preview --base "$BASE")
+          fi
+          echo "packages=$packages" >> "$GITHUB_OUTPUT"
+
+  dispatch:
+    needs: select
+    if: always() && (github.event_name == 'schedule' || (github.event_name == 'push' && needs.select.result == 'success' && needs.select.outputs.packages != '[]'))
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start a trusted publishing run on the current main revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run openclaw.yml --repo "$GITHUB_REPOSITORY" --ref main
+
+  service:
+    needs: select
+    if: github.event_name != 'push' && needs.select.outputs.packages != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.select.outputs.packages) }}
+    concurrency:
+      group: openclaw-${{ github.event_name }}-${{ github.ref }}-${{ matrix.service }}
+      cancel-in-progress: false
+    uses: ./.github/workflows/openclaw-service.yml
+    with:
+      service: ${{ matrix.service }}
+      package: ${{ matrix.package }}
+      version: ${{ matrix.version }}
+      digest: ${{ matrix.digest }}
+      live: ${{ github.event_name == 'workflow_dispatch' && !inputs.dry_run }}
+    permissions:
+      actions: read
+      contents: read
+      id-token: write

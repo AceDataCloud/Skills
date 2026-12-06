@@ -1,0 +1,17 @@
+{
+  "skill": "suno-music",
+  "shared": [
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "generate": "ace_service_suno_generate_audios",
+    "retrieve": "ace_service_suno_task_retrieve"
+  },
+  "example": {
+    "binding": "retrieve",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}
