@@ -84,7 +84,8 @@ jobs:
       source_commit: ${{ github.sha }}
       source_path: platforms/openclaw/${{ inputs.service }}
       dry_run: ${{ !inputs.live }}
-      wait_for_publication: true
+      # Submit with OIDC once. The verify job follows the public version receipt.
+      wait_for_publication: false
       inspector_artifact_name: inspect-${{ inputs.service }}
       publish_json_artifact_name: receipt-${{ inputs.service }}
 
@@ -92,6 +93,7 @@ jobs:
     needs: [build, submit]
     if: inputs.live
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -105,5 +107,5 @@ jobs:
           SHA256: ${{ needs.build.outputs.sha256 }}
           DIGEST: ${{ inputs.digest }}
         run: |
-          result=$(python3 platforms/openclaw/packages.py verify "$PKG" "$VERSION" "$SHA256" "$GITHUB_SHA" "platforms/openclaw/$SERVICE")
+          result=$(python3 platforms/openclaw/packages.py verify "$PKG" "$VERSION" "$SHA256" "$GITHUB_SHA" "platforms/openclaw/$SERVICE" --wait)
           test "$(jq -r .contentSha256 <<<"$result")" = "$DIGEST"

@@ -12,7 +12,8 @@ import stat
 import sys
 import tarfile
 import tempfile
-from urllib.error import HTTPError
+import time
+from urllib.error import HTTPError, URLError
 from urllib.parse import quote
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo
@@ -125,6 +126,35 @@ def registry(path):
         raise
 
 
+def wait_for_publication(encoded, version, timeout=1800):
+    """Read the exact release receipt without minting another publish token."""
+    path = f"{encoded}/versions/{quote(version, safe='')}/publication"
+    deadline = time.monotonic() + timeout
+    last_status = None
+    while True:
+        try:
+            receipt = registry(path) or {}
+            state = receipt.get("state", "absent")
+            if state == "published":
+                return
+            if state not in {"pending", "absent"}:
+                raise ValueError(f"ClawHub publication {state}: {receipt}")
+            status = (state, receipt.get("stage"), receipt.get("attemptId"))
+        except HTTPError as exc:
+            if exc.code != 429 and not 500 <= exc.code < 600:
+                raise
+            status = (f"HTTP {exc.code}",)
+        except (URLError, TimeoutError) as exc:
+            status = (str(exc),)
+        if status != last_status:
+            print(f"ClawHub {path}: {status}", file=sys.stderr)
+            last_status = status
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError(f"Timed out waiting for {path}: {status}")
+        time.sleep(min(15, remaining))
+
+
 def decide(latest, published_digest, digest, today):
     if digest == published_digest:
         return "current"
@@ -231,6 +261,7 @@ def main():
     v.add_argument("sha256")
     v.add_argument("commit")
     v.add_argument("path")
+    v.add_argument("--wait", action="store_true", help="Wait for public availability before verifying the artifact")
     args = parser.parse_args()
     if args.command == "plan":
         changed = None
@@ -246,6 +277,8 @@ def main():
         value = build(args.service, args.version, args.output)
     else:
         encoded = quote(args.package, safe="")
+        if args.wait:
+            wait_for_publication(encoded, args.version)
         release = registry(f"{encoded}/versions/{quote(args.version, safe='')}")["version"]
         source = release["verification"]
         if (source["sourceRepo"], source["sourceCommit"], source["sourcePath"]) != (REPO, args.commit, args.path):
