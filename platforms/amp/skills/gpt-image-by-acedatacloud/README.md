@@ -25,9 +25,7 @@ For a reviewed local checkout: `amp skill add ./platforms/amp/skills/gpt-image-b
 
 ![Ace Applications: copy a redacted key or open Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![Ace Applications: create a dedicated API key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
-These are real, redacted Ace console screenshots reused from the Dify guide at source revision `8d3d035`; checked 2026-10-18. The screenshot's example key name is not an Amp setting.
+This is a real, redacted Ace console screenshot reused from the Dify guide at source revision `8d3d035`; checked 2026-10-18. The screenshot's example key name is not an Amp setting.
 
 ## 3. Put the key in Amp's process environment
 

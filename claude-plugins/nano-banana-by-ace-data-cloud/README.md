@@ -27,9 +27,7 @@ The public `main` marketplace contains these plugins at version 0.1.0. On 2026-1
 
 ![Redacted Ace application API key and Manage Keys controls](assets/get-api-key-en.png)
 
-![Ace Create New Credential controls; the source image uses the example name Dify tutorial](assets/create-api-key-en.png)
-
-Both are existing redacted Ace UI tutorial images from [SunoDify commit 8d3d035](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial), reused and visually checked on 2026-10-18. Capture date is not established. The example name **Dify tutorial** is in the original image; enter **Nano Banana Claude Code** here. Copy only the raw token, without `Bearer `, spaces or quotes. A `platform-...` management token, an Anthropic token or the model vendor's key is not an Ace service token.
+This redacted Ace UI image is from [SunoDify commit 8d3d035](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial), reused and visually checked on 2026-10-18. Capture date is not established. Enter **Nano Banana Claude Code** here. Copy only the raw token, without `Bearer `, spaces or quotes. A `platform-...` management token, an Anthropic token or the model vendor's key is not an Ace service token.
 
 ## 3. Paste it in Claude Code
 

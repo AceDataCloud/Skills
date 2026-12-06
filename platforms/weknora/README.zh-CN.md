@@ -61,8 +61,6 @@ WeKnora 提供[手动添加 MCP 连接](https://weknora.weixin.qq.com/docs/03-fe
 
 ![真实 Ace 控制台：复制 Key 或打开 Manage Keys](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![真实 Ace 控制台：创建专用 Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
 以上真实控制台图片复用固定提交的 SunoDify 教程（来源见 URL；2026-10-18 复核），只证明 Key 获取位置，不是未发布预设的界面图。下方 WeKnora 操作与结果图保留 2026-10-12 的历史测试日期。
 
 ## 2. 导入 Suno MCP 服务

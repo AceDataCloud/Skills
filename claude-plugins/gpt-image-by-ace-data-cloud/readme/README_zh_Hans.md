@@ -27,9 +27,7 @@
 
 ![通用应用复制 Key 与管理密钥入口，真实信息已遮盖](../assets/get-api-key-en.png)
 
-![创建密钥的真实原图，图中旧示例名为 Dify tutorial](../assets/create-api-key-en.png)
-
-两图来自 [SunoDify 固定版本](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial)，2026-10-18 下载并目视核对，拍摄日期未知。旧图中的 **Dify tutorial** 只是原例子，请为此插件填写 **GPT Image Claude Code**。复制 Token 本身，不加 `Bearer `、空格或引号；`platform-...` 管理 Token、Anthropic 或模型厂商的 Key 都不能代替 Ace 服务 Key。
+上图来自 [SunoDify 固定版本](https://github.com/AceDataCloud/SunoDify/tree/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial)，2026-10-18 下载并目视核对，拍摄日期未知。复制 Token 本身，不加 `Bearer `、空格或引号；`platform-...` 管理 Token、Anthropic 或模型厂商的 Key 都不能代替 Ace 服务 Key。
 
 ## 3. 在插件原生配置中粘贴
 

@@ -14,13 +14,6 @@
       "date": "original capture date not specified; checked 2026-10-18",
       "type": "real_redacted_console_screenshot",
       "limits": "Shared Ace key screen, not this host generation proof."
-    },
-    {
-      "source_url": "https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png",
-      "official_page_url": "https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md",
-      "date": "original capture date not specified; checked 2026-10-18",
-      "type": "real_redacted_console_screenshot",
-      "limits": "Dify tutorial field is illustrative; no actual key appears."
     }
   ]
 }

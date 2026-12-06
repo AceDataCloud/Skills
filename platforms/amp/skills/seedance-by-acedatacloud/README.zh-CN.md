@@ -21,8 +21,6 @@ amp skill add AceDataCloud/Skills/platforms/amp/skills/seedance-by-acedatacloud
 
 ![真实脱敏控制台：复制Key或管理Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
 
-![真实脱敏控制台：创建专用Key](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png)
-
 以上复用 Dify 教程的 Ace 控制台真图（源修订 `8d3d035`，2026-10-18 核）；图中示例名称并非 Amp 配置项。
 
 ## 3. 在启动 Amp 的环境设置 Key

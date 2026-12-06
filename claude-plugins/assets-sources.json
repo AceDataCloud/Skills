@@ -9,13 +9,6 @@
       "limits": "not a Claude plugin configuration dialog"
     },
     {
-      "file": "create-api-key-en.png",
-      "source_url": "https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/create-api-key-en.png",
-      "kind": "redacted real Ace UI screenshot",
-      "capture_date": "unknown",
-      "limits": "original example name Dify tutorial; docs explicitly ask user to use service Claude Code"
-    },
-    {
       "file": "claude-custom-connector-historical.png",
       "source_url": "https://cdn.acedata.cloud/753f0a4d86.png",
       "kind": "historical real Claude custom connector screenshot",

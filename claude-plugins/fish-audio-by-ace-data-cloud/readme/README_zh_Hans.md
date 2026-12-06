@@ -11,7 +11,7 @@
 /plugin install fish-audio-by-ace-data-cloud@acedatacloud-skills
 ```
 
-打开 [Ace Data Cloud 应用](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)，为通用应用创建有 Fish Audio 使用权限的专用令牌。[应用位置](../assets/get-api-key-en.png) · [创建密钥](../assets/create-api-key-en.png)。在 Claude Code 的 **/plugin → Installed → fish-audio-by-ace-data-cloud → Configure options** 中，将原始令牌填进 **Ace Data Cloud API Token**。插件会向 `https://fish.mcp.acedata.cloud/mcp` 发送 Bearer 凭据。
+打开 [Ace Data Cloud 应用](https://platform.acedata.cloud/console/applications?utm_source=github&utm_medium=referral&utm_campaign=evergreen)，为通用应用创建有 Fish Audio 使用权限的专用令牌。[应用位置](../assets/get-api-key-en.png)。在 Claude Code 的 **/plugin → Installed → fish-audio-by-ace-data-cloud → Configure options** 中，将原始令牌填进 **Ace Data Cloud API Token**。插件会向 `https://fish.mcp.acedata.cloud/mcp` 发送 Bearer 凭据。
 
 ## 使用
 
