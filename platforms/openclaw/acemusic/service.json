@@ -11,10 +11,11 @@
     "retrieve the original task": "ace_service_acemusic_task_retrieve"
   },
   "example": {
-    "binding": "retrieve the original task",
+    "binding": "generate with supplied lyrics",
     "arguments": {
-      "task_id": "<existing-task-id>",
-      "wait_seconds": 0
+      "title": "The Road Home",
+      "lyric": "[Verse]\nThe evening lights are calling\n[Chorus]\nEvery road leads me home",
+      "style": "Warm acoustic folk, gentle vocals"
     }
   },
   "usage": [

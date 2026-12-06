@@ -27,6 +27,7 @@ const responses = [
     { id: "ok", state: "succeeded", audio_url: delivered, image_url: "https://example.test/cover.png" },
     { id: "failed", state: "failed", audio_url: "https://example.test/failed.mp3" },
   ] } },
+  { task_id: "original-custom-task", state: "accepted" },
 ];
 globalThis.fetch = async (url, request) => {
   assert.equal(new URL(url).origin, "https://api.acedata.cloud");
@@ -55,4 +56,11 @@ assert.deepEqual(requests.map(({ path }) => path), ["/acemusic/audios", "/acemus
 assert.equal(requests[0].body.prompt, "folk");
 assert.equal(requests[0].body.async, true);
 assert.deepEqual(requests.slice(1).map(({ body }) => body), Array(3).fill({ action: "retrieve", id }));
-console.log("ACE Music passed native validation and original-task partial delivery fixtures.");
+const custom = tools.get("ace_service_acemusic_generate_custom_music");
+const supplied = { title: "The Road Home", lyric: "[Verse]\nThe lights are calling", style: "Acoustic folk" };
+const customResult = await custom.execute("custom", supplied);
+assert.equal(customResult.details.task_id, "original-custom-task");
+assert.deepEqual(requests[4], { path: "/acemusic/audios", body: {
+  ...supplied, model: "acemusic-v1.1", action: "generate", custom: true, async: true,
+} });
+console.log("ACE Music passed native validation, original-task partial delivery and exact custom lyrics fixtures.");
