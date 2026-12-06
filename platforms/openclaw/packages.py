@@ -236,7 +236,7 @@ def registry(path):
                 raise
 
 
-def wait_for_publication(encoded, version, timeout=1800):
+def wait_for_publication(encoded, version, timeout=90 * 60):
     """Read the exact release receipt without minting another publish token."""
     path = f"{encoded}/versions/{quote(version, safe='')}/publication"
     deadline = time.monotonic() + timeout
