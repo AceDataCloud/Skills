@@ -56,7 +56,33 @@ def stage(service, directory):
     if list(source.rglob("SKILL.md")):
         raise ValueError("Edit the canonical Skill instead of adding a second source")
     shutil.copytree(source, directory, ignore=shutil.ignore_patterns("service.json", "node_modules", "__pycache__"))
-    shutil.copytree(PLATFORM / "runtime", directory / "runtime")
+    runtime = config.get("runtime")
+    if runtime not in (None, "native"):
+        raise ValueError(f"Unknown OpenClaw runtime for {service}: {runtime}")
+    runtime_dir = directory / "runtime"
+    if runtime == "native":
+        contract = read_json(source / "contract.json")
+        definition = read_json(source / "definition.json")
+        if (contract["id"], definition["service"], definition["id"], definition["packageName"]) != (
+            service, service, name, pkg["name"]
+        ):
+            raise ValueError(f"Native service identity mismatch for {service}")
+        shutil.copytree(PLATFORM / "native-runtime", runtime_dir,
+                        ignore=shutil.ignore_patterns("search") if definition["kind"] != "search" else None)
+        (runtime_dir / "services/catalog.js").write_text(
+            'import service from "../../contract.json" with { type: "json" };\n'
+            'export const SERVICES = [service];\n'
+            'export function serviceById(id) {\n'
+            '  if (id !== service.id) throw new Error("Unknown service: " + id);\n'
+            '  return service;\n'
+            '}\n'
+        )
+        (runtime_dir / "service-plugins/definitions.js").write_text(
+            'import definition from "../../definition.json" with { type: "json" };\n'
+            'export const SERVICE_PLUGINS = [definition];\n'
+        )
+    else:
+        shutil.copytree(PLATFORM / "runtime", runtime_dir)
     entry = directory / "index.js"
     entry.write_text(entry.read_text().replace('from "../runtime/', 'from "./runtime/'))
     shutil.copyfile(PLATFORM / "runtime/LICENSE", directory / "LICENSE")
@@ -69,16 +95,24 @@ def stage(service, directory):
     original = contained(ROOT / "skills", config["skill"])
     skill_dir = directory / "skills" / name
     shutil.copytree(original, skill_dir, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-    for reference in config.get("shared", []):
+    shared = config.get("shared", [])
+    for reference in shared:
         src = contained(ROOT / "skills/_shared", reference)
         dst = directory / "skills/_shared" / reference
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dst)
-        for doc in skill_dir.rglob("*.md"):
-            public = f"https://github.com/{REPO}/blob/main/skills/_shared/{reference}"
+    if shared:
+        pattern = re.compile(rf"https://github\.com/{REPO}/blob/(?:main|[a-f0-9]{{40}})/skills/_shared/"
+                             r"([^\s)#\"'<>]+)")
+        for doc in (directory / "skills").rglob("*.md"):
             body = doc.read_text()
-            if public in body:
-                doc.write_text(body.replace(public, os.path.relpath(dst, doc.parent)))
+            rewritten = pattern.sub(
+                lambda match: os.path.relpath(directory / "skills/_shared" / match[1], doc.parent)
+                if match[1] in shared else match[0],
+                body,
+            )
+            if rewritten != body:
+                doc.write_text(rewritten)
     guide = skill_dir / "SKILL.md"
     front, body = guide.read_text().removeprefix("---\n").split("\n---\n", 1)
     front, count = re.subn(r"(?m)^name: .+$", f"name: {name}", front)
@@ -172,7 +206,8 @@ def plan(preview=False, changed=None):
     for service in services():
         if changed is not None:
             config = read_json(PLATFORM / service / "service.json")
-            inputs = [f"platforms/openclaw/{service}", "platforms/openclaw/runtime",
+            runtime_dir = "native-runtime" if config.get("runtime") == "native" else "runtime"
+            inputs = [f"platforms/openclaw/{service}", f"platforms/openclaw/{runtime_dir}", "platforms/openclaw/runtime/LICENSE",
                       f"skills/{config['skill']}", f"platforms/openclaw/tests/{service}.mjs", "LICENSE",
                       *(f"skills/_shared/{item}" for item in config.get("shared", []))]
             if not any(path == item or path.startswith(item + "/") for path in changed for item in inputs):
