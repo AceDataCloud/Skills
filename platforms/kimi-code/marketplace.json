@@ -38,10 +38,22 @@
     },
     {
       "id": "suno-by-ace",
-      "displayName": "Suno by Ace Data Cloud",
-      "version": "0.1.0",
-      "source": "https://github.com/AceDataCloud/SunoKimiCode/releases/download/v0.1.0/SunoKimiCode-0.1.0.zip",
-      "sha256sum": "32b90b53241c3768fb7b39f273bc42268cc8f16336612351d595b3e6d3e0826d"
+      "displayName": "Suno",
+      "version": "2026.1206.437",
+      "source": "https://github.com/AceDataCloud/Skills/releases/download/kimi-suno-v2026.1206.437/suno.zip",
+      "sha256sum": "4553604f7f4a46b4240643f606d02b9eb97e156aa5e247f8b1942ba8f94d34cd",
+      "description": "Create Suno songs or instrumentals and retrieve finished audio by task ID.",
+      "iconUrl": "https://cdn.acedata.cloud/l3ffw7.jpg",
+      "homepage": "https://github.com/AceDataCloud/Skills/tree/main/platforms/kimi/suno",
+      "locale": {
+        "defaultLocale": "en-US",
+        "zh-CN": {
+          "displayName": "Suno",
+          "shortDescription": "用提示词或自己的歌词创作歌曲和纯音乐。",
+          "cliDescription": "用提示词或自己的歌词创作歌曲和纯音乐。",
+          "longDescription": "生成歌曲或纯音乐，用原任务 ID 查询进度并取回音频。音乐生成费用由你的 Ace Data Cloud 账户承担。"
+        }
+      }
     },
     {
       "id": "veo-by-ace",
