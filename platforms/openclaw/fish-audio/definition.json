@@ -1,0 +1,16 @@
+{
+  "service": "fish-audio",
+  "label": "Fish Audio",
+  "id": "ace-fish-audio",
+  "packageName": "@acedatacloud/fish-audio-openclaw",
+  "envVar": "ACEDATA_FISH_AUDIO_API_KEY",
+  "kind": "speech",
+  "model": "s2-pro",
+  "action": "fish_generate_audio",
+  "searchTerms": [
+    "fish audio",
+    "fish tts",
+    "text to speech",
+    "voice"
+  ]
+}

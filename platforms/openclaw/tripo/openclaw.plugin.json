@@ -1,0 +1,105 @@
+{
+  "id": "ace-tripo",
+  "name": "Tripo 3D by Ace Data Cloud",
+  "description": "Tripo 3D by Ace Data Cloud: 9 optional 3D model tools for OpenClaw.",
+  "categories": [
+    "media"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "tools": [
+      "ace_service_tripo_generate",
+      "ace_service_tripo_import",
+      "ace_service_tripo_texture",
+      "ace_service_tripo_convert",
+      "ace_service_tripo_rig_check",
+      "ace_service_tripo_rig",
+      "ace_service_tripo_retarget",
+      "ace_service_tripo_retrieve",
+      "ace_service_tripo_retrieve_batch"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Tripo 3D",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_TRIPO_API_KEY."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_tripo_generate": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_import": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_texture": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_convert": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_rig_check": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_rig": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_retarget": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_tripo_retrieve": {
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_tripo_retrieve_batch": {
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "runtime": "native",
+  "skill": "google-search",
+  "shared": [
+    "authentication.md",
+    "mcp-servers.md"
+  ],
+  "tools": {
+    "search Google": "ace_service_serp_google"
+  },
+  "example": {
+    "binding": "search Google",
+    "arguments": {
+      "query": "OpenClaw plugin documentation"
+    }
+  }
+}

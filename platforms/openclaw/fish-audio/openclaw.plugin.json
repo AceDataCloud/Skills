@@ -1,0 +1,202 @@
+{
+  "id": "ace-fish-audio",
+  "name": "Fish Audio by Ace Data Cloud",
+  "description": "Fish Audio by Ace Data Cloud: native speech generation and 7 optional service tools for OpenClaw.",
+  "categories": [
+    "voice"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "providers": [
+    "ace-fish-audio"
+  ],
+  "setup": {
+    "providers": [
+      {
+        "id": "ace-fish-audio",
+        "envVars": [
+          "ACEDATA_FISH_AUDIO_API_KEY"
+        ]
+      }
+    ]
+  },
+  "providerAuthChoices": [
+    {
+      "provider": "ace-fish-audio",
+      "method": "api-key",
+      "choiceId": "ace-fish-audio-api-key",
+      "choiceLabel": "Fish Audio by Ace Data Cloud",
+      "groupId": "ace-fish-audio",
+      "groupLabel": "Fish Audio by Ace Data Cloud",
+      "groupHint": "Fish Audio speech",
+      "onboardingScopes": [],
+      "optionKey": "fishAudioAceApiKey",
+      "cliFlag": "--fish-audio-ace-api-key",
+      "cliOption": "--fish-audio-ace-api-key <key>",
+      "cliDescription": "Fish Audio Ace Data Cloud API key"
+    }
+  ],
+  "contracts": {
+    "speechProviders": [
+      "ace-fish-audio"
+    ],
+    "tools": [
+      "ace_service_fish_generate_audio",
+      "ace_service_fish_search_voices",
+      "ace_service_fish_get_voice",
+      "ace_service_fish_create_model",
+      "ace_service_fish_create_voice",
+      "ace_service_fish_task_retrieve",
+      "ace_service_fish_tasks_retrieve_batch"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Fish Audio",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_FISH_AUDIO_API_KEY or the ace-fish-audio auth profile."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_fish_generate_audio": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_fish_search_voices": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_fish_get_voice": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_fish_create_model": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_fish_create_voice": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    },
+    "ace_service_fish_task_retrieve": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    },
+    "ace_service_fish_tasks_retrieve_batch": {
+      "authProviders": [
+        "ace-fish-audio"
+      ],
+      "configSignals": [
+        {
+          "rootPath": "plugins.entries.ace-fish-audio.config",
+          "required": [
+            "apiKey"
+          ]
+        }
+      ],
+      "optional": true,
+      "replaySafe": true,
+      "sideEffecting": false
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "ace-shorturl",
+  "name": "Short URL by Ace Data Cloud",
+  "description": "Short URL by Ace Data Cloud: one optional short-link tool for OpenClaw.",
+  "categories": [
+    "web"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "tools": [
+      "ace_service_shorturl_create"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Short URL",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_SHORTURL_API_KEY."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_shorturl_create": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}

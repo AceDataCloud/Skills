@@ -1,0 +1,20 @@
+{
+  "runtime": "native",
+  "skill": "ace-music",
+  "shared": [
+    "authentication.md",
+    "async-tasks.md"
+  ],
+  "tools": {
+    "generate from a prompt": "ace_service_acemusic_generate_music",
+    "generate with supplied lyrics": "ace_service_acemusic_generate_custom_music",
+    "retrieve the original task": "ace_service_acemusic_task_retrieve"
+  },
+  "example": {
+    "binding": "retrieve the original task",
+    "arguments": {
+      "task_id": "<existing-task-id>",
+      "wait_seconds": 0
+    }
+  }
+}

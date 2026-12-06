@@ -1,0 +1,60 @@
+{
+  "id": "ace-serp",
+  "name": "Google Search (SERP) by Ace Data Cloud",
+  "description": "Google Search (SERP) by Ace Data Cloud: native web search and 1 optional service tools for OpenClaw.",
+  "categories": [
+    "web"
+  ],
+  "activation": {
+    "onStartup": false
+  },
+  "enabledByDefault": true,
+  "contracts": {
+    "webSearchProviders": [
+      "ace-serp"
+    ],
+    "tools": [
+      "ace_service_serp_google"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "apiKey": {
+        "type": [
+          "string",
+          "object"
+        ]
+      }
+    }
+  },
+  "configContracts": {
+    "secretInputs": {
+      "paths": [
+        {
+          "path": "apiKey",
+          "expected": "string",
+          "ownerKind": "capability"
+        }
+      ]
+    }
+  },
+  "uiHints": {
+    "apiKey": {
+      "label": "Ace Data Cloud API Token for Google Search (SERP)",
+      "sensitive": true,
+      "help": "Optional service-specific credential; otherwise uses ACEDATA_SERP_API_KEY."
+    }
+  },
+  "toolMetadata": {
+    "ace_service_serp_google": {
+      "optional": true,
+      "replaySafe": false,
+      "sideEffecting": true
+    }
+  },
+  "skills": [
+    "./skills"
+  ]
+}
