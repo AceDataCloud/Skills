@@ -2441,6 +2441,46 @@ class SeedMediaProcedureTests(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
 
+    def test_seedream_55_and_flash_rates_are_model_and_output_scoped(self):
+        text = read_skill("seedream-image").split("## Result and billing safeguards\n", 1)[1]
+        lines = text.splitlines()
+        seedream_55 = next(line for line in lines if line.startswith("- 5.5 generation"))
+        flash = next(line for line in lines if line.startswith("- 5.0 Flash generation"))
+        for requirement in (
+            "generation, editing and decomposition", "0.226 Credits per successful output",
+            "≤2,610,000 actual pixels", "0.400 Credits above that threshold within supported sizes",
+            "Each input reference costs 0.087 Credits once per request, not per output",
+            "same output rates, not Pro's half-rate rule",
+        ):
+            with self.subTest(model="5.5", requirement=requirement):
+                self.assertIn(requirement, seedream_55)
+        for requirement in (
+            "generation, editing and decomposition", "0.209 Credits per successful output",
+            "at every supported size; input references are free",
+            "base image and successful layers use the same flat rate",
+        ):
+            with self.subTest(model="5.0 Flash", requirement=requirement):
+                self.assertIn(requirement, flash)
+        for old_rate in ("0.34 Credits", "0.59 Credits", "0.13 Credits", "0.31 Credits"):
+            self.assertNotIn(old_rate, text)
+
+    def test_seedream_decomposition_estimates_do_not_replace_final_usage(self):
+        text = read_skill("seedream-image").split("## Result and billing safeguards\n", 1)[1]
+        for requirement in (
+            "base and each successful layer count as outputs",
+            "estimate 5.5 against `layer_decomposition_options.max_images`",
+            "2–100, default 30, including the base",
+            "Flash against up to 17 outputs including the base",
+            "output ceilings are estimates, not final billed quantities",
+            "actual successful outputs and their actual pixel tiers",
+            "Do not multiply reference fees by group/layer output count",
+            "Never estimate final billed cost from requested size alone",
+            "returned `cost`/usage and the live pricing page",
+            "https://platform.acedata.cloud/services/seedream?tab=pricing",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, text)
+
     def test_first_generation_requests_have_matching_usable_results(self):
         for path, model, output in (
             ("skills/seedance-video/SKILL.md", "doubao-seedance-2-0-fast-260128", "video_url"),
