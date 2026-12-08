@@ -1,0 +1,150 @@
+{
+  "upstream_repository": "https://github.com/cursor/plugins",
+  "status_as_of": "2026-12-08",
+  "plugins": [
+    {
+      "name": "ACE Music",
+      "id": "ace-music",
+      "canonical_skill": "skills/ace-music/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/1377",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Face Transform",
+      "id": "face-transform",
+      "canonical_skill": "skills/face-transform/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/556",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Fish Audio",
+      "id": "fish",
+      "canonical_skill": "skills/fish-audio/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/550",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Flux",
+      "id": "flux",
+      "canonical_skill": "skills/flux-image/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/558",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Google Search",
+      "id": "google-search",
+      "canonical_skill": "skills/google-search/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/554",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "GPT Image",
+      "id": "gpt-image",
+      "canonical_skill": "skills/gpt-image-2/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/548",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Grok Video",
+      "id": "grok-video",
+      "canonical_skill": "skills/grok-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/555",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "HappyHorse",
+      "id": "happyhorse",
+      "canonical_skill": "skills/happyhorse-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/552",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Kling",
+      "id": "kling",
+      "canonical_skill": "skills/kling-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/561",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Midjourney",
+      "id": "midjourney",
+      "canonical_skill": "skills/midjourney-image/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/557",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "MiniMax",
+      "id": "minimax",
+      "canonical_skill": "skills/minimax-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/559",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Nano Banana",
+      "id": "nano-banana",
+      "canonical_skill": "skills/nano-banana-image/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/562",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Qwen Image",
+      "id": "qwen-image",
+      "canonical_skill": "skills/qwen-image/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/564",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Seedance",
+      "id": "seedance",
+      "canonical_skill": "skills/seedance-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/549",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Seedream",
+      "id": "seedream",
+      "canonical_skill": "skills/seedream-image/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/551",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Suno",
+      "id": "suno",
+      "canonical_skill": "skills/suno-music/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/547",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Veo",
+      "id": "veo",
+      "canonical_skill": "skills/veo-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/553",
+      "status": "open",
+      "upstream_directory": null
+    },
+    {
+      "name": "Wan",
+      "id": "wan",
+      "canonical_skill": "skills/wan-video/SKILL.md",
+      "pull_request": "https://github.com/cursor/plugins/pull/560",
+      "status": "open",
+      "upstream_directory": null
+    }
+  ]
+}

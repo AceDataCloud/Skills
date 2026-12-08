@@ -12,7 +12,7 @@
 
 Compatible with **30+ AI coding agents** via the [agentskills.io](https://agentskills.io/) open standard: Claude Code, GitHub Copilot, Gemini CLI, OpenAI Codex, Cursor, Roo Code, Goose, and more.
 
-[Grok Build plugins](platforms/grok-build/README.md) include per-service MCP connections, installation instructions and individual ZIP releases.
+The [Grok Build plugin index](platforms/grok-build/index.json) links each canonical Skill to its upstream marketplace submission. Record each PR as open, closed or merged. For accepted plugins, set `upstream_directory` to the directory in `cursor/plugins` on its default branch.
 
 ## First run from skills.sh
 
