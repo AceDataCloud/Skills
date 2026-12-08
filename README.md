@@ -12,6 +12,8 @@
 
 Compatible with **30+ AI coding agents** via the [agentskills.io](https://agentskills.io/) open standard: Claude Code, GitHub Copilot, Gemini CLI, OpenAI Codex, Cursor, Roo Code, Goose, and more.
 
+[Grok Build plugins](platforms/grok-build/README.md) include per-service MCP connections, installation instructions and individual ZIP releases.
+
 ## First run from skills.sh
 
 Choose the service you want, then install **that Skill only**. Each integration is maintained by **Ace Data Cloud** and uses your Ace API key; it is not published by the model or service vendor.
