@@ -1,0 +1,102 @@
+{
+  "name": "acedatacloud",
+  "owner": {
+    "name": "Ace Data Cloud",
+    "email": "dev@acedata.cloud"
+  },
+  "metadata": {
+    "description": "Ace Data Cloud service plugins for Grok Build."
+  },
+  "plugins": [
+    {
+      "name": "ace-music",
+      "source": "platforms/grok-build/ace-music",
+      "description": "Create ACE Music songs and lyrics, upload reference audio, cover one owned track, blend two, and retrieve the original task."
+    },
+    {
+      "name": "face-transform",
+      "source": "platforms/grok-build/face-transform",
+      "description": "Analyze and transform faces through Ace Data Cloud."
+    },
+    {
+      "name": "fish-audio-acedatacloud",
+      "source": "platforms/grok-build/fish-audio-acedatacloud",
+      "description": "Generate Fish Audio speech and retrieve the finished audio."
+    },
+    {
+      "name": "flux",
+      "source": "platforms/grok-build/flux",
+      "description": "Generate Flux images and retrieve the finished image."
+    },
+    {
+      "name": "google-search",
+      "source": "platforms/grok-build/google-search",
+      "description": "Search Google web results in Cursor Agent."
+    },
+    {
+      "name": "gpt-image",
+      "source": "platforms/grok-build/gpt-image",
+      "description": "Generate or edit GPT Image pictures with Ace Data Cloud; retrieve completed images using the original task ID."
+    },
+    {
+      "name": "grok-video",
+      "source": "platforms/grok-build/grok-video",
+      "description": "Generate Grok Video clips and retrieve the finished video."
+    },
+    {
+      "name": "happy-horse",
+      "source": "platforms/grok-build/happy-horse",
+      "description": "Generate or edit Happy Horse videos with Ace Data Cloud; retrieve the completed result using the same task ID."
+    },
+    {
+      "name": "kling",
+      "source": "platforms/grok-build/kling",
+      "description": "Generate Kling videos with an Ace Data Cloud application token and retrieve the finished clip."
+    },
+    {
+      "name": "midjourney",
+      "source": "platforms/grok-build/midjourney",
+      "description": "Generate Midjourney images and retrieve the finished image."
+    },
+    {
+      "name": "minimax-h3",
+      "source": "platforms/grok-build/minimax-h3",
+      "description": "Generate MiniMax H3 videos and retrieve the finished clip."
+    },
+    {
+      "name": "nano-banana",
+      "source": "platforms/grok-build/nano-banana",
+      "description": "Generate or edit Nano Banana images with Ace Data Cloud and retrieve completed images by the original task ID."
+    },
+    {
+      "name": "qwen-image",
+      "source": "platforms/grok-build/qwen-image",
+      "description": "Generate or edit Qwen Image pictures through Ace Data Cloud and retrieve completed results."
+    },
+    {
+      "name": "seedance",
+      "source": "platforms/grok-build/seedance",
+      "description": "Generate Seedance text-to-video or image-to-video with Ace Data Cloud and retrieve completed videos by task ID."
+    },
+    {
+      "name": "seedream",
+      "source": "platforms/grok-build/seedream",
+      "description": "Generate Seedream images and retrieve the finished image."
+    },
+    {
+      "name": "suno",
+      "source": "platforms/grok-build/suno",
+      "description": "Generate Suno music and lyrics with Ace Data Cloud; query the original task ID for completed audio."
+    },
+    {
+      "name": "veo",
+      "source": "platforms/grok-build/veo",
+      "description": "Generate Veo videos and retrieve the finished clip."
+    },
+    {
+      "name": "wan",
+      "source": "platforms/grok-build/wan",
+      "description": "Generate Wan videos and retrieve the finished clip."
+    }
+  ]
+}
