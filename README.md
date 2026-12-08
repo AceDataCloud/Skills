@@ -187,7 +187,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | Skill | Description |
 |-------|-------------|
 | [ai-chat](skills/ai-chat/) | Unified LLM gateway — General/Coding Plan key setup for coding clients, Claude Sonnet 5.5/Opus 5.5 Chat Completions, native Claude Messages and compatible Messages models, native Gemini audio analysis with opt-in thinking summaries and Gemini Responses/Messages workflows, OpenAI-compatible chat with public `/v1` aliases, embeddings, stateful conversations with free management and confirmed public snapshot sharing, and searchable, account-bound scheduled agent tasks with timing jitter, automatic trigger probability and selected-account manual runs (50+ models) |
-| [google-search](skills/google-search/) | Search the web, images, news, maps, places, and videos via Google |
+| [google-search](skills/google-search/) | Search the web, images, news, maps, places, and videos via Google, with optional destination-link resolution |
 | [tgstat](skills/tgstat/) | Discover and analyze public Telegram channels/groups using a connected username as the default target |
 | [face-transform](skills/face-transform/) | Face analysis, beautification, age/gender transform, swap, cartoon |
 | [short-url](skills/short-url/) | Create short URLs |
