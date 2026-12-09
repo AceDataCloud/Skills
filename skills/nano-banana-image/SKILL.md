@@ -1,6 +1,6 @@
 ---
 name: nano-banana-image
-description: Nano Banana image by Ace Data Cloud. Generate and edit images with Nano Banana, Nano Banana 2.1 or Pro. Use when the user asks for Nano Banana or NanoBanana image generation, reference-image editing or 1K, 2K and 4K output.
+description: Nano Banana image by Ace Data Cloud. Generate and edit images with Nano Banana, Nano Banana 2.1, Nano Banana 3 or Pro. Use when the user asks for Nano Banana or NanoBanana image generation, reference-image editing or 1K, 2K and 4K output.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -21,7 +21,11 @@ Read the [illustrated first-run guide](README.md) ([简体中文](readme.zh-CN.m
 ## ClawHub / OpenClaw setup
 
 1. Install the official Skill with `clawhub install @acedatacloud/nano-banana`. Check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application**, and check Nano Banana access, balance, and current pricing. Copy its API key, or select **Manage Keys → Create** for a separate key. Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy the key beside **API KEY**. Check Nano Banana access, balance and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing). Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
+
+   ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+   [Detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create)
 3. If you enable **Allowed APIs** restrictions, include `/nano-banana/images` and `/nano-banana/tasks`. Advanced workflows below may call additional routes.
 4. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
 5. Run the **Quick Start** below. If this workflow returns a task ID, query that same task until it finishes; do not submit the same billable request again just to check progress.
@@ -30,14 +34,34 @@ Read the [illustrated first-run guide](README.md) ([简体中文](readme.zh-CN.m
 
 ## Quick Start
 
+Check [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing) and obtain authorization for one billable image. This synchronous request and matching response excerpt are from the Backend [integration guide (简体中文)](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=zh-CN); no generation was run for this Skill. It uses Pro because the source does not supply a Nano Banana 3 response example.
+
 ```bash
 curl -X POST https://api.acedata.cloud/nano-banana/images \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"action": "generate", "prompt": "a watercolor painting of a French countryside village", "model": "nano-banana"}'
+  -d '{"action":"generate","model":"nano-banana-pro","prompt":"A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.","count":1}'
 ```
 
-> **Async:** See [async task polling](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md). Poll via `POST /nano-banana/tasks` with `{"id": "..."}`.
+```json
+{
+  "success": true,
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
+  "data": [
+    {
+      "image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"
+    }
+  ]
+}
+```
+
+Open the actual returned `data[].image_url`; the excerpt omits the echoed `prompt`. New requests return their own IDs and images. Keep `task_id` and `trace_id` for recovery.
+
+### Retrieve the same task to completion
+
+For nonblocking generation or editing, set `async:true`, or supply a public `callback_url`. Save the submission's `task_id` and query **that same task** with `POST /nano-banana/tasks`, using the same Bearer token and `{"action":"retrieve","id":"YOUR_TASK_ID"}`. The native task record uses `id`, `finished_at` and `response`, not a generic `state:"complete"` requirement. Missing/empty `finished_at` means pending, even if a preview URL is present. Continue bounded polling of the same ID; never submit generation again merely to poll. Once `finished_at` is nonempty, inspect `response.success`: only `true` with usable `response.data[].image_url` is successful output. On `false`, report the returned error instead. Apply the same completion check after a callback or disconnect. See [task polling](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md); no asynchronous response examples are fabricated here.
+
 ## Models
 
 | Model | Best For |
@@ -45,7 +69,8 @@ curl -X POST https://api.acedata.cloud/nano-banana/images \
 | `nano-banana` | Standard image generation (default) |
 | `nano-banana-2-lite` | Fast, lightweight second-generation model |
 | `nano-banana-2` | Improved quality, second generation |
-| `nano-banana-2.1` | Latest efficient model; 1K, 2K, and 4K generation and editing |
+| `nano-banana-2.1` | Efficient model; 1K, 2K, and 4K generation and editing |
+| `nano-banana-3` | 1K, 2K, and 4K generation and reference-image editing, including long aspect ratios |
 | `nano-banana-pro` | Highest quality, most detailed output |
 | `nano-banana:official` | Official channel variant of `nano-banana` |
 | `nano-banana-2-lite:official` | Official channel variant of `nano-banana-2-lite` |
@@ -82,27 +107,69 @@ POST /nano-banana/images
 }
 ```
 
+### 3. Nano Banana 3 generation and editing
+
+Explicitly select `model:"nano-banana-3"` on the native `/nano-banana/images` endpoint; omitting `model` still selects `nano-banana`. It supports 1K, 2K and 4K for both actions. Choose a supported ratio for the selected model; Nano Banana 3 also supports long `1:4`, `4:1`, `1:8` and `8:1` frames.
+
+```json
+POST /nano-banana/images
+{
+  "action": "generate",
+  "model": "nano-banana-3",
+  "prompt": "A yellow banana on a cobalt blue ceramic plate, cream background, soft morning light, overhead product photograph, no text",
+  "aspect_ratio": "8:1",
+  "resolution": "4K",
+  "count": 1
+}
+```
+
+For editing, provide at least one authorized, accessible reference in `image_urls` and describe the change. Replace `HTTPS_REFERENCE_IMAGE_URL` below with your actual reference. Omit `aspect_ratio` to use the closest supported ratio to the first reference image, or select a ratio explicitly to reframe it. `auto` follows prompt layout when recognizable, otherwise the default generation frame or first reference ratio.
+
+```json
+POST /nano-banana/images
+{
+  "action": "edit",
+  "model": "nano-banana-3",
+  "prompt": "Change the blue plate to white, preserve the banana position, overhead angle and lighting",
+  "image_urls": ["HTTPS_REFERENCE_IMAGE_URL"],
+  "resolution": "2K",
+  "count": 1
+}
+```
+
+Read synchronous results from `data[].image_url`; for asynchronous requests use the same-task procedure above. A 1:1 Nano Banana 3 image has 1024, 2048 or 4096 pixels per side at 1K, 2K or 4K respectively. No `nano-banana-3:official` variant is published. Do not infer support on `/openai/images/generations`, `/openai/images/edits` or their public aliases from native model availability.
+
 ## Parameters
 
 | Parameter | Values | Description |
 |-----------|--------|-------------|
 | `action` | `"generate"`, `"edit"` | Operation mode |
-| `model` | `"nano-banana"`, `"nano-banana-2-lite"`, `"nano-banana-2"`, `"nano-banana-2.1"`, `"nano-banana-pro"`, `"nano-banana:official"`, `"nano-banana-2-lite:official"`, `"nano-banana-2:official"`, `"nano-banana-pro:official"` | Model to use; 2.1 has no `:official` variant |
+| `model` | `"nano-banana"`, `"nano-banana-2-lite"`, `"nano-banana-2"`, `"nano-banana-2.1"`, `"nano-banana-3"`, `"nano-banana-pro"`, `"nano-banana:official"`, `"nano-banana-2-lite:official"`, `"nano-banana-2:official"`, `"nano-banana-pro:official"` | Model to use; 2.1 and 3 have no `:official` variant |
 | `prompt` | string | Image description or editing instruction |
 | `image_urls` | array of strings | Source image URLs (required for edit action) |
-| `aspect_ratio` | `"1:1"`, `"3:2"`, `"2:3"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"` | Output aspect ratio |
-| `resolution` | `"1K"`, `"2K"`, `"4K"` | Default 1K; `nano-banana` and `nano-banana-2-lite` support only 1K; 2, 2.1, and Pro support all three resolutions |
-| `callback_url` | string | Async callback URL; returns a task ID immediately |
+| `count` | integer, 1–4 | Default 1; only successful images are returned and billed |
+| `aspect_ratio` | `"auto"`, `"1:1"`, `"3:2"`, `"2:3"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"21:9"`, `"5:4"`, `"4:5"`, `"1:4"`, `"4:1"`, `"1:8"`, `"8:1"` | Model-dependent output ratio; Nano Banana 3 supports the long 1:4, 4:1, 1:8 and 8:1 frames |
+| `resolution` | `"1K"`, `"2K"`, `"4K"` | Default 1K; `nano-banana` and `nano-banana-2-lite` support only 1K; 2, 2.1, 3, and Pro support all three resolutions |
+| `callback_url` | string | Public callback URL; returns a task ID immediately |
+| `async` | boolean | `true` returns a task ID without requiring a callback |
 
 To use 2.1, explicitly set `model:"nano-banana-2.1"`; omitting `model` still selects `nano-banana`. For nonblocking requests, set `async:true`, retain `task_id`, and poll `/nano-banana/tasks` to terminal success before returning an image. No `nano-banana-2.1:official` variant is published.
 
 The same 2.1 model is also accepted by `POST /openai/images/generations` (public alias `/v1/images/generations`) and `POST /openai/images/edits` (public alias `/v1/images/edits`). Those use their own OpenAI-compatible schemas (`image` for JSON editing, not `image_urls`; `size` rather than this endpoint's `resolution`/`aspect_ratio`). Check that endpoint's current schema before reusing a request; do not assume identical response fields. Prices depend on the current service/package; consult live pricing rather than hard-coding a per-call USD amount.
 
+## Pricing and partial success
+
+Check [current Nano Banana pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing) before every paid submission. At the pinned contract rates, `nano-banana-3` costs **0.28 Credits per successful image at 1K/2K** and **0.44 Credits at 4K**. `nano-banana-2` remains 0.28 Credits at 1K/2K and 0.33 at 4K; do not apply that 4K rate to Nano Banana 3 or other models. Request `count` 1–4 (default 1). Partial success returns only successful images in `data`; three requested with two successful images bills two, not three. A failed or safety-refused image is not billed; all safety-refused calls return HTTP 403. Retain actual result and usage records rather than inventing a final charge.
+
+## Optional: dedicated credential
+
+After the first run, use **Manage Keys → Create** only if you need a separate scope, expiry or spending limit. This is not required to use the General application key. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create) and include both generation and task lookup in **Allowed APIs** restrictions.
+
 ## Gotchas
 
 - Editing does **NOT** require a mask — just describe the change in natural language
 - Editing uses the same `/nano-banana/images` endpoint with `action: "edit"` and `image_urls` array (not a separate `/edit` path)
-- `nano-banana-2.1` supports 1K, 2K, and 4K; `nano-banana-pro` offers the highest quality
+- `nano-banana-2.1` and `nano-banana-3` support 1K, 2K, and 4K; `nano-banana-pro` offers the highest quality
 - `:official` variants (e.g., `nano-banana:official`) route through the official channel
 - Task polling uses `id` (not `task_id`) in the `/nano-banana/tasks` request body
 - Aspect ratio uses colon notation (e.g., `"16:9"`) not pixel dimensions

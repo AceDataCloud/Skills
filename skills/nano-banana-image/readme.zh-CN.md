@@ -21,11 +21,13 @@ npx --yes skills@1.7.2 list
 
 ## 2. 注册、登录和复制 Token
 
-打开 [Ace Data Cloud → 我的应用](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)，先注册/登录。进入 **General application（通用应用）**；没有则初始化通用应用。核对 **Nano Banana** 的权限、余额和当前价。复制卡片上的 Key，或 **Manage Keys → Create** 创建单独 Key，例如 `skills.sh Nano Banana`。按需设置过期时间和用量限制；启用 Allowed APIs 时至少放行 `/nano-banana/images`、`/nano-banana/tasks`，高级动作另查 SKILL.md。
+1. 打开 [Ace Data Cloud → 我的应用](https://platform.acedata.cloud/console/applications?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)，先注册/登录。
+2. 进入 **General application（通用应用）**；没有则初始化通用应用。核对 **Nano Banana** 的权限、余额和当前价。
+3. 点击通用应用卡片 **API KEY** 旁的复制按钮（下图标注 **1**）。启用 Allowed APIs 时至少放行 `/nano-banana/images`、`/nano-banana/tasks`。
 
-![复制Key与管理密钥](https://raw.githubusercontent.com/AceDataCloud/SunoDify/8d3d03570e73324220f111f7fe343da0792a8071/_assets/tutorial/get-api-key-en.png)
+![通用应用 API KEY 复制按钮，标注 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
-上图来自既有 [SunoDify 教程的脱敏 Ace 控制台截图](https://github.com/AceDataCloud/SunoDify/blob/8d3d03570e73324220f111f7fe343da0792a8071/README.md)，2026-10-18 核验；不是 Nano Banana 在 skills.sh 跑通的截图。只复制完整 Token 字符串，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。
+只复制完整 Key 值，不加 `Bearer `、引号或遮挡字符；不能用 `platform-...` 平台管理 Token 代替服务 API Key。[详细密钥指南（简体中文）](https://platform.acedata.cloud/documents/platform-credential-create?lang=zh-CN) · [当前 Nano Banana 价格](https://platform.acedata.cloud/services/nano-banana?tab=pricing)
 
 ## 3. Key 放在哪里
 
@@ -39,29 +41,39 @@ export ACEDATACLOUD_API_TOKEN="your_api_key_here"
 
 ## 4. 首次提交与结果
 
-先读 [SKILL.md](SKILL.md) 的精确请求参数，要求助手用 **Nano Banana by Ace Data Cloud** 和 `nano-banana-2.1` 准备一条请求，核当前费用后才确认向 `/nano-banana/images` 提交。异步返回时保存 task ID，只向 `/nano-banana/tasks` 查询同一任务，直到成功/失败终态；不要重发生成来查看进度。结果字段按 SKILL.md 读取：Read the image URL from the completed result. Keep this endpoint's schema separate from the OpenAI-compatible image schema.
-
-下面直接复用本技能 Quick Start 参数。**这是收费提交示例，只能在确认服务、当前价格与具体请求后执行；本教程未执行它：**
+先读 [SKILL.md](SKILL.md)，核对[当前 Nano Banana 价格](https://platform.acedata.cloud/services/nano-banana?tab=pricing)，确认一张图片的收费提交。下面的同步 Pro 请求与匹配响应节选来自 Backend [对接指南（简体中文）](https://platform.acedata.cloud/documents/nano-banana-images-integration?lang=zh-CN)；本教程没有执行生成。源文档没有 Nano Banana 3 响应示例，因此不把 Pro 结果改称为 3 的结果。
 
 ```bash
 curl -X POST https://api.acedata.cloud/nano-banana/images \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"action": "generate", "prompt": "a watercolor painting of a French countryside village", "model": "nano-banana"}'
+  -d '{"action":"generate","model":"nano-banana-pro","prompt":"A photorealistic close-up portrait of an elderly Japanese ceramicist with deep, sun-etched wrinkles and a warm, knowing smile. He is carefully inspecting a freshly glazed tea bowl. The setting is his rustic, sun-drenched workshop. The scene is illuminated by soft, golden hour light streaming through a window, highlighting the fine texture of the clay. Captured with an 85mm portrait lens, resulting in a soft, blurred background (bokeh). The overall mood is serene and masterful. Vertical portrait orientation.","count":1}'
 ```
 
-若返回 task ID，用原 ID 替换 `YOUR_TASK_ID` 后只查询同一任务：
-
-```bash
-curl -X POST https://api.acedata.cloud/nano-banana/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"id":"YOUR_TASK_ID"}'
+```json
+{
+  "success": true,
+  "task_id": "70e6931b-6e34-43db-9e36-8765e2809d04",
+  "trace_id": "60df8d38-f265-4986-aec7-75c9220bced2",
+  "data": [
+    {
+      "image_url": "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"
+    }
+  ]
+}
 ```
 
-异步或 pending 要继续同 ID 查询。最终应拿到真实返回的音频/视频/图片 URL；本页不伪造结果或账单。
+打开自己实际返回的 `data[].image_url`；节选省略了回显的 `prompt`。新请求会返回自己的 ID 和图片。保留 `task_id`、`trace_id`。异步或连接中断时，按 [同一任务完成流程](SKILL.md#retrieve-the-same-task-to-completion) 查询 `/nano-banana/tasks`：`finished_at` 缺失/为空表示 pending，即使已有预览 URL；只有非空 `finished_at` 且 `response.success=true` 才能读取 `response.data[].image_url`。不要重发生成来查看进度。用原请求的用量记录核实最终账单。
 
-本教程没有实际生成媒体。拿到媒体后，还需用原 task/request 对应记录核实唯一账单，不能把安装或示例当真实调用结果。
+## 进阶：Nano Banana 3
+
+在 `/nano-banana/images` 明确设置 `model:"nano-banana-3"`，用于文生图或参考图编辑。两种动作都支持 1K、2K、4K；长画幅包括 `1:4`、`4:1`、`1:8`、`8:1`。比例可用性取决于模型；编辑时省略比例会沿用第一张参考图最接近的受支持比例，也可显式指定比例来重构画幅。完整请求见 [生成与编辑流程](SKILL.md#3-nano-banana-3-generation-and-editing)。
+
+Nano Banana 3 的 1K/2K 每张成功图片 0.28 Credits，4K 为 0.44 Credits。`count` 支持 1–4，默认 1；部分成功只按返回图片计费。提交前核对实时价格。没有 `nano-banana-3:official`；原生接口支持不代表 OpenAI 兼容图片接口也支持。两种接口的请求/响应字段不能混用。[公开 API 文档（简体中文）](https://platform.acedata.cloud/documents/nano-banana-images?lang=zh-CN)
+
+## 可选：独立凭据
+
+首次跑通后，如需独立范围、有效期或消费限制，再使用 **Manage Keys → Create**；通用应用 Key 无需先创建新凭据。按[详细密钥指南（简体中文）](https://platform.acedata.cloud/documents/platform-credential-create?lang=zh-CN)操作，Allowed APIs 限制中包含 `/nano-banana/images`、`/nano-banana/tasks`。
 
 ## 常见问题
 

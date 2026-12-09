@@ -97,6 +97,27 @@ class OpenClawPackagesTest(unittest.TestCase):
                 self.assertNotIn("<existing-task-id>", json.dumps(example))
                 self.assertNotIn("YOUR_ACE_API_KEY", json.dumps(example))
 
+    def test_nano_banana_native_schemas_preserve_public_models_and_extended_ratios(self):
+        contract = json.loads((ROOT / "platforms/openclaw/nano-banana/contract.json").read_text())
+        models = ["nano-banana", "nano-banana-2-lite", "nano-banana-2", "nano-banana-2.1",
+                  "nano-banana-3", "nano-banana-pro", "nano-banana:official",
+                  "nano-banana-2-lite:official", "nano-banana-2:official", "nano-banana-pro:official"]
+        ratios = ["auto", "1:1", "3:2", "2:3", "16:9", "9:16", "4:3", "3:4",
+                  "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"]
+        for name in ("nano_banana_generate_image", "nano_banana_edit_image"):
+            with self.subTest(tool=name):
+                endpoint = contract["endpoints"][name]
+                self.assertEqual(endpoint["path"], "/nano-banana/images")
+                self.assertEqual(endpoint["schema"]["required"], ["action", "prompt"])
+                inputs = {item["name"]: item["schema"] for item in endpoint["tool"]["input"]}
+                for properties in (endpoint["schema"]["properties"], endpoint["properties"], inputs):
+                    self.assertEqual(properties["model"]["enum"], models)
+                    self.assertEqual(properties["aspect_ratio"]["enum"], ratios)
+                    self.assertEqual(properties["resolution"]["enum"], ["1K", "2K", "4K"])
+                self.assertEqual(endpoint["defaults"]["model"], "nano-banana-2-lite")
+        self.assertNotIn("aspect_ratio", contract["endpoints"]["nano_banana_edit_image"]["defaults"])
+        self.assertEqual(contract["taskPath"], "/nano-banana/tasks")
+
     def test_public_artifact_endpoint_returns_metadata_before_tarball(self):
         metadata = {"artifact": {"sha256": "", "downloadUrl": "https://example.org/package.tgz"}}
         content = io.BytesIO()
