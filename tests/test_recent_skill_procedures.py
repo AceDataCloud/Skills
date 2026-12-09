@@ -1115,7 +1115,7 @@ class AccountOAuthProcedureTests(unittest.TestCase):
 class NanoBanana21ProcedureTests(unittest.TestCase):
     def test_generation_and_editing_use_base_model_with_explicit_resolution(self):
         text = read_skill("nano-banana-image")
-        examples = list(json_examples(text))
+        examples = [example for example in json_examples(text) if example.get("model") == "nano-banana-2.1"]
         self.assertEqual({example["action"] for example in examples}, {"generate", "edit"})
         for example in examples:
             self.assertEqual(example["model"], "nano-banana-2.1")
@@ -1126,7 +1126,7 @@ class NanoBanana21ProcedureTests(unittest.TestCase):
             "omitting `model` still selects `nano-banana`",
             "No `nano-banana-2.1:official` variant is published",
             "`nano-banana` and `nano-banana-2-lite` support only 1K",
-            "2, 2.1, and Pro support all three resolutions",
+            "2, 2.1, 3, and Pro support all three resolutions",
             "public alias `/v1/images/generations`", "public alias `/v1/images/edits`",
             "`image` for JSON editing, not `image_urls`",
             "`size` rather than this endpoint's `resolution`/`aspect_ratio`",
@@ -1134,6 +1134,82 @@ class NanoBanana21ProcedureTests(unittest.TestCase):
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
+
+
+class NanoBanana3ProcedureTests(unittest.TestCase):
+    def test_native_generation_and_editing_keep_required_inputs_and_public_model(self):
+        text = read_skill("nano-banana-image")
+        examples = [example for example in json_examples(text) if example.get("model") == "nano-banana-3"]
+        self.assertEqual({example["action"] for example in examples}, {"generate", "edit"})
+        for example in examples:
+            self.assertTrue(example["prompt"])
+            self.assertIn(example["resolution"], {"1K", "2K", "4K"})
+            self.assertEqual(example["count"], 1)
+            self.assertNotIn("image", example)
+            self.assertNotIn("size", example)
+        generate = next(example for example in examples if example["action"] == "generate")
+        edit = next(example for example in examples if example["action"] == "edit")
+        self.assertEqual(generate["aspect_ratio"], "8:1")
+        self.assertEqual(generate["resolution"], "4K")
+        self.assertEqual(edit["image_urls"], ["HTTPS_REFERENCE_IMAGE_URL"])
+        self.assertNotIn("aspect_ratio", edit)
+        for requirement in (
+            "omitting `model` still selects `nano-banana`", "No `nano-banana-3:official` variant is published",
+            "1024, 2048 or 4096 pixels per side", "0.28 Credits per successful image at 1K/2K",
+            "0.44 Credits at 4K", "three requested with two successful images bills two",
+            "Missing/empty `finished_at` means pending", "inspect `response.success`",
+            "response.data[].image_url", "never submit generation again merely to poll",
+            "Do not infer support on `/openai/images/generations`",
+        ):
+            self.assertIn(requirement, text)
+        ratio_line = next(line for line in text.splitlines() if line.startswith("| `aspect_ratio` |"))
+        for ratio in ("auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"):
+            self.assertIn(f'`"{ratio}"`', ratio_line)
+        self.assertIn("Model-dependent", ratio_line)
+
+    def test_quickstarts_pair_one_source_backed_request_with_its_result(self):
+        expected = None
+        for path in ("skills/nano-banana-image/SKILL.md", "skills/nano-banana-image/README.md",
+                     "skills/nano-banana-image/readme.zh-CN.md"):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                match = re.search(
+                    r"curl -X POST https://api\.acedata\.cloud/nano-banana/images.*?"
+                    r"-d '(.*?)'\n```\s+```json\n(.*?)\n```", text, re.DOTALL,
+                )
+                self.assertIsNotNone(match)
+                request, response = json.loads(match[1]), json.loads(match[2])
+                self.assertEqual(request["model"], "nano-banana-pro")
+                self.assertEqual(request["action"], "generate")
+                self.assertTrue(request["prompt"])
+                self.assertEqual(request["count"], 1)
+                self.assertIs(response["success"], True)
+                self.assertEqual(response["task_id"], "70e6931b-6e34-43db-9e36-8765e2809d04")
+                self.assertEqual(response["trace_id"], "60df8d38-f265-4986-aec7-75c9220bced2")
+                self.assertEqual(response["data"], [{"image_url":
+                    "https://cdn.acedata.cloud/assets/examples/nanobanana/1d0160b4-93f9-4229-8926-ea9ef0bed336-34b3dc2195e8.png"}])
+                if expected is None:
+                    expected = (request, response)
+                self.assertEqual((request, response), expected)
+                self.assertIn("/documents/nano-banana-images-integration?lang=zh-CN", text)
+                self.assertIn("/documents/platform-credential-create", text)
+                self.assertIn("get-api-key-en.png", text)
+                setup = text.split("## Quick Start", 1)[0] if path.endswith("SKILL.md") else text.split("## 3.", 1)[0]
+                self.assertNotIn("Manage Keys → Create", setup)
+                self.assertNotIn("create-api-key", text)
+
+    def test_connected_skills_require_schema_support_and_same_task_completion(self):
+        for path in (
+            "claude-plugins/nano-banana-by-ace-data-cloud/skills/nano-banana/SKILL.md",
+            "platforms/amp/skills/nano-banana-by-acedatacloud/SKILL.md",
+            "platforms/kimi/nano-banana/skills/nano-banana-ace/SKILL.md",
+        ):
+            with self.subTest(path=path):
+                text = (ROOT / path).read_text()
+                for requirement in ('model="nano-banana-3"', "connected", "schema", "1:8", "8:1",
+                                    "0.28 Credits", "0.44", "finished_at", "response.success=true",
+                                    "response.data[].image_url", "OpenAI-compatible image-route support"):
+                    self.assertIn(requirement, text)
 
 
 class ClaudeMessagesProcedureTests(unittest.TestCase):

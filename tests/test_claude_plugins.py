@@ -76,11 +76,18 @@ class ClaudeServicePluginTests(unittest.TestCase):
                 self.assertIn(manifest["version"], path.read_text())
             skill = (folder / "skills" / service / "SKILL.md").read_text()
             destinations = [urlsplit(link) for link in re.findall(r"\]\((https://platform\.acedata\.cloud[^)]+)\)", skill)]
-            self.assertEqual({url.path for url in destinations}, {"/console/applications", "/models"})
+            expected_paths = {"/console/applications", "/models"}
+            if service == "nano-banana":
+                expected_paths |= {"/services/nano-banana", "/documents/nano-banana-images",
+                                   "/documents/platform-credential-create"}
+            self.assertEqual({url.path for url in destinations}, expected_paths)
             for url in destinations:
-                self.assertEqual(parse_qs(url.query), {
+                expected_query = {
                     "utm_source": ["claude"], "utm_medium": ["referral"], "utm_campaign": ["evergreen"],
-                })
+                }
+                if url.path == "/services/nano-banana":
+                    expected_query["tab"] = ["pricing"]
+                self.assertEqual(parse_qs(url.query), expected_query)
         self.assertEqual(len(hashes), 6)
 
     def test_tokens_are_explicit_sensitive_options_for_the_own_service(self):
