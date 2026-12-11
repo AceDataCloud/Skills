@@ -67,9 +67,11 @@ curl -X POST https://api.acedata.cloud/nano-banana/images \
 
 ## 进阶：Nano Banana 3
 
-在 `/nano-banana/images` 明确设置 `model:"nano-banana-3"`，用于文生图或参考图编辑。两种动作都支持 1K、2K、4K；长画幅包括 `1:4`、`4:1`、`1:8`、`8:1`。比例可用性取决于模型；编辑时省略比例会沿用第一张参考图最接近的受支持比例，也可显式指定比例来重构画幅。完整请求见 [生成与编辑流程](SKILL.md#3-nano-banana-3-generation-and-editing)。
+在 `/nano-banana/images` 明确设置 `model:"nano-banana-3"`，用于文生图或参考图编辑。两种动作都支持 1K、2K、4K、8K；长画幅包括 `1:4`、`4:1`、`1:8`、`8:1`。比例可用性取决于模型；编辑时省略比例会沿用第一张参考图最接近的受支持比例，也可显式指定比例来重构画幅。完整请求见 [生成与编辑流程](SKILL.md#3-nano-banana-3-generation-and-editing)。
 
-Nano Banana 3 的 1K/2K 每张成功图片 0.28 Credits，4K 为 0.44 Credits。`count` 支持 1–4，默认 1；部分成功只按返回图片计费。提交前核对实时价格。没有 `nano-banana-3:official`；原生接口支持不代表 OpenAI 兼容图片接口也支持。两种接口的请求/响应字段不能混用。[公开 API 文档（简体中文）](https://platform.acedata.cloud/documents/nano-banana-images?lang=zh-CN)
+Nano Banana 3 的 1K/2K 每张成功图片 0.28 Credits，4K 为 0.44 Credits，8K 为 0.71 Credits。`count` 支持 1–4，默认 1；部分成功只按返回图片计费。提交前核对实时价格。没有 `nano-banana-3:official`；原生接口支持不代表 OpenAI 兼容图片接口也支持。两种接口的请求/响应字段不能混用。[公开 API 文档（简体中文）](https://platform.acedata.cloud/documents/nano-banana-images?lang=zh-CN)
+
+透明 PNG 使用 `nano-banana-3` 和 `background:"transparent"`。拆分有权使用的参考图时，设置 `action:"edit"`、提示词、`image_urls`、`layers:true`、`count:1`；省略 `background` 或选 `auto`/`opaque`，不能选 `transparent`。终态成功后，按 `z_index` 升序叠放 `data[].image_url`：0 是不透明底图，之后为同画布的透明前景 PNG。一组成功图层按所选分辨率结算一次，不按返回层数收费。见 [透明背景与栅格图层流程](SKILL.md#4-nano-banana-3-transparent-backgrounds-and-raster-layers)；异步时查询同一任务直至完成。
 
 ## 可选：独立凭据
 

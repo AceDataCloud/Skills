@@ -1126,7 +1126,7 @@ class NanoBanana21ProcedureTests(unittest.TestCase):
             "omitting `model` still selects `nano-banana`",
             "No `nano-banana-2.1:official` variant is published",
             "`nano-banana` and `nano-banana-2-lite` support only 1K",
-            "2, 2.1, 3, and Pro support all three resolutions",
+            "2, 2.1, 3, and Pro support 1K/2K/4K",
             "public alias `/v1/images/generations`", "public alias `/v1/images/edits`",
             "`image` for JSON editing, not `image_urls`",
             "`size` rather than this endpoint's `resolution`/`aspect_ratio`",
@@ -1143,20 +1143,20 @@ class NanoBanana3ProcedureTests(unittest.TestCase):
         self.assertEqual({example["action"] for example in examples}, {"generate", "edit"})
         for example in examples:
             self.assertTrue(example["prompt"])
-            self.assertIn(example["resolution"], {"1K", "2K", "4K"})
+            self.assertIn(example["resolution"], {"1K", "2K", "4K", "8K"})
             self.assertEqual(example["count"], 1)
             self.assertNotIn("image", example)
             self.assertNotIn("size", example)
         generate = next(example for example in examples if example["action"] == "generate")
         edit = next(example for example in examples if example["action"] == "edit")
         self.assertEqual(generate["aspect_ratio"], "8:1")
-        self.assertEqual(generate["resolution"], "4K")
+        self.assertEqual(generate["resolution"], "8K")
         self.assertEqual(edit["image_urls"], ["HTTPS_REFERENCE_IMAGE_URL"])
         self.assertNotIn("aspect_ratio", edit)
         for requirement in (
             "omitting `model` still selects `nano-banana`", "No `nano-banana-3:official` variant is published",
-            "1024, 2048 or 4096 pixels per side", "0.28 Credits per successful image at 1K/2K",
-            "0.44 Credits at 4K", "three requested with two successful images bills two",
+            "1024, 2048, 4096 or 8192 pixels per side", "0.28 Credits per successful image at 1K/2K",
+            "0.44 Credits at 4K", "0.71 Credits at 8K", "three requested with two successful images bills two",
             "Missing/empty `finished_at` means pending", "inspect `response.success`",
             "response.data[].image_url", "never submit generation again merely to poll",
             "Do not infer support on `/openai/images/generations`",
@@ -1166,6 +1166,34 @@ class NanoBanana3ProcedureTests(unittest.TestCase):
         for ratio in ("auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"):
             self.assertIn(f'`"{ratio}"`', ratio_line)
         self.assertIn("Model-dependent", ratio_line)
+
+    def test_transparency_and_layers_keep_native_inputs_and_result_ordering(self):
+        text = read_skill("nano-banana-image")
+        examples = [example for example in json_examples(text) if example.get("model") == "nano-banana-3"]
+        transparent = next(example for example in examples if example.get("background") == "transparent")
+        self.assertEqual(transparent["action"], "generate")
+        self.assertNotIn("layers", transparent)
+        layered = next(example for example in examples if example.get("layers") is True)
+        self.assertEqual(layered["action"], "edit")
+        self.assertTrue(layered["prompt"])
+        self.assertEqual(layered["image_urls"], ["HTTPS_REFERENCE_IMAGE_URL"])
+        self.assertEqual(layered["count"], 1)
+        self.assertNotIn("background", layered)
+        self.assertEqual(layered["resolution"], "1K")
+        for requirement in (
+            'Only `nano-banana-3` supports `background` and `layers`',
+            'Do not combine layers with `background:"transparent"`', "Alpha channel",
+            "ascending `z_index`", "Index 0 is the opaque base", "same canvas",
+            "raster layers", "One successful layer group is billed once",
+            "not per returned layer", "query the same task to completion",
+            "completed layers from `response.data[]`", "no matching response examples",
+        ):
+            self.assertIn(requirement, text)
+        for path in ("skills/nano-banana-image/README.md", "skills/nano-banana-image/readme.zh-CN.md"):
+            guide = (ROOT / path).read_text()
+            for requirement in ("8K", "0.71", "layers:true", "count:1", "z_index",
+                                "data[].image_url", "#4-nano-banana-3-transparent-backgrounds-and-raster-layers"):
+                self.assertIn(requirement, guide)
 
     def test_quickstarts_pair_one_source_backed_request_with_its_result(self):
         expected = None
@@ -1207,8 +1235,11 @@ class NanoBanana3ProcedureTests(unittest.TestCase):
             with self.subTest(path=path):
                 text = (ROOT / path).read_text()
                 for requirement in ('model="nano-banana-3"', "connected", "schema", "1:8", "8:1",
-                                    "0.28 Credits", "0.44", "finished_at", "response.success=true",
-                                    "response.data[].image_url", "OpenAI-compatible image-route support"):
+                                    "0.28 Credits", "0.44", "0.71", "8K", "finished_at", "response.success=true",
+                                    "response.data[].image_url", "OpenAI-compatible image-route support",
+                                    'background="transparent"', "layers=true", "count=1", "z_index",
+                                    "same canvas", "billed once", "connected schema for 8K",
+                                    "report that limitation instead of sending unsupported fields"):
                     self.assertIn(requirement, text)
 
 

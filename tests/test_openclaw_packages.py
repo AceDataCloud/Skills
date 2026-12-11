@@ -113,7 +113,12 @@ class OpenClawPackagesTest(unittest.TestCase):
                 for properties in (endpoint["schema"]["properties"], endpoint["properties"], inputs):
                     self.assertEqual(properties["model"]["enum"], models)
                     self.assertEqual(properties["aspect_ratio"]["enum"], ratios)
-                    self.assertEqual(properties["resolution"]["enum"], ["1K", "2K", "4K"])
+                    self.assertEqual(properties["resolution"]["enum"], ["1K", "2K", "4K", "8K"])
+                    self.assertEqual(properties["background"]["enum"], ["auto", "opaque", "transparent"])
+                    self.assertEqual(properties["layers"]["type"], "boolean")
+                    self.assertIs(properties["layers"]["default"], False)
+                    self.assertIn("count=1", properties["layers"]["description"])
+                    self.assertIn("z_index", properties["layers"]["description"])
                 self.assertEqual(endpoint["defaults"]["model"], "nano-banana-2-lite")
         self.assertNotIn("aspect_ratio", contract["endpoints"]["nano_banana_edit_image"]["defaults"])
         self.assertEqual(contract["taskPath"], "/nano-banana/tasks")

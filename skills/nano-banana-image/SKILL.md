@@ -1,6 +1,6 @@
 ---
 name: nano-banana-image
-description: Nano Banana image by Ace Data Cloud. Generate and edit images with Nano Banana, Nano Banana 2.1, Nano Banana 3 or Pro. Use when the user asks for Nano Banana or NanoBanana image generation, reference-image editing or 1K, 2K and 4K output.
+description: Nano Banana image by Ace Data Cloud. Generate and edit images with Nano Banana, Nano Banana 2.1, Nano Banana 3 or Pro. Use for Nano Banana generation, reference-image editing, Nano Banana 3 transparent PNGs, raster layers or up to 8K output.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -70,7 +70,7 @@ For nonblocking generation or editing, set `async:true`, or supply a public `cal
 | `nano-banana-2-lite` | Fast, lightweight second-generation model |
 | `nano-banana-2` | Improved quality, second generation |
 | `nano-banana-2.1` | Efficient model; 1K, 2K, and 4K generation and editing |
-| `nano-banana-3` | 1K, 2K, and 4K generation and reference-image editing, including long aspect ratios |
+| `nano-banana-3` | 1K, 2K, 4K and 8K generation and reference-image editing, transparent PNGs and aligned raster layers |
 | `nano-banana-pro` | Highest quality, most detailed output |
 | `nano-banana:official` | Official channel variant of `nano-banana` |
 | `nano-banana-2-lite:official` | Official channel variant of `nano-banana-2-lite` |
@@ -109,7 +109,7 @@ POST /nano-banana/images
 
 ### 3. Nano Banana 3 generation and editing
 
-Explicitly select `model:"nano-banana-3"` on the native `/nano-banana/images` endpoint; omitting `model` still selects `nano-banana`. It supports 1K, 2K and 4K for both actions. Choose a supported ratio for the selected model; Nano Banana 3 also supports long `1:4`, `4:1`, `1:8` and `8:1` frames.
+Explicitly select `model:"nano-banana-3"` on the native `/nano-banana/images` endpoint; omitting `model` still selects `nano-banana`. It supports 1K, 2K, 4K and 8K for both actions; 8K is exclusive to `nano-banana-3`. Choose a supported ratio for the selected model; Nano Banana 3 also supports long `1:4`, `4:1`, `1:8` and `8:1` frames.
 
 ```json
 POST /nano-banana/images
@@ -118,7 +118,7 @@ POST /nano-banana/images
   "model": "nano-banana-3",
   "prompt": "A yellow banana on a cobalt blue ceramic plate, cream background, soft morning light, overhead product photograph, no text",
   "aspect_ratio": "8:1",
-  "resolution": "4K",
+  "resolution": "8K",
   "count": 1
 }
 ```
@@ -137,7 +137,40 @@ POST /nano-banana/images
 }
 ```
 
-Read synchronous results from `data[].image_url`; for asynchronous requests use the same-task procedure above. A 1:1 Nano Banana 3 image has 1024, 2048 or 4096 pixels per side at 1K, 2K or 4K respectively. No `nano-banana-3:official` variant is published. Do not infer support on `/openai/images/generations`, `/openai/images/edits` or their public aliases from native model availability.
+Read synchronous results from `data[].image_url`; for asynchronous requests use the same-task procedure above. A 1:1 Nano Banana 3 image has 1024, 2048, 4096 or 8192 pixels per side at 1K, 2K, 4K or 8K respectively. No `nano-banana-3:official` variant is published. Do not infer support on `/openai/images/generations`, `/openai/images/edits` or their public aliases from native model availability.
+
+### 4. Nano Banana 3 transparent backgrounds and raster layers
+
+Only `nano-banana-3` supports `background` and `layers`. For a standalone transparent asset, set `background:"transparent"`; the returned PNG has an Alpha channel. Use `auto` to let the model choose or `opaque` for an opaque background.
+
+```json
+POST /nano-banana/images
+{
+  "action": "generate",
+  "model": "nano-banana-3",
+  "prompt": "A yellow banana sticker, isolated on a transparent background, no text",
+  "background": "transparent",
+  "resolution": "1K",
+  "count": 1
+}
+```
+
+To split an existing image, provide an authorized, accessible reference and describe the desired layers. Replace `HTTPS_REFERENCE_IMAGE_URL` with your reference. Set `layers:true` and `count:1`; omit `background` or select `auto`/`opaque`. Do not combine layers with `background:"transparent"`.
+
+```json
+POST /nano-banana/images
+{
+  "action": "edit",
+  "model": "nano-banana-3",
+  "image_urls": ["HTTPS_REFERENCE_IMAGE_URL"],
+  "prompt": "Separate the background, the main subject and the title into aligned layers.",
+  "resolution": "1K",
+  "layers": true,
+  "count": 1
+}
+```
+
+Read the actual `data[]` entries and stack their `image_url` assets in ascending `z_index`. Index 0 is the opaque base with obscured regions filled in; subsequent layers are transparent foreground PNGs on the same canvas. These are raster layers, not an editable vector or PSD document. One successful layer group is billed once at the selected resolution, not per returned layer. For complex images, set `async:true` or a callback and query the same task to completion; read completed layers from `response.data[]`. The source supplies no matching response examples for these requests; do not relabel the Pro Quickstart result or invent layer URLs.
 
 ## Parameters
 
@@ -147,9 +180,11 @@ Read synchronous results from `data[].image_url`; for asynchronous requests use 
 | `model` | `"nano-banana"`, `"nano-banana-2-lite"`, `"nano-banana-2"`, `"nano-banana-2.1"`, `"nano-banana-3"`, `"nano-banana-pro"`, `"nano-banana:official"`, `"nano-banana-2-lite:official"`, `"nano-banana-2:official"`, `"nano-banana-pro:official"` | Model to use; 2.1 and 3 have no `:official` variant |
 | `prompt` | string | Image description or editing instruction |
 | `image_urls` | array of strings | Source image URLs (required for edit action) |
-| `count` | integer, 1–4 | Default 1; only successful images are returned and billed |
+| `count` | integer, 1–4 | Default 1; only successful images are returned and billed; layers require 1 |
+| `background` | `"auto"`, `"opaque"`, `"transparent"` | Nano Banana 3 only; transparent produces an Alpha-channel PNG |
+| `layers` | boolean | Default false; Nano Banana 3 only; true requires count 1 and omitted/auto/opaque background |
 | `aspect_ratio` | `"auto"`, `"1:1"`, `"3:2"`, `"2:3"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"21:9"`, `"5:4"`, `"4:5"`, `"1:4"`, `"4:1"`, `"1:8"`, `"8:1"` | Model-dependent output ratio; Nano Banana 3 supports the long 1:4, 4:1, 1:8 and 8:1 frames |
-| `resolution` | `"1K"`, `"2K"`, `"4K"` | Default 1K; `nano-banana` and `nano-banana-2-lite` support only 1K; 2, 2.1, 3, and Pro support all three resolutions |
+| `resolution` | `"1K"`, `"2K"`, `"4K"`, `"8K"` | Default 1K; `nano-banana` and `nano-banana-2-lite` support only 1K; 2, 2.1, 3, and Pro support 1K/2K/4K; only Nano Banana 3 supports 8K |
 | `callback_url` | string | Public callback URL; returns a task ID immediately |
 | `async` | boolean | `true` returns a task ID without requiring a callback |
 
@@ -159,7 +194,7 @@ The same 2.1 model is also accepted by `POST /openai/images/generations` (public
 
 ## Pricing and partial success
 
-Check [current Nano Banana pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing) before every paid submission. At the pinned contract rates, `nano-banana-3` costs **0.28 Credits per successful image at 1K/2K** and **0.44 Credits at 4K**. `nano-banana-2` remains 0.28 Credits at 1K/2K and 0.33 at 4K; do not apply that 4K rate to Nano Banana 3 or other models. Request `count` 1–4 (default 1). Partial success returns only successful images in `data`; three requested with two successful images bills two, not three. A failed or safety-refused image is not billed; all safety-refused calls return HTTP 403. Retain actual result and usage records rather than inventing a final charge.
+Check [current Nano Banana pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing) before every paid submission. At the pinned contract rates, `nano-banana-3` costs **0.28 Credits per successful image at 1K/2K**, **0.44 Credits at 4K** and **0.71 Credits at 8K**. Only Nano Banana 3 supports 8K. `nano-banana-2` remains 0.28 Credits at 1K/2K and 0.33 at 4K; do not apply that 4K rate to Nano Banana 3 or other models. Without layers, request `count` 1–4 (default 1). Partial success returns only successful images in `data`; three requested with two successful images bills two, not three. With `layers:true`, use `count:1`: a successful layer group is billed once at the resolution rate, regardless of the number of returned layers. A failed or safety-refused image is not billed; all safety-refused calls return HTTP 403. Retain actual result and usage records rather than inventing a final charge.
 
 ## Optional: dedicated credential
 
@@ -169,7 +204,8 @@ After the first run, use **Manage Keys → Create** only if you need a separate 
 
 - Editing does **NOT** require a mask — just describe the change in natural language
 - Editing uses the same `/nano-banana/images` endpoint with `action: "edit"` and `image_urls` array (not a separate `/edit` path)
-- `nano-banana-2.1` and `nano-banana-3` support 1K, 2K, and 4K; `nano-banana-pro` offers the highest quality
+- `nano-banana-2.1` and `nano-banana-3` support 1K, 2K, and 4K; only `nano-banana-3` also supports 8K, `background` and `layers`
+- For MCP, inspect the connected model and parameter schema before requesting 8K, transparency or layers; report unsupported fields rather than silently substituting or assuming parity with the native API
 - `:official` variants (e.g., `nano-banana:official`) route through the official channel
 - Task polling uses `id` (not `task_id`) in the `/nano-banana/tasks` request body
 - Aspect ratio uses colon notation (e.g., `"16:9"`) not pixel dimensions

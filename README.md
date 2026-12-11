@@ -164,7 +164,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | [flux-image](skills/flux-image/) | Generate/edit Flux images and generate FLUX 3 videos |
 | [qwen-image](skills/qwen-image/) | Generate and edit images with Qwen Image 3 |
 | [seedream-image](skills/seedream-image/) | Generate and edit images with ByteDance Seedream |
-| [nano-banana-image](skills/nano-banana-image/) | Generate and edit Nano Banana images, including Nano Banana 3 at 1K/2K/4K with long aspect ratios |
+| [nano-banana-image](skills/nano-banana-image/) | Generate and edit Nano Banana images, including Nano Banana 3 up to 8K, transparent PNGs and aligned raster layers |
 
 ### AI Video Generation
 

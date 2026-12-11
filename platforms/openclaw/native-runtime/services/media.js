@@ -67,6 +67,15 @@ export function configureNanoBananaCapabilities(provider) {
     supportsAspectRatio: true,
     supportsResolution: true,
   };
+  provider.capabilities.output = {
+    backgrounds: ["auto", "opaque", "transparent"],
+    backgroundsByModel: Object.fromEntries(
+      provider.models.map((model) => [
+        model,
+        model === "nano-banana-3" ? ["auto", "opaque", "transparent"] : [],
+      ]),
+    ),
+  };
 }
 function configured(service, cfg, agentDir) {
   return (
@@ -447,7 +456,20 @@ export function registerMediaProviders(api, options = {}) {
           ? {
               geometry: {
                 aspectRatios: endpoint.properties.aspect_ratio.enum,
-                resolutions: ["1K", "2K", "4K"],
+                resolutions: endpoint.properties.resolution.enum,
+                resolutionsByModel: Object.fromEntries(
+                  models.map((model) => [
+                    model,
+                    model === "nano-banana-3"
+                      ? ["1K", "2K", "4K", "8K"]
+                      : [
+                          "nano-banana", "nano-banana:official",
+                          "nano-banana-2-lite", "nano-banana-2-lite:official",
+                        ].includes(model)
+                        ? ["1K"]
+                        : ["1K", "2K", "4K"],
+                  ]),
+                ),
               },
             }
           : {}),
