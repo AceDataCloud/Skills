@@ -8,6 +8,12 @@ for (const ratio of ["auto", "21:9", "5:4", "4:5", "1:4", "4:1", "1:8", "8:1"]) 
   assert.ok(imageProvider.capabilities.geometry.aspectRatios.includes(ratio));
 }
 assert.equal(imageProvider.capabilities.edit.supportsResolution, true);
+assert.deepEqual(imageProvider.capabilities.geometry.resolutions, ["1K", "2K", "4K", "8K"]);
+assert.deepEqual(imageProvider.capabilities.geometry.resolutionsByModel["nano-banana-3"], ["1K", "2K", "4K", "8K"]);
+assert.deepEqual(imageProvider.capabilities.geometry.resolutionsByModel["nano-banana-2-lite"], ["1K"]);
+assert.deepEqual(imageProvider.capabilities.geometry.resolutionsByModel["nano-banana-pro"], ["1K", "2K", "4K"]);
+assert.deepEqual(imageProvider.capabilities.output.backgroundsByModel["nano-banana-3"], ["auto", "opaque", "transparent"]);
+assert.deepEqual(imageProvider.capabilities.output.backgroundsByModel["nano-banana-pro"], []);
 const requests = captureRequests([
   Response.json({ error: "fixture" }, { status: 400 }),
   Response.json(imageTask(null, [{ image_url: "https://example.test/preview.png" }])),
@@ -76,3 +82,61 @@ const editFinal = await call("nano_banana_task_retrieve", { task_id: taskId, wai
 assert.equal(editFinal.status, "succeeded");
 assert.deepEqual(editFinal.media_urls, [output]);
 assert.ok(submissions.slice(-2).every(row => row.path === "/nano-banana/tasks" && row.body.id === taskId));
+
+const layers = [
+  { z_index: 0, image_url: "https://example.test/base.png" },
+  { z_index: 1, image_url: "https://example.test/subject.png" },
+  { z_index: 2, image_url: "https://example.test/title.png" },
+];
+const layerRequests = captureRequests([
+  ...Array.from({ length: 5 }, () => Response.json({ success: true, task_id: taskId })),
+  Response.json(imageTask(null, layers.slice(0, 1))),
+  Response.json(imageTask(1780000000, layers)),
+]);
+for (const args of [
+  { model: "nano-banana-2", resolution: "8K" },
+  { model: "nano-banana-pro", background: "transparent" },
+  { model: "nano-banana-2.1", background: "auto" },
+  { model: "nano-banana-2", layers: true },
+  { model: "nano-banana-3", layers: true, count: 2 },
+  { model: "nano-banana-3", layers: true, background: "transparent" },
+]) {
+  await assert.rejects(call("nano_banana_generate_image", { prompt: "A paper boat", ...args }), /Nano Banana|nano-banana-3/);
+}
+assert.equal(layerRequests.length, 0);
+await assert.rejects(imageProvider.generateImage({
+  provider: "ace-nano-banana", model: "nano-banana-pro", prompt: "A boat", resolution: "8K", cfg: config,
+}), /nano-banana-3/);
+assert.equal(layerRequests.length, 0);
+await call("nano_banana_generate_image", {
+  prompt: "A paper boat", model: "nano-banana-3", resolution: "8K", background: "transparent",
+});
+assert.equal(layerRequests[0].body.resolution, "8K");
+assert.equal(layerRequests[0].body.background, "transparent");
+assert.equal(layerRequests[0].body.count, 1);
+await call("nano_banana_edit_image", {
+  prompt: "Isolate the boat", model: "nano-banana-3", image_urls: [output], resolution: "8K", background: "transparent",
+});
+assert.equal(layerRequests[1].body.action, "edit");
+assert.equal(layerRequests[1].body.resolution, "8K");
+assert.equal(layerRequests[1].body.background, "transparent");
+for (const background of [undefined, "auto", "opaque"]) {
+  await call("nano_banana_edit_image", {
+    prompt: "Separate background, subject and title into aligned layers", model: "nano-banana-3",
+    image_urls: [output], resolution: "1K", layers: true, background,
+  });
+  const body = layerRequests.at(-1).body;
+  assert.equal(body.layers, true);
+  assert.equal(body.count, 1);
+  assert.equal(body.background, background);
+  assert.deepEqual(body.image_urls, [output]);
+}
+assert.ok(layerRequests.every(row => row.path === "/nano-banana/images" && row.body.async === true));
+const layerPending = await call("nano_banana_task_retrieve", { task_id: taskId, wait_seconds: 0 });
+assert.equal(layerPending.status, "pending");
+assert.deepEqual(layerPending.media_urls, []);
+const layerFinal = await call("nano_banana_task_retrieve", { task_id: taskId, wait_seconds: 0 });
+assert.equal(layerFinal.status, "succeeded");
+assert.deepEqual(layerFinal.media_urls, layers.map(layer => layer.image_url));
+assert.deepEqual(layerFinal.data, layers);
+assert.ok(layerRequests.slice(-2).every(row => row.path === "/nano-banana/tasks" && row.body.id === taskId));

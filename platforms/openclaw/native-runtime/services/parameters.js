@@ -172,6 +172,17 @@ export function finalizePayload(service, body, endpoint) {
     body.resolution !== "1K"
   )
     throw new Error("This Nano Banana model supports 1K only; select 1K or an explicitly supported model.");
+  if (service === "nano-banana" && endpoint.path === "/nano-banana/images") {
+    if (body.model !== "nano-banana-3") {
+      if (body.resolution === "8K" || body.background !== undefined || body.layers === true)
+        throw new Error("8K, background and layers are supported only by nano-banana-3.");
+    }
+    if (body.layers === true) {
+      if (body.count !== 1) throw new Error("Nano Banana layers requires count=1.");
+      if (body.background === "transparent")
+        throw new Error("Nano Banana layers requires an omitted, auto or opaque background.");
+    }
+  }
   if (service === "flux" && endpoint.path.endsWith("/images")) {
     if (endpoint.operation === "edit") {
       required(body, ["image_url"]);

@@ -70,9 +70,11 @@ Open your actual returned `data[].image_url`; this excerpt omits the echoed `pro
 
 ## Advanced: Nano Banana 3
 
-Explicitly select `model:"nano-banana-3"` on `/nano-banana/images` for text-to-image or reference-image editing. Both support 1K, 2K and 4K; long ratios include `1:4`, `4:1`, `1:8` and `8:1`. Ratio availability is model-dependent; omit the editing ratio to follow the first reference or select one to reframe it. See the complete [generation and editing procedures](SKILL.md#3-nano-banana-3-generation-and-editing).
+Explicitly select `model:"nano-banana-3"` on `/nano-banana/images` for text-to-image or reference-image editing. Both support 1K, 2K, 4K and 8K; long ratios include `1:4`, `4:1`, `1:8` and `8:1`. Ratio availability is model-dependent; omit the editing ratio to follow the first reference or select one to reframe it. See the complete [generation and editing procedures](SKILL.md#3-nano-banana-3-generation-and-editing).
 
-Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K and 0.44 at 4K. Request `count` 1–4 (default 1); partial success bills only returned images. Check live pricing before a paid request. There is no `nano-banana-3:official` variant, and native availability does not establish OpenAI-compatible image-route support. Keep this endpoint's schema separate from the OpenAI-compatible image schema. [Public API document](https://platform.acedata.cloud/documents/nano-banana-images)
+Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K and 0.71 at 8K. Request `count` 1–4 (default 1); partial success bills only returned images. Check live pricing before a paid request. There is no `nano-banana-3:official` variant, and native availability does not establish OpenAI-compatible image-route support. Keep this endpoint's schema separate from the OpenAI-compatible image schema. [Public API document](https://platform.acedata.cloud/documents/nano-banana-images)
+
+For a transparent PNG, use `background:"transparent"` with `nano-banana-3`. To split an authorized reference image into aligned raster layers, use `action:"edit"`, a prompt, `image_urls`, `layers:true` and `count:1`; omit `background` or use `auto`/`opaque`, not `transparent`. On terminal success, stack `data[].image_url` in ascending `z_index`: 0 is the opaque base, followed by transparent foreground PNGs on the same canvas. One successful layer group is billed once at the selected resolution, not per returned layer. See [transparent-background and layer procedures](SKILL.md#4-nano-banana-3-transparent-backgrounds-and-raster-layers); use the same task to completion for asynchronous work.
 
 ## Optional: create a dedicated credential
 
