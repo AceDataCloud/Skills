@@ -484,6 +484,6 @@
         "async": true
       }
     },
-    "usage": "A Wan 2.6 request can use `operation: video` with `{\"model\":\"wan2.6-t2v\",\"action\":\"text2video\",\"prompt\":\"A horse at sunrise\"}`. For Wan 3.0, use `wan3.0-video` and supply `media` for frame or reference input. The model infers the workflow from those media entries."
+    "usage": "HappyWan Standard accepts model `happywan`, typed media, 2–45 seconds, and optional reference_task_type, return_last_frame and output_format. A Wan 2.6 request can use `operation: video` with `{\"model\":\"wan2.6-t2v\",\"action\":\"text2video\",\"prompt\":\"A horse at sunrise\"}`. For Wan 3.0, use `wan3.0-video` and supply `media` for frame or reference input. The model infers the workflow from those media entries."
   }
 ]
