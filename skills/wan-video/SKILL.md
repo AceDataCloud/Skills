@@ -43,6 +43,7 @@ Use the video link from a completed and successful response.
 | `wan2.6-r2v` | Reference Video-to-Video | Character extraction and transfer from reference video |
 | `wan2.6-i2v-flash` | Image-to-Video (Fast) | Quick image-to-video generation |
 | `wan3.0-video` | All-in-One | Text, frames, reference media, files, and public links |
+| `happywan` | All-in-One | Text, frames, multimodal references, editing and extension up to 45 seconds |
 
 ## Workflows
 
@@ -182,3 +183,18 @@ POST /wan/videos
 ```
 
 Wan 3 supports 2–30 seconds or `-1` automatic duration. Poll with the existing `/wan/tasks` endpoint.
+
+## HappyWan Standard
+
+Submit `POST /wan/videos` with `model: "happywan"`, `resolution: "480P"`, `duration: 2`,
+a prompt, and `async: true`. Poll the original task ID with `POST /wan/tasks`.
+The completed task exposes `response.data.video_url`. Use `return_last_frame: true`
+to request the final image. MP4 and MOV are supported. Choose an integer from
+2–45 seconds or -1 for automatic duration. Reference video input and generated
+output both contribute billable seconds.
+
+Use `reference_task_type` to select `reference`, `edit` or `extend`. Edit uses
+automatic duration and adaptive aspect ratio. Extend uses reference video with
+adaptive aspect ratio. Use either first/last frames or reference media. Reference
+limits are 50 images, 10 videos and 10 audio clips, with 45 seconds total for
+each of video and audio. Files and links are specific to Wan 3.
