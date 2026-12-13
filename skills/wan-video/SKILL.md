@@ -44,6 +44,8 @@ Use the video link from a completed and successful response.
 | `wan2.6-i2v-flash` | Image-to-Video (Fast) | Quick image-to-video generation |
 | `wan3.0-video` | All-in-One | Text, frames, reference media, files, and public links |
 | `happywan` | All-in-One | Text, frames, multimodal references, editing and extension up to 45 seconds |
+| `wan3.0-video-prime` | Wan 3 Prime | Wan 3 inputs with actual serving-tier billing |
+| `happywan-prime` | HappyWan Prime | HappyWan inputs with separate reference-video input/output rates |
 
 ## Workflows
 
@@ -133,7 +135,7 @@ POST /wan/videos
 }
 ```
 
-## Parameters
+## Wan 2.6 parameters
 
 | Parameter | Required | Values | Description |
 |-----------|----------|--------|-------------|
@@ -157,7 +159,7 @@ POST /wan/videos
 - `image_url` is **required** for `wan2.6-i2v` and `wan2.6-i2v-flash` models
 - `reference_video_urls` is used only with `wan2.6-r2v` for character/timbre transfer
 - `negative_prompt` has a maximum length of 500 characters
-- Supported durations are 5, 10, or 15 seconds only
+- Wan 2.6 durations are 5, 10, or 15 seconds; Wan 3 and HappyWan use the separate limits below
 - Default resolution is 720P; use 1080P for higher quality at increased cost
 - `shot_type: "multi"` produces multi-cut edits rather than a single continuous shot
 
@@ -166,7 +168,7 @@ POST /wan/videos
 
 ## Wan 3 All-in-One
 
-`wan3.0-video` infers the workflow from `media`. Supported types are `first_frame`, `last_frame`, `reference_image` (up to 10), `reference_video` (up to 5, 15 seconds total), `reference_audio` (up to 5, 15 seconds total), `file`, and `link`. Frame mode cannot be mixed with reference/file/link mode.
+`wan3.0-video` and `wan3.0-video-prime` infer the workflow from `media`; omit the Wan 2.6 `action` field. Each media item uses `type` and `url`. Supported types are `first_frame`, `last_frame`, `reference_image` (up to 10), `reference_video` (up to 5, 15 seconds total), `reference_audio` (up to 5, 15 seconds total), `file`, and `link`. The Wan 3 request accepts at most 10 media items total. Frame mode cannot be mixed with reference/file/link mode.
 
 ```json
 POST /wan/videos
@@ -186,21 +188,32 @@ Wan 3 supports 2–30 seconds or `-1` automatic duration. Poll with the existing
 
 ## HappyWan Standard
 
-Submit `POST /wan/videos` with `model: "happywan"`, `resolution: "480P"`, `duration: 2`,
-a prompt, and `async: true`. Poll the original task ID with `POST /wan/tasks`.
-The completed task exposes `response.data.video_url`. Use `return_last_frame: true`
-to request the final image. MP4 and MOV are supported. Choose an integer from
-2–45 seconds or -1 for automatic duration. Reference video input and generated
-output both contribute billable seconds.
+Submit `POST /wan/videos` with a prompt and the exact `happywan` model; omit `action`.
 
-Use `reference_task_type` to select `reference`, `edit` or `extend`. Edit uses
-automatic duration and adaptive aspect ratio. Extend uses reference video with
-adaptive aspect ratio. Use either first/last frames or reference media. Reference
-limits are 50 images, 10 videos and 10 audio clips, with 45 seconds total for
-each of video and audio. Files and links are specific to Wan 3.
+```json
+POST /wan/videos
+{
+  "model": "happywan",
+  "prompt": "The camera smoothly follows an orange cat along a windowsill",
+  "resolution": "480P",
+  "duration": 2,
+  "async": true
+}
+```
+
+Save the returned `task_id` and poll `POST /wan/tasks` with `{"action":"retrieve","id":"YOUR_TASK_ID"}` using that same ID until `finished_at` is nonempty. Check `response.success` before using the completed task's `response.data.video_url`; pending acceptance is not success. On failure, report the actual error instead of automatically submitting again. The source has no matching HappyWan submission/pending/completed response examples; do not invent them.
+
+- Choose `480P`, `720P` or `1080P` (HappyWan default). Duration is an integer from 2–45, or `-1`/omitted for automatic duration. HappyWan Prime uses these same limits, not Wan 3's 30-second maximum.
+- Request the final image with `return_last_frame:true` and read `response.data.last_frame_url` when returned. Use `output_format:"mp4"` (default) or `"mov"`.
+- Each `media` item uses `type` and `url`. Use either one `first_frame` and optional one `last_frame`, or reference media. Reference limits are 50 images, 10 videos and 10 audio clips, with 45 seconds total for each of video and audio. At most 70 items are allowed. `file` and `link` are specific to Wan 3.
+- `reference_task_type` defaults to `auto` for text/frame generation. For reference generation choose `reference`. For `edit`, supply reference video with `duration:-1` and `ratio:"adaptive"`. For `extend`, supply reference video with `ratio:"adaptive"` and describe the direction of extension in the prompt.
+- HappyWan supports `ratio:"21:9"`; Wan 3 does not. HappyWan does not accept `seed`. Its prompt limit is 25,000 characters; do not apply these exceptions to Wan 2.6 or Wan 3.
+- Reference video input and successful output both contribute billable seconds; image and audio input do not add video seconds. HappyWan Prime prices input and output separately.
 
 ## Prime models
 
 Send `model: "happywan-prime"` with HappyWan inputs or `model: "wan3.0-video-prime"` with Wan 3 inputs.
 HappyWan Prime bills reference-video input and generated output at separate rates.
-Wan 3 Prime uses the actual serving tier reported in `usage.served_model`. Retrieve the original task ID for the final usage and cost.
+Wan 3 Prime uses the actual public serving tier reported in `usage.served_model`: `wan3.0-video` or `wan3.0-video-prime`. Retrieve the original task ID for the final usage and task `cost`; do not assume every Prime request was served at the accelerated tier or calculate charges from the requested duration alone. Inspect returned `input_video_duration`, `output_video_duration` and `billable_video_seconds` when present.
+
+Check [current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing) before submission. Reference USD comparisons depend on the selected Credits package and are not the account's final charge. See the [public integration guide (简体中文)](https://platform.acedata.cloud/documents/wan-videos-integration).

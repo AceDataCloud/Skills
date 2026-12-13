@@ -2775,5 +2775,147 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
         self.assertNotIn("shown in full only at creation", text)
 
 
+class RecentBackendChatProcedureTests(unittest.TestCase):
+    def test_astra_63_keeps_public_protocols_reasoning_and_billing_boundaries(self):
+        text = read_skill("ai-chat")
+        astra = next(line for line in text.splitlines() if line.startswith("`gpt-6.3-astra`,"))
+        for requirement in (
+            "Chat Completions, Responses and Messages", "exact public ID",
+            "`low`, `medium`, `high`, `xhigh`, and `max`", "`none` or `minimal`",
+            "`reasoning_effort`", "`reasoning.effort`", "not Chat fields",
+            "1,050,000", "922,000", "128,000", "API and account limits",
+            "Above 272,000", "entire request", "input/cache rates double",
+            "1.5 times", "protocol-specific cache accounting",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, astra)
+        native = text.split("## Native Claude Messages\n", 1)[1]
+        self.assertIn("Count Tokens lists also include `gpt-6.3-astra`", native)
+        for retired in ("gpt-4o-all", "gpt-4o-image", "gpt-5-all", "gpt-5.1-all",
+                        "gpt-4o-2024-05-13", "text-embedding-ada-002"):
+            self.assertNotIn(f"`{retired}`", text)
+
+    def test_minimax_uses_chat_schema_public_alias_and_actual_result(self):
+        text = read_skill("ai-chat").split("## MiniMax M4 Chat Completions\n", 1)[1].split("## MiMo\n", 1)[0]
+        request = json.loads(re.search(r"-d '(\{.*?\})'", text, re.DOTALL)[1])
+        self.assertEqual(request, {
+            "model": "MiniMax-M4",
+            "messages": [{"role": "user", "content": "Explain a solar eclipse in one sentence."}],
+            "max_completion_tokens": 256,
+        })
+        for requirement in (
+            "https://api.acedata.cloud/minimax/chat/completions",
+            "Authorization: Bearer $ACEDATACLOUD_API_TOKEN",
+            "Content-Type: application/json", "public `/v1/chat/completions` alias",
+            "https://api.acedata.cloud/v1", "same MiniMax permissions and pricing",
+            "**Allowed APIs**", "`image_url` and `video_url`",
+            "`choices[0].message.content`", "`choices[0].delta.content`",
+            "`stream_options.include_usage:true`", "`reasoning_content` and `tool_calls`",
+            "matching `tool_call_id`", "execute only authorized calls",
+            "reasoning plus final output", "subset billed at the cache-read rate",
+            "already includes reasoning tokens", "do not add them again",
+            "/documents/minimax-chat-completions-integration",
+            "no matching response example", "do not infer Responses, Messages or conversation support",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, text)
+        self.assertNotIn('"choices":', text)
+        self.assertNotIn('"usage":', text)
+
+
+class RecentBackendVideoProcedureTests(unittest.TestCase):
+    def test_veo_quickstart_pairs_explicit_lite_with_public_schema_response(self):
+        text = read_skill("veo-video")
+        quickstart = text.split("## Quick Start\n", 1)[1].split("## Models\n", 1)[0]
+        pair = re.search(r"-d '(.*?)'\n```\s+```json\n(.*?)\n```", quickstart, re.DOTALL)
+        self.assertIsNotNone(pair)
+        request, response = json.loads(pair[1]), json.loads(pair[2])
+        self.assertEqual(request["action"], "text2video")
+        self.assertEqual(request["model"], "veo31-lite")
+        self.assertTrue(request["prompt"])
+        self.assertNotIn("async", request)
+        self.assertIs(response["success"], True)
+        self.assertEqual(response["task_id"], "550e8400-e29b-41d4-a716-446655440000")
+        self.assertEqual(response["data"][0]["state"], "succeeded")
+        self.assertEqual(response["data"][0]["video_url"], "https://cdn.acedata.cloud/veo/veo-video-01.mp4")
+        for requirement in (
+            "OpenAPI request/response example, not a call run", "`data[0].video_url`",
+            "same ID", "Missing or empty `finished_at` means pending",
+            "`response.success`", "`response.data[].video_url`",
+            "never submit generation again merely to poll", "matching pending-query example",
+        ):
+            self.assertIn(requirement, quickstart)
+        for requirement in ("General application", "get-api-key-en.png", "/documents/platform-credential-create"):
+            self.assertIn(requirement, text.split("## Quick Start", 1)[0])
+
+    def test_veo_legacy_prices_and_lite_frame_modes_remain_distinct(self):
+        text = read_skill("veo-video")
+        for requirement in (
+            "deprecated for new integrations but remain accepted",
+            "Omitting `model` still selects `veo3-fast`",
+            "0.90 Credits for any of the three generation actions",
+            "0.72-Credit ingredients price", "7.64 Credits",
+            "one image is a first frame", "two are first/last frames",
+            "three use multi-image references", "8-second 720p or 1080p",
+        ):
+            self.assertIn(requirement, text)
+        self.assertNotIn('"4k"', text)
+        self.assertNotIn('"gif"', text)
+
+    def test_wan_model_specific_media_and_duration_rules(self):
+        text = read_skill("wan-video")
+        for model in ("happywan", "happywan-prime", "wan3.0-video", "wan3.0-video-prime"):
+            self.assertIn(f"| `{model}` |", text)
+        happywan = text.split("## HappyWan Standard\n", 1)[1].split("## Prime models\n", 1)[0]
+        request, = json_examples(happywan)
+        self.assertEqual(request["model"], "happywan")
+        self.assertEqual(request["resolution"], "480P")
+        self.assertEqual(request["duration"], 2)
+        self.assertTrue(request["prompt"])
+        self.assertIs(request["async"], True)
+        self.assertNotIn("action", request)
+        for requirement in (
+            "same ID until `finished_at` is nonempty", "`response.success`",
+            "`response.data.video_url`", "`response.data.last_frame_url`",
+            "no matching HappyWan submission/pending/completed response examples",
+            "50 images, 10 videos and 10 audio clips", "At most 70 items",
+            "`file` and `link` are specific to Wan 3", "`duration:-1`",
+            '`ratio:"adaptive"`', '`ratio:"21:9"`; Wan 3 does not',
+            "does not accept `seed`", "25,000 characters",
+            "HappyWan Prime uses these same limits", "not Wan 3's 30-second maximum",
+        ):
+            self.assertIn(requirement, happywan)
+        self.assertIn("at most 10 media items total", text)
+        self.assertIn("Wan 2.6 durations are 5, 10, or 15 seconds", text)
+        self.assertNotIn('"success":', happywan)
+
+    def test_wan_prime_billing_uses_returned_public_serving_tier(self):
+        text = read_skill("wan-video").split("## Prime models\n", 1)[1]
+        for requirement in (
+            "input and generated output at separate rates", "`usage.served_model`",
+            "`wan3.0-video` or `wan3.0-video-prime`", "task `cost`",
+            "requested duration alone", "`input_video_duration`",
+            "`output_video_duration`", "`billable_video_seconds`",
+            "selected Credits package", "not the account's final charge",
+            "/services/wan?tab=pricing", "/documents/wan-videos-integration",
+        ):
+            self.assertIn(requirement, text)
+
+
+class RechargeCardBatchHelpTests(unittest.TestCase):
+    def test_shared_inventory_and_service_destinations_do_not_expand_seller_scope(self):
+        text = " ".join(read_skill("ace-recharge-card").split("## Shared-batch redemption help\n", 1)[1].split())
+        for requirement in (
+            "original link", "face value, unit and destination", "sign in or register",
+            "same page", "one card per batch", "codes share inventory",
+            "Do not claim on the buyer's behalf, issue cards", "guessed share link",
+            "General Credits", "Coding Plan Credits", "named service's account",
+            "unit printed on the card", "usage cards add quota", "period-package cards",
+            "package duration fixed at issuance", "authentication requirements still apply",
+            "does not add service-card stock",
+        ):
+            self.assertIn(requirement, text)
+
+
 if __name__ == "__main__":
     unittest.main()
