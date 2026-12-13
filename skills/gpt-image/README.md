@@ -2,24 +2,24 @@
 
 Use GPT Image through the **Ace Data Cloud** API from an Agent Skills-compatible coding assistant. This Skill is maintained by Ace Data Cloud and uses your Ace service API key; it does not claim to be published by GPT Image. Install it independently; the account Skill and an MCP server are optional.
 
-[简体中文](readme.zh-CN.md) · [skills.sh installation page](https://skills.sh/acedatacloud/skills/gpt-image-2-5) · [current models and pricing](https://platform.acedata.cloud/models?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)
+[简体中文](readme.zh-CN.md) · [skills.sh installation page](https://skills.sh/acedatacloud/skills/gpt-image) · [current models and pricing](https://platform.acedata.cloud/models?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)
 
 ## 1. Install this service only
 
 Open the skills.sh page above and check the repository is **acedatacloud/skills**. In your project terminal:
 
 ```bash
-npx --yes skills@1.7.2 add acedatacloud/skills --skill gpt-image-2-5 -a codex --yes
+npx --yes skills@1.7.2 add acedatacloud/skills --skill gpt-image -a codex --yes
 npx --yes skills@1.7.2 list
 ```
 
-This example targets Codex; replace `codex` with your supported agent, such as `claude-code` or `cursor`. For Codex, the installed instructions are `.agents/skills/gpt-image-2-5/SKILL.md`. Start a fresh session. Installation does not generate media or set up an API key. This is a Skill, not a model-provider dropdown or a new extension button.
+This example targets Codex; replace `codex` with your supported agent, such as `claude-code` or `cursor`. For Codex, the installed instructions are `.agents/skills/gpt-image/SKILL.md`. Start a fresh session. Installation does not generate media or set up an API key. This is a Skill, not a model-provider dropdown or a new extension button.
 
 For the released snapshot checked on 2026-10-18, use `https://github.com/AceDataCloud/Skills/tree/v2026.1017.279001` in place of `acedatacloud/skills`. That released snapshot predates these improved instructions; use the default branch after this PR is merged to receive them.
 
 ![Real skills.sh installation control](https://raw.githubusercontent.com/AceDataCloud/Skills/0901d63b7f7d216318463b1c33976838a084da3b/docs/skills-sh/installation-page-20261017.jpg)
 
-Actual account-Skill page captured on 2026-10-17, showing the same installation control. Use this service's slug above; the screenshot is not a gpt-image-2-5 installation or generation result. [Image sources and limits](https://github.com/AceDataCloud/Skills/blob/0901d63b7f7d216318463b1c33976838a084da3b/docs/skills-sh/image-sources.json).
+Actual account-Skill page captured on 2026-10-17, showing the same installation control. Use this service's slug above; the screenshot is not a gpt-image installation or generation result. [Image sources and limits](https://github.com/AceDataCloud/Skills/blob/0901d63b7f7d216318463b1c33976838a084da3b/docs/skills-sh/image-sources.json).
 
 ## 2. Register, sign in and get the correct API key
 
@@ -83,7 +83,7 @@ Use the exact task response fields and terminal states in SKILL.md. A URL in thi
 
 Support: [dev@acedata.cloud](mailto:dev@acedata.cloud). Source: [AceDataCloud/Skills](https://github.com/AceDataCloud/Skills). skills.sh installation counters are not unique users or revenue. Source links use the three supported UTM fields for this skills.sh guide; they do not prove a registration or payment.
 
-This Skill also supports GPT Image 2.6 Flare/Sunburst and their `:reverse` / `:official` variants. Keep the existing installation slug `gpt-image-2-5`.
+This Skill also supports GPT Image 2.6 Flare/Sunburst and their `:reverse` / `:official` variants. Keep the existing installation slug `gpt-image`.
 
 Native GIF generation/editing is available for GPT Image 2.6 Flare/Sunburst (standard, reverse, official). Use `output_format=gif`, with optional `frame_count` and `frame_duration_ms` (defaults: 9 frames, 200 ms, 512x512 preview).  Static PNG/JPEG/WebP supports 4K; 4K is not a GIF size.
 

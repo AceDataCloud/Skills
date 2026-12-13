@@ -27,7 +27,7 @@
       "title": "GPT Image by Ace Data Cloud",
       "description": "Install the GPT Image Skill independently; connect your own Ace API key.",
       "skills": [
-        "gpt-image-2-5"
+        "gpt-image"
       ]
     },
     {

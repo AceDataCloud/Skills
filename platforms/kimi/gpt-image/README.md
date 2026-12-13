@@ -8,4 +8,4 @@ Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kimi. Obtain your 
 
 Start with `/gpt-image-by-ace:check` to inspect models, capabilities or the connection without submitting generation. Run `/gpt-image-by-ace:status <task_id>` to retrieve the original task.
 
-Commands: `/gpt-image-by-ace:check`, `/gpt-image-by-ace:create`, `/gpt-image-by-ace:status`. See the [manifest](kimi.plugin.json) for tool permissions and the [canonical guide](https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image-2-5) for examples and pricing information.
+Commands: `/gpt-image-by-ace:check`, `/gpt-image-by-ace:create`, `/gpt-image-by-ace:status`. See the [manifest](kimi.plugin.json) for tool permissions and the [canonical guide](https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image) for examples and pricing information.

@@ -15,4 +15,4 @@ Save the exact returned task_id. Use `gpt_image_get_task` to query that same tas
 
 If the user supplies an existing task ID, query it directly without generating. If a request returns 401/403, explain key/scope or moderation errors without requesting secrets; for 429 wait and reduce concurrency; for 5xx/timeout inspect the existing task before any separately approved resubmission.
 
-The release bundles the [canonical service guide](../../references/gpt-image-2-5/SKILL.md). In a source checkout, see the [shared Skill](https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image-2-5). Use the tools in this plugin’s manifest for Kimi requests.
+The release bundles the [canonical service guide](../../references/gpt-image/SKILL.md). In a source checkout, see the [shared Skill](https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image). Use the tools in this plugin’s manifest for Kimi requests.

@@ -2755,7 +2755,7 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
                 self.assertNotIn("docs.acedata.cloud", text)
 
     def test_shared_image_guides_do_not_publish_the_retired_standalone_guide(self):
-        text = read_skill("gpt-image-2-5")
+        text = read_skill("gpt-image")
         for alias in ("openai-images-generations-integration", "openai-images-edits-integration"):
             self.assertIn(f"https://platform.acedata.cloud/documents/{alias}", text)
         self.assertIn("same application key", text)

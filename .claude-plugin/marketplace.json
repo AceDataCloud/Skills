@@ -20,7 +20,7 @@
         "./skills/suno-music",
         "./skills/producer-music",
         "./skills/fish-audio",
-        "./skills/gpt-image-2-5",
+        "./skills/gpt-image",
         "./skills/midjourney-image",
         "./skills/flux-image",
         "./skills/seedream-image",
