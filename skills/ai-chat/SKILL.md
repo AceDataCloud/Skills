@@ -138,8 +138,7 @@ POST /v1/chat/completions
 `chatgpt`, `claude`, `gemini`, `grok`, `kimi`, `glm`, `mimo`, and `deepseek`.
 
 > **Choose the endpoint from the published model contract, not the model name.**
-> `gpt-4o-image` is a published chat model; do not exclude it because its name
-> ends in `-image`. Check the current model catalog and the selected API's model
+> Check the current model catalog and the selected API's model
 > list for supported protocols. Image-generation models use their documented
 > endpoints, such as `POST /v1/models/{model}:generateContent` or
 > `/nano-banana/images`; a name suffix does not establish endpoint support.
@@ -317,7 +316,7 @@ POST /openai/embeddings
 }
 ```
 
-`text-embedding-ada-002` is retired; do not send new requests with that model. Rebuild existing indexes with the selected supported model before querying them; do not mix vectors from different models in one index or silently switch models for an existing index.
+Rebuild existing indexes with the selected supported model before querying them; do not mix vectors from different models in one index or silently switch models for an existing index.
 
 ## Native Claude Messages
 

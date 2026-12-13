@@ -2054,7 +2054,6 @@ class EmbeddingsProcedureTests(unittest.TestCase):
         for requirement in (
             "POST /openai/embeddings",
             "public alias `/v1/embeddings`",
-            "`text-embedding-ada-002` is retired",
             "Rebuild existing indexes",
             "do not mix vectors from different models",
         ):
