@@ -198,3 +198,9 @@ automatic duration and adaptive aspect ratio. Extend uses reference video with
 adaptive aspect ratio. Use either first/last frames or reference media. Reference
 limits are 50 images, 10 videos and 10 audio clips, with 45 seconds total for
 each of video and audio. Files and links are specific to Wan 3.
+
+## Prime models
+
+Send `model: "happywan-prime"` with HappyWan inputs or `model: "wan3.0-video-prime"` with Wan 3 inputs.
+HappyWan Prime bills reference-video input and generated output at separate rates.
+Wan 3 Prime uses the actual serving tier reported in `usage.served_model`. Retrieve the original task ID for the final usage and cost.

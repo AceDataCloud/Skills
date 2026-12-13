@@ -13,6 +13,6 @@ For `lookup`, pass the original task ID and use `{}` for `request_json`. For the
 
 The skill accepts JSON requests. Paste public HTTPS media references where the product's JSON schema supports them. Local file multipart upload is outside this native entrypoint. [Product API schema](https://docs.acedata.cloud/openapi/wan.json)
 
-HappyWan Standard accepts model `happywan`, typed media, 2–45 seconds, and optional reference_task_type, return_last_frame and output_format. A Wan 2.6 request can use `operation: video` with `{"model":"wan2.6-t2v","action":"text2video","prompt":"A horse at sunrise"}`. For Wan 3.0, use `wan3.0-video` and supply `media` for frame or reference input. The model infers the workflow from those media entries.
+Prime models are `happywan-prime` (HappyWan inputs) and `wan3.0-video-prime` (Wan 3 inputs). HappyWan Standard accepts model `happywan`, typed media, 2–45 seconds, and optional reference_task_type, return_last_frame and output_format. A Wan 2.6 request can use `operation: video` with `{"model":"wan2.6-t2v","action":"text2video","prompt":"A horse at sunrise"}`. For Wan 3.0, use `wan3.0-video` and supply `media` for frame or reference input. The model infers the workflow from those media entries.
 
 The source install folder uses `acedatacloud-wan`. A Community Hub item gets its own ID from the publisher upload workflow. This source candidate has not been published in the Hub.

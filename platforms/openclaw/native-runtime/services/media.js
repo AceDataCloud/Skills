@@ -255,7 +255,8 @@ export function mapVideoRequest(service, req) {
     throw new Error("Use the dedicated service edit/extend tool for this video operation.");
   if (audios.length && !["seedance", "minimax", "wan"].includes(service))
     throw new Error("This native video operation does not accept reference audio.");
-  const happyWan = service === "wan" && req.model === "happywan";
+  const happyWan = service === "wan" && ["happywan", "happywan-prime"].includes(req.model);
+  const wan3 = service === "wan" && ["wan3.0-video", "wan3.0-video-prime"].includes(req.model);
   const maxImages =
     service === "veo"
       ? req.model.endsWith("-ingredients")
@@ -265,7 +266,7 @@ export function mapVideoRequest(service, req) {
         ? 2
         : ["seedance", "minimax", "grok"].includes(service)
           ? 9
-          : service === "wan" && req.model === "wan3.0-video"
+          : wan3
             ? 10
             : happyWan ? 50 : service === "happyhorse" && req.model.endsWith("-r2v")
               ? 9
@@ -273,7 +274,7 @@ export function mapVideoRequest(service, req) {
   if (
     images.length > maxImages ||
     (happyWan && audios.length > 10) ||
-    videos.length > (happyWan ? 10 : service === "wan" && req.model === "wan3.0-video" ? 5 : 1)
+    videos.length > (happyWan ? 10 : wan3 ? 5 : 1)
   )
     throw new Error("Too many reference assets for this native operation.");
   if (service === "veo" && req.model.endsWith("-ingredients") && !images.length)
@@ -284,7 +285,7 @@ export function mapVideoRequest(service, req) {
     throw new Error("The selected Seedance model requires an input image.");
   if (service === "seedance" && req.model.includes("lite-t2v") && images.length)
     throw new Error("The selected Seedance model only supports text-to-video.");
-  if (service === "wan" && !happyWan && req.model !== "wan3.0-video") {
+  if (service === "wan" && !happyWan && !wan3) {
     if (req.model.includes("-i2v") && !images.length)
       throw new Error("The selected Wan model requires an input image.");
     if (req.model.endsWith("-r2v") && !videos.length)
@@ -359,7 +360,7 @@ export function mapVideoRequest(service, req) {
     if (images.length) params.image_urls = images;
   } else if (service === "wan") {
     params.action = images.length ? "image2video" : "text2video";
-    if (happyWan || req.model === "wan3.0-video") {
+    if (happyWan || wan3) {
       if (happyWan) delete params.action;
       params.media = [
         ...(req.inputImages ?? []).map((a) => ({
