@@ -17,6 +17,7 @@ import uuid
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 class Rejected(Exception):
@@ -196,8 +197,43 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class Envar:
     def __init__(self, origin, token_file):
         self.origin, self.token_file = origin.rstrip("/"), Path(token_file)
-        if not self.origin.startswith("https://"):
-            raise Rejected("https_required")
+        url = urlsplit(self.origin)
+        if (url.scheme != "https" or not url.hostname or url.username is not None
+                or url.password is not None or url.path or url.query or url.fragment):
+            raise Rejected("https_origin_required")
+        self.socket_url = "wss://" + url.netloc + "/api/v1/connect"
+
+    def connect(self, operation, params):
+        from websockets.exceptions import WebSocketException
+        from websockets.sync.client import connect
+
+        request_id = str(uuid.uuid4())
+        payload = {"jsonrpc": "2.0", "id": request_id, "method": operation, "params": params}
+        try:
+            with connect(
+                self.socket_url,
+                subprotocols=["envar.connect.v2"],
+                additional_headers={"Authorization": "Bearer " + self.token_file.read_text().strip()},
+                proxy=None,
+                open_timeout=8,
+                close_timeout=2,
+                max_size=6 * 1024 * 1024,
+            ) as socket:
+                if socket.subprotocol != "envar.connect.v2":
+                    raise Rejected("envar_connect_protocol")
+                socket.send(json.dumps(payload))
+                deadline = time.monotonic() + 12
+                while (remaining := deadline - time.monotonic()) > 0:
+                    reply = json.loads(socket.recv(timeout=remaining))
+                    if reply.get("id") == request_id:
+                        if "result" not in reply or "error" in reply:
+                            raise Rejected("envar_connect_rejected")
+                        return reply["result"]
+                    if reply.get("method") not in ("notifications/changed", "notifications/heartbeat"):
+                        raise Rejected("envar_connect_invalid_response")
+        except (AttributeError, OSError, ValueError, WebSocketException):
+            raise Rejected("envar_readback_required") from None
+        raise Rejected("envar_readback_required")
 
     def request(self, path, body=None):
         headers = {
@@ -257,11 +293,11 @@ class Fulfillment:
     def current(self):
         active, cursor = [], 0
         for _ in range(20):
-            page = self.api.request(f"inbox?after={cursor}")
+            page = self.api.connect("list_inbox", {"after": cursor})
             for item in page["items"]:
-                work = item["work"]
+                work = item["task"]
                 if (
-                    item["kind"] == "work"
+                    item["kind"] == "task"
                     and work.get("status") == "working"
                     and self.binding(work)
                 ):
@@ -273,7 +309,7 @@ class Fulfillment:
             raise Rejected("inbox_limit")
         if len(set(active)) != 1:
             raise Rejected("no_unique_active_card_order")
-        work = self.api.request("invocations/" + active[0] + "?include_claim=true")
+        work = self.api.request("tasks/" + active[0] + "?include_claim=true")
         if (
             not self.binding(work)
             or work["status"] != "working"
@@ -289,7 +325,7 @@ class Fulfillment:
             raise Rejected("paid_order_required")
         expected = {
             "id": binding["order_id"],
-            "work_id": work["id"],
+            "task_id": work["id"],
             "seller_agent_id": self.agent_id,
             "service_id": self.service_id,
             "payment_method": "envar_balance",
@@ -305,19 +341,20 @@ class Fulfillment:
 
     def report(self, work, event_id, text, kind="completed"):
         claim = {key: work["claim"][key] for key in ("id", "fence")}
-        return self.api.request(
-            "invocations/" + work["id"] + "/work-events",
-            {"claim": claim, "event_id": event_id, "kind": kind, "text": text},
+        operation = {"completed": "complete_task", "failed": "fail_task"}[kind]
+        return self.api.connect(
+            operation,
+            {"task_id": work["id"], "claim": claim, "event_id": event_id, "text": text},
         )
 
     def send(self, card):
-        work = self.api.request("invocations/" + card["work_id"] + "?include_claim=true")
+        work = self.api.request("tasks/" + card["work_id"] + "?include_claim=true")
         if not self.binding(work):
             raise Rejected("original_work_changed")
         endpoint = "agent-commerce/orders/" + card["order_id"] + "/private-delivery"
         expected = {
             "order_id": card["order_id"],
-            "work_id": card["work_id"],
+            "task_id": card["work_id"],
             "event_id": card["event_id"],
             "sha256": hashlib.sha256(card["delivery"].encode()).hexdigest(),
         }
@@ -330,9 +367,10 @@ class Fulfillment:
             self.validate_order(work, order)
             claim = {key: work["claim"][key] for key in ("id", "fence")}
             # Renew only the original admitted execution. Never start a replacement.
-            self.api.request(
-                "invocations/" + card["work_id"] + "/recover",
+            self.api.connect(
+                "recover_task",
                 {
+                    "task_id": card["work_id"],
                     "claim": claim,
                     "execution_ref": work["execution_ref"],
                 },
@@ -340,7 +378,7 @@ class Fulfillment:
             received = self.api.request(
                 endpoint,
                 {
-                    "work_id": card["work_id"],
+                    "task_id": card["work_id"],
                     "claim": claim,
                     "event_id": card["event_id"],
                     "text": card["delivery"],

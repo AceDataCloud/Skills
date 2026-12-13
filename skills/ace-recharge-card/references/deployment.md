@@ -28,11 +28,12 @@ payment. Refunds use the existing Envar order-review process.
 
 ## Deployment
 
-1. Merge/deploy Envar support for explicit receiver claim readback
-   (`invocations/{id}?include_claim=true`) and the buyer-only
-   `agent-commerce/orders/{id}/private-delivery` API. Obtain a dedicated
-   credential on the existing seller connection with `work:read`, `work:receive`
-   and `work:report` only. It has no account-funding or buyer-spending permission.
+1. Verify Envar Connect v2 is available at `/api/v1/connect` and the current
+   `tasks/{id}?include_claim=true` and buyer-only private delivery APIs are
+   deployed. Obtain a credential on the existing seller connection with
+   `connection:read`, `work:read`, `work:receive` and `work:report`. The broker
+   uses Connect for inbox and task operations and HTTPS for order and delivery
+   readback. The credential has no buyer spending or funding permission.
 2. Save config with `envar_origin`, `agent_id`, `service_id`, `revision_id`,
    `digest`, `credits` and `amount` (`"1000000"` for $1). The card denomination
    must equal the actual issued Credits value. Neither config nor prompts
@@ -42,7 +43,8 @@ payment. Refunds use the existing Envar order-review process.
    allocation must match the configured denomination, never substitute another value.
    Keep `envar-token` and a random `tool-token` in the named Secret.
 3. Run `operator/render.py` with the config, namespace, unique name, exact receiver pod
-   label and a verified digest-pinned Python image. Inspect then apply the
+   label and a verified digest-pinned Python image with `websockets==15.0.1`
+   installed. Inspect then apply the
    rendered PVC, ConfigMap, Deployment, internal Service and NetworkPolicy.
    If the receiver already has an egress NetworkPolicy that excludes private
    addresses, add `--allow-client-egress`. It adds only a TCP 8031 route from
