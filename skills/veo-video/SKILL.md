@@ -10,9 +10,13 @@ compatibility: Requires ACEDATACLOUD_API_TOKEN in .env file (see _shared/authent
 
 # Veo Video Generation
 
-Generate AI videos through AceDataCloud's Google Veo API.
+Generate 8-second 720p or 1080p videos through AceDataCloud's Google Veo API. Use `veo31-lite` explicitly for new calls.
 
-> **Setup:** See [authentication](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/authentication.md) for token setup.
+> **Setup:** See [authentication](../_shared/authentication.md). Sign in at [Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy the key beside **API KEY**, marked **1** below. Make `ACEDATACLOUD_API_TOKEN` available to the assistant process; never paste a key into a prompt.
+
+![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+[Detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create) · [Current Veo pricing](https://platform.acedata.cloud/services/veo?tab=pricing) · [Integration guide (简体中文)](https://platform.acedata.cloud/documents/veo-videos-integration)
 
 ## Quick Start
 
@@ -20,18 +24,32 @@ Generate AI videos through AceDataCloud's Google Veo API.
 curl -X POST https://api.acedata.cloud/veo/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"action": "text2video", "prompt": "a whale breaching in slow motion at golden hour", "model": "veo31-lite", "async": true}'
+  -d '{"action":"text2video","model":"veo31-lite","prompt":"White ceramic coffee mug on glossy marble counter, top with morning window light. Camera slowly rotates 360 degrees around the mug, pausing briefly at the handle."}'
 ```
 
-> **Async:** See [async task polling](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/async-tasks.md). Poll via `POST /veo/tasks` with `{"action":"retrieve","id":"..."}`.
-This returns a task ID immediately. Poll for the result:
-
-```bash
-curl -X POST https://api.acedata.cloud/veo/tasks \
-  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"action":"retrieve","id":"<task_id from above>"}'
+```json
+{
+  "success": true,
+  "task_id": "550e8400-e29b-41d4-a716-446655440000",
+  "trace_id": "550e8400-e29b-41d4-a716-446655440001",
+  "started_at": 1786281000.123,
+  "finished_at": 1786281045.456,
+  "elapsed": 45.333,
+  "data": [
+    {
+      "id": "veo-video-01",
+      "video_url": "https://cdn.acedata.cloud/veo/veo-video-01.mp4",
+      "created_at": "2026-08-09T14:30:00Z",
+      "complete_at": "2026-08-09T14:30:45Z",
+      "state": "succeeded"
+    }
+  ]
+}
 ```
+
+This is the public [Veo API](https://platform.acedata.cloud/documents/veo-videos) OpenAPI request/response example, not a call run for this Skill. New calls return their own IDs and media. For a synchronous successful reply, use `data[0].video_url` and save `data[0].id` for follow-up operations.
+
+For async execution, set `async:true` and keep the returned `task_id`. Query `POST /veo/tasks` with `action:"retrieve"` and `id` equal to that original task ID. Missing or empty `finished_at` means pending; keep querying the same ID, never submit generation again merely to poll. After `finished_at` is present, inspect `response.success` and each video's `state`; only successful videos with `state:"succeeded"` are final. Read `response.data[].video_url`, not a top-level task URL. On failure, report the actual `response.error` and trace/task IDs. The source does not supply a matching pending-query example, so none is fabricated here; see [task polling](../_shared/async-tasks.md).
 
 ## Models
 
@@ -42,7 +60,7 @@ curl -X POST https://api.acedata.cloud/veo/tasks \
 | `veo31`, `veo3` | Lite via compatibility ID | 7.64 Credits for text or frame input |
 | `veo31-fast-ingredients` | Lite with 1–3 reference images | 0.72 Credits |
 
-Legacy IDs submitted with `ingredients2video` retain the 0.72-Credit ingredients price. Set `model` explicitly when quoting a price.
+Legacy IDs are deprecated for new integrations but remain accepted; all generate with Veo 3.1 Lite. Omitting `model` still selects `veo3-fast`, not the new Lite price. Legacy IDs submitted with `ingredients2video` retain the 0.72-Credit ingredients price; explicitly selecting `veo31-lite` costs 0.90 Credits for any of the three generation actions. Set `model` explicitly when quoting a price. Retrieving the 1080p version of an existing video is priced separately from generation.
 
 ## Workflows
 
@@ -75,7 +93,7 @@ POST /veo/videos
 
 ### 3. Ingredients-to-Video (Multi-Image Blend)
 
-Blend 1–3 reference images into a video with `ingredients2video`.
+Submit 1–3 images with `ingredients2video`. Lite selects the input mode by count: one image is a first frame, two are first/last frames, and three use multi-image references.
 
 ```json
 POST /veo/videos
@@ -119,7 +137,7 @@ POST /veo/videos
 - Veo 3 and 3.1 models generate **native audio**
 - The `get1080p` action uses `video_id` (from a prior generation), not a URL
 - `aspect_ratio` is **only valid** for the `image2video` action
-- `image_urls` accepts an array — up to 2 images for `image2video`, up to 3 for `ingredients2video`
+- `image_urls` accepts an array — up to 2 images for `image2video`, up to 3 for `ingredients2video`; with Lite, one/two/three images select first-frame/first-last-frame/reference mode respectively
 - `veo31-fast-ingredients` **requires** image input — it cannot do text-only generation
 - Documented `aspect_ratio` values are only `"16:9"` and `"9:16"`
 - `translation: true` auto-translates Chinese or other non-English prompts before sending to Veo
