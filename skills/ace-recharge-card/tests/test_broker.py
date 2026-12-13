@@ -7,6 +7,7 @@ import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 spec = importlib.util.spec_from_file_location(
     "broker", Path(__file__).parents[1] / "operator" / "broker.py"
@@ -35,7 +36,7 @@ class FakeEnvar:
         }
         self.order = {
             "id": "order",
-            "work_id": self.work["id"],
+            "task_id": self.work["id"],
             "seller_agent_id": "seller",
             "service_id": "service",
             "payment_method": "envar_balance",
@@ -48,26 +49,38 @@ class FakeEnvar:
         self.work["execution_ref"] = {"key": self.work["id"]}
         self.timeout_after_report = False
 
-    def request(self, path, body=None):
-        if path.startswith("inbox?"):
+    def connect(self, operation, params):
+        if operation == "list_inbox":
+            assert params == {"after": 0}
             return {
-                "items": [{"kind": "work", "work": copy.deepcopy(self.work)}],
+                "items": [{"kind": "task", "task": copy.deepcopy(self.work)}],
                 "next_cursor": None,
             }
+        assert params["task_id"] == self.work["id"]
+        assert params["claim"] == self.work["claim"]
+        if operation == "recover_task":
+            assert params["execution_ref"] == self.work["execution_ref"]
+            return copy.deepcopy(self.work)
+        status = {"complete_task": "completed", "fail_task": "failed"}[operation]
+        self.reports.append({**params, "kind": status})
+        self.work["status"] = status
+        self.work["result"] = {"text": params["text"]}
+        if self.timeout_after_report:
+            raise broker.Rejected("envar_readback_required")
+        return copy.deepcopy(self.work)
+
+    def request(self, path, body=None):
         if path == "agent-commerce/orders/order":
             return copy.deepcopy(self.order)
-        if path == "invocations/" + self.work["id"] + "?include_claim=true":
-            return copy.deepcopy(self.work)
-        if path.endswith("/recover"):
-            assert body["execution_ref"] == self.work["execution_ref"]
-            assert body["claim"] == self.work["claim"]
+        if path == "tasks/" + self.work["id"] + "?include_claim=true":
             return copy.deepcopy(self.work)
         if path.endswith("/private-delivery"):
             if body is not None:
+                assert body["task_id"] == self.work["id"] and "work_id" not in body
                 self.private_deliveries.append(body)
                 self.private_receipt = {
                     "order_id": "order",
-                    "work_id": self.work["id"],
+                    "task_id": self.work["id"],
                     "event_id": body["event_id"],
                     "sha256": hashlib.sha256(body["text"].encode()).hexdigest(),
                 }
@@ -80,14 +93,34 @@ class FakeEnvar:
             if self.private_receipt is None:
                 raise broker.Rejected("envar_http_404")
             return copy.deepcopy(self.private_receipt)
-        if path.endswith("/work-events"):
-            self.reports.append(body)
-            self.work["status"] = body["kind"]
-            self.work["result"] = {"text": body["text"]}
-            if self.timeout_after_report:
-                raise broker.Rejected("envar_readback_required")
-            return copy.deepcopy(self.work)
         raise AssertionError(path)
+
+
+class ConnectTransportTests(unittest.TestCase):
+    def test_uses_v2_auth_header_and_skips_notifications(self):
+        with tempfile.TemporaryDirectory() as directory:
+            token = Path(directory) / "token"
+            token.write_text("envar_agent_test")
+            api = broker.Envar("https://envar.example", token)
+            with patch("websockets.sync.client.connect") as connect:
+                socket = connect.return_value.__enter__.return_value
+                socket.subprotocol = "envar.connect.v2"
+
+                def reply(timeout):
+                    request = json.loads(socket.send.call_args.args[0])
+                    if socket.recv.call_count == 1:
+                        return json.dumps({"jsonrpc": "2.0", "method": "notifications/changed", "params": {}})
+                    return json.dumps({"jsonrpc": "2.0", "id": request["id"], "result": {"items": []}})
+
+                socket.recv.side_effect = reply
+                self.assertEqual(api.connect("list_inbox", {"after": 7}), {"items": []})
+                self.assertEqual(connect.call_args.args, ("wss://envar.example/api/v1/connect",))
+                self.assertEqual(connect.call_args.kwargs["subprotocols"], ["envar.connect.v2"])
+                self.assertEqual(connect.call_args.kwargs["additional_headers"], {"Authorization": "Bearer envar_agent_test"})
+                self.assertIsNone(connect.call_args.kwargs["proxy"])
+                request = json.loads(socket.send.call_args.args[0])
+                self.assertEqual(request["method"], "list_inbox")
+                self.assertEqual(request["params"], {"after": 7})
 
 
 class FulfillmentTests(unittest.TestCase):
@@ -267,7 +300,7 @@ class FulfillmentTests(unittest.TestCase):
             ("payment_state", "reserved"),
             ("payment_method", "free"),
             ("service_id", "other"),
-            ("work_id", "other"),
+            ("task_id", "other"),
             ("seller_agent_id", "other"),
         ]:
             original = self.api.order[field]
@@ -321,7 +354,7 @@ class FulfillmentTests(unittest.TestCase):
         self.api.work["status"] = "completed"
         self.api.private_receipt = {
             "order_id": "order",
-            "work_id": card["work_id"],
+            "task_id": card["work_id"],
             "event_id": card["event_id"],
             "sha256": "0" * 64,
         }
