@@ -24,7 +24,7 @@ Choose the service you want, then install **that Skill only**. Each integration 
 | Suno | [Suno on skills.sh](https://skills.sh/acedatacloud/skills/suno-music) | `suno-music` | [English](skills/suno-music/README.md) / [简体中文](skills/suno-music/readme.zh-CN.md) |
 | Seedance | [Seedance on skills.sh](https://skills.sh/acedatacloud/skills/seedance-video) | `seedance-video` | [English](skills/seedance-video/README.md) / [简体中文](skills/seedance-video/readme.zh-CN.md) |
 | HappyHorse | [HappyHorse on skills.sh](https://skills.sh/acedatacloud/skills/happyhorse-video) | `happyhorse-video` | [English](skills/happyhorse-video/README.md) / [简体中文](skills/happyhorse-video/readme.zh-CN.md) |
-| GPT Image | [GPT Image on skills.sh](https://skills.sh/acedatacloud/skills/gpt-image-2-5) | `gpt-image-2-5` | [English](skills/gpt-image-2-5/README.md) / [简体中文](skills/gpt-image-2-5/readme.zh-CN.md) |
+| GPT Image | [GPT Image on skills.sh](https://skills.sh/acedatacloud/skills/gpt-image) | `gpt-image` | [English](skills/gpt-image/README.md) / [简体中文](skills/gpt-image/readme.zh-CN.md) |
 | Nano Banana | [Nano Banana on skills.sh](https://skills.sh/acedatacloud/skills/nano-banana-image) | `nano-banana-image` | [English](skills/nano-banana-image/README.md) / [简体中文](skills/nano-banana-image/readme.zh-CN.md) |
 
 For example, install Suno into your Codex project:
@@ -159,7 +159,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 
 | Skill | Description |
 |-------|-------------|
-| [gpt-image-2-5](skills/gpt-image-2-5/) | Generate and edit GPT Image 2.5/2.6 Flare or Sunburst images, including reverse/official variants, 2.6 animated GIFs and annotation-guided static edits |
+| [gpt-image](skills/gpt-image/) | Generate and edit GPT Image 2.5/2.6 Flare or Sunburst images, including reverse/official variants, 2.6 animated GIFs and annotation-guided static edits |
 | [midjourney-image](skills/midjourney-image/) | Private integration status and legacy imagine-request troubleshooting; not currently published |
 | [flux-image](skills/flux-image/) | Generate/edit Flux images and generate FLUX 3 videos |
 | [qwen-image](skills/qwen-image/) | Generate and edit images with Qwen Image 3 |

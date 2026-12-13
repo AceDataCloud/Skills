@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 
-SKILL = Path(__file__).parents[1] / "skills" / "gpt-image-2-5" / "SKILL.md"
+SKILL = Path(__file__).parents[1] / "skills" / "gpt-image" / "SKILL.md"
 
 
 class GPTImage25SkillContractTests(unittest.TestCase):

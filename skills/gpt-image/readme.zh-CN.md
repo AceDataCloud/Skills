@@ -2,18 +2,18 @@
 
 通过 Ace Data Cloud 的 API 在编程助手中使用 GPT Image。本集成由 **Ace Data Cloud** 维护，不冒充 GPT Image 原厂官方发布。每个技能可独立安装，不需要先安装通用账户技能或 MCP。
 
-[English](README.md) · [skills.sh 安装入口](https://skills.sh/acedatacloud/skills/gpt-image-2-5) · [当前模型与价格](https://platform.acedata.cloud/models?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)
+[English](README.md) · [skills.sh 安装入口](https://skills.sh/acedatacloud/skills/gpt-image) · [当前模型与价格](https://platform.acedata.cloud/models?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)
 
 ## 1. 只安装这一个技能
 
 确认仓库为 **acedatacloud/skills**，在项目终端运行：
 
 ```bash
-npx --yes skills@1.7.2 add acedatacloud/skills --skill gpt-image-2-5 -a codex --yes
+npx --yes skills@1.7.2 add acedatacloud/skills --skill gpt-image -a codex --yes
 npx --yes skills@1.7.2 list
 ```
 
-`codex` 可换成已支持的 `claude-code` 或 `cursor`。Codex 文件位于 `.agents/skills/gpt-image-2-5/SKILL.md`；安装后开启新会话。安装不会生成媒体，也不会替你配置 Key。2026-10-18 验过的固定源码是 `v2026.1017.279001`；该版本先于这次说明改进，合并后默认分支才会包含新版说明。
+`codex` 可换成已支持的 `claude-code` 或 `cursor`。Codex 文件位于 `.agents/skills/gpt-image/SKILL.md`；安装后开启新会话。安装不会生成媒体，也不会替你配置 Key。2026-10-18 验过的固定源码是 `v2026.1017.279001`；该版本先于这次说明改进，合并后默认分支才会包含新版说明。
 
 ![skills.sh真实安装控件](https://raw.githubusercontent.com/AceDataCloud/Skills/0901d63b7f7d216318463b1c33976838a084da3b/docs/skills-sh/installation-page-20261017.jpg)
 
@@ -73,7 +73,7 @@ curl -X POST https://api.acedata.cloud/openai/tasks \
 
 联系 [dev@acedata.cloud](mailto:dev@acedata.cloud)。站点安装数不代表独立用户或营收；本页三项 UTM 只标识 skills.sh 来源，不证明注册或付费。
 
-此 Skill 同时支持 GPT Image 2.6 Flare/Sunburst，以及各自的 `:reverse` 和 `:official` 变体；安装名称保持 `gpt-image-2-5`。
+此 Skill 同时支持 GPT Image 2.6 Flare/Sunburst，以及各自的 `:reverse` 和 `:official` 变体；安装名称保持 `gpt-image`。
 
 原生 GIF 生成和编辑支持 GPT Image 2.6 Flare 普通、reverse、official，以及 Sunburst 普通、reverse、official。设置 `output_format=gif`，可传 `frame_count` 和 `frame_duration_ms`；默认 9 帧、每帧 200ms、512x512 预览。静态 PNG/JPEG/WebP 支持 4K；GIF 不支持 4K 尺寸。
 

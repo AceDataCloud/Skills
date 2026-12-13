@@ -1,5 +1,5 @@
 ---
-name: gpt-image-2-5
+name: gpt-image
 description: Generate or edit GPT Image 2.5 and 2.6 images through Ace Data Cloud using Flare or Sunburst, including reverse and official variants. Use for image generation, reference-image editing, 2.6 animated GIFs and annotation-guided static edits.
 license: Apache-2.0
 metadata:
@@ -30,7 +30,7 @@ Do not send `gpt-image-2.5` or `gpt-image-2.5:reverse`; they are not model IDs. 
 
 ## Install and connect from skills.sh
 
-This integration is maintained by **Ace Data Cloud**; it is not an official GPT Image publisher listing. Install only this Skill with `npx skills add acedatacloud/skills --skill gpt-image-2-5 --yes`, or use the [public skills.sh page](https://skills.sh/acedatacloud/skills/gpt-image-2-5). Keep the slug `gpt-image-2-5` when selecting it.
+This integration is maintained by **Ace Data Cloud**; it is not an official GPT Image publisher listing. Install only this Skill with `npx skills add acedatacloud/skills --skill gpt-image --yes`, or use the [public skills.sh page](https://skills.sh/acedatacloud/skills/gpt-image). Keep the slug `gpt-image` when selecting it.
 
 Read the [illustrated first-run guide](README.md) ([简体中文](readme.zh-CN.md)) for registration, **Applications → General application**, API key access and price checks, and the environment variable location for your coding agent. For skills.sh installations, use this guide; any ClawHub-specific setup applies only to OpenClaw. The shared references linked here are online because focused installs do not include sibling `_shared/` folders.
 

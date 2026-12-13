@@ -15,7 +15,7 @@ CATALOG = ROOT / "platforms/kimi-code/marketplace.json"
 SKILLS = {
     "ace-music": "ace-music",
     "google-search": "google-search",
-    "gpt-image": "gpt-image-2-5",
+    "gpt-image": "gpt-image",
     "happyhorse": "happyhorse-video",
     "nano-banana": "nano-banana-image",
     "seedance": "seedance-video",

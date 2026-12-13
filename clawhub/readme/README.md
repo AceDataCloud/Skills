@@ -7,7 +7,7 @@ Each entry is one service maintained by **Ace Data Cloud**. Users search the ser
 | Suno by Ace Data Cloud | `skills/suno-music` | `@acedatacloud/suno` | Existing 1.0.1; new branded bundle is a preview |
 | Seedance by Ace Data Cloud | `skills/seedance-video` | `@acedatacloud/seedance` | Existing 1.0.1; new branded bundle is a preview |
 | HappyHorse by Ace Data Cloud | `skills/happyhorse-video` | `@acedatacloud/happyhorse` | No public text Skill verified; prepared candidate |
-| GPT Image by Ace Data Cloud | `skills/gpt-image-2-5` | `@acedatacloud/gpt-image` | No public text Skill verified; prepared candidate |
+| GPT Image by Ace Data Cloud | `skills/gpt-image` | `@acedatacloud/gpt-image` | No public text Skill verified; prepared candidate |
 | Nano Banana by Ace Data Cloud | `skills/nano-banana-image` | `@acedatacloud/nano-banana` | Existing 1.0.1; new branded bundle is a preview |
 | ACE Music by Ace Data Cloud | `skills/ace-music` | `@acedatacloud/ace-music` | Prepared candidate, exact public listing absent |
 | Tripo 3D by Ace Data Cloud | `skills/tripo-3d` | `@acedatacloud/tripo-3d` | Existing 1.0.1 |

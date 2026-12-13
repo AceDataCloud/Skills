@@ -59,6 +59,6 @@
 
 插件没有 hooks、遥测或后台生成；声明的 uvx MCP 命令首次启动可能下载固定 Python 包和依赖，不通过安装hook改全局 Python。本地 MCP 只接收配置的 Ace 凭据和所选图片/任务参数。只发送用户选定的提示词/参考媒体，不发送无关会话和文件。服务端存储见 [隐私政策](https://platform.acedata.cloud/privacy)、[条款](https://platform.acedata.cloud/terms) 与 [支持](https://platform.acedata.cloud/support)。集成图标使用 Ace 标志，准确标识提供方。
 
-[完整英文步骤与三个示例](../README.md) · [已有维护源](https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image-2-5)
+[完整英文步骤与三个示例](../README.md) · [已有维护源](https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image)
 
 Backend API 的原生 GIF 生成和编辑支持 GPT Image 2.6 Flare/Sunburst 普通、reverse、official。固定版本 MCP 暴露的组合可能更少：提交前检查实时输入 schema 和 `gpt_image_list_models` 参考；不支持时说明工具限制，不绕过校验或擅自换模型。设置 `output_format=gif`，可传 `frame_count` 和 `frame_duration_ms`；默认 9 帧、每帧 200ms、512x512 预览。GIF 限制、构图复杂度和标注引导静态编辑见[插件流程](../skills/gpt-image/SKILL.md)。静态 PNG/JPEG/WebP 支持具体 4K 像素尺寸；GIF 不能套用静态 4K 规格。

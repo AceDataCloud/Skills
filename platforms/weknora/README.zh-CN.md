@@ -11,7 +11,7 @@
 | Suno | https://github.com/AceDataCloud/Skills/tree/main/skills/suno-music |
 | Seedance | https://github.com/AceDataCloud/Skills/tree/main/skills/seedance-video |
 | HappyHorse | https://github.com/AceDataCloud/Skills/tree/main/skills/happyhorse-video |
-| GPT Image | https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image-2-5 |
+| GPT Image | https://github.com/AceDataCloud/Skills/tree/main/skills/gpt-image |
 | Nano Banana | https://github.com/AceDataCloud/Skills/tree/main/skills/nano-banana-image |
 
 [#4167](https://github.com/Tencent/WeKnora/issues/4167) 已由 [#4196](https://github.com/Tencent/WeKnora/pull/4196) 于 2026-10-26 关闭，v0.9.0 已包含修复。未被联合收录的 skills.sh 页面仍返回 HTTP 400，但会明确引导使用页面提供的 GitHub 文件夹 URL；这修复的是错误指引，没有补齐联合收录或远端市场搜索。五项沙箱安装列表仍为空：导入定义不等于沙箱安装或执行。
@@ -42,7 +42,7 @@ GitHub `suno-music` 目录登记返回 HTTP 201，skills.sh 页面仍因联合�
 | Suno by Ace Data Cloud | [suno.mcp.json](suno.mcp.json) | [suno-music](../../skills/suno-music/SKILL.md) |
 | Seedance by Ace Data Cloud | [seedance.mcp.json](seedance.mcp.json) | [seedance-video](../../skills/seedance-video/SKILL.md) |
 | HappyHorse by Ace Data Cloud | [happyhorse.mcp.json](happyhorse.mcp.json) | [happyhorse-video](../../skills/happyhorse-video/SKILL.md) |
-| GPT Image by Ace Data Cloud | [gpt-image.mcp.json](gpt-image.mcp.json) | [gpt-image-2-5](../../skills/gpt-image-2-5/SKILL.md) |
+| GPT Image by Ace Data Cloud | [gpt-image.mcp.json](gpt-image.mcp.json) | [gpt-image](../../skills/gpt-image/SKILL.md) |
 | Nano Banana by Ace Data Cloud | [nano-banana.mcp.json](nano-banana.mcp.json) | [nano-banana-image](../../skills/nano-banana-image/SKILL.md) |
 | Veo by Ace Data Cloud | [veo.mcp.json](veo.mcp.json) | [veo-video](../../skills/veo-video/SKILL.md) |
 | Google Search by Ace Data Cloud | [google-search.mcp.json](google-search.mcp.json) | [google-search](../../skills/google-search/SKILL.md) |
@@ -117,7 +117,7 @@ WeKnora 也能解析 ClawHub/SkillHub 页面和 slug，但外部条目可能晚�
 | 服务搜索词 | Skill ID |
 | --- | --- |
 | Suno | [suno-music](../../skills/suno-music/SKILL.md) |
-| GPT Image | [gpt-image-2-5](../../skills/gpt-image-2-5/SKILL.md) |
+| GPT Image | [gpt-image](../../skills/gpt-image/SKILL.md) |
 | Seedance | [seedance-video](../../skills/seedance-video/SKILL.md) |
 | Fish Audio | [fish-audio](../../skills/fish-audio/SKILL.md) |
 | Seedream | [seedream-image](../../skills/seedream-image/SKILL.md) |
