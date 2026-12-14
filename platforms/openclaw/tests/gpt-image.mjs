@@ -2,7 +2,22 @@ import assert from "node:assert/strict";
 import { captureRequests, image, imageTask, loadImagePlugin, taskId } from "./image-fixture.mjs";
 
 const { call, config, imageProvider } = await loadImagePlugin("ace-gpt-image");
-assert.equal(imageProvider.models.length, 24);
+assert.equal(imageProvider.models.length, 20);
+assert.equal(imageProvider.capabilities.edit.maxInputImagesByModel, undefined);
+const rejected = captureRequests([]);
+for (const model of ["dall-e-2", "dall-e-3", "gpt-image-1", "gpt-image-1.5"]) {
+  assert.ok(!imageProvider.models.includes(model));
+  await assert.rejects(call("gpt_image_generate_image", { model, prompt: "A paper boat" }));
+  await assert.rejects(call("gpt_image_edit_image", {
+    model, prompt: "Edit this boat", image_urls: ["https://example.test/boat.png"],
+  }));
+  for (const inputImages of [undefined, [image]]) {
+    await assert.rejects(imageProvider.generateImage({
+      provider: "ace-gpt-image", model, prompt: "A paper boat", inputImages, cfg: config,
+    }), /Unsupported model/);
+  }
+}
+assert.equal(rejected.length, 0);
 assert.equal(imageProvider.capabilities.edit.maxInputImages, 16);
 assert.ok(imageProvider.capabilities.output.qualitiesByModel["gpt-image-2.6-flare:reverse"].includes("xhigh"));
 const requests = captureRequests([

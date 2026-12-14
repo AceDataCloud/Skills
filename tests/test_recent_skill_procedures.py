@@ -1113,6 +1113,25 @@ class AccountOAuthProcedureTests(unittest.TestCase):
 
 
 class NanoBanana21ProcedureTests(unittest.TestCase):
+    def test_edit_framing_distinguishes_omission_auto_and_explicit_ratio(self):
+        text = read_skill("nano-banana-image")
+        for requirement in ("For all Nano Banana models", "input image as the framing reference",
+                            "independently selects the resolution tier", "not guaranteed final pixel dimensions",
+                            'aspect_ratio:"auto"', "ratio, orientation or layout",
+                            "sharpness or “2K”", "may redraw the image"):
+            self.assertIn(requirement, text)
+        self.assertNotIn("closest supported ratio to the first reference", text)
+        for path in ("skills/nano-banana-image/README.md",
+                     "claude-plugins/nano-banana-by-ace-data-cloud/skills/nano-banana/SKILL.md",
+                     "platforms/amp/skills/nano-banana-by-acedatacloud/SKILL.md",
+                     "platforms/kimi/nano-banana/skills/nano-banana-ace/SKILL.md"):
+            guide = (ROOT / path).read_text()
+            self.assertIn("input-image framing", guide)
+            self.assertIn("not guaranteed final pixel dimensions", guide)
+        guide = (ROOT / "skills/nano-banana-image/readme.zh-CN.md").read_text()
+        self.assertNotIn("最接近的受支持比例", guide)
+        self.assertIn("不保证最终像素尺寸", guide)
+
     def test_generation_and_editing_use_base_model_with_explicit_resolution(self):
         text = read_skill("nano-banana-image")
         examples = [example for example in json_examples(text) if example.get("model") == "nano-banana-2.1"]
@@ -2776,6 +2795,30 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
 
 
 class RecentBackendChatProcedureTests(unittest.TestCase):
+    def test_current_chat_list_omits_retired_ids_without_removing_free_alias(self):
+        text = read_skill("ai-chat")
+        for retired in ("gpt-4", "gpt-4.1-nano", "gpt-5", "gpt-5-mini", "gpt-5-nano", "gpt-5-pro",
+                        "o1", "o3", "o4-mini", "claude-sonnet-4-5-20250929",
+                        "claude-sonnet-4-20250514", "claude-3-7-sonnet-20250219"):
+            self.assertNotIn(f"`{retired}`", text)
+        self.assertIn("`gpt-5:free`", text)
+
+    def test_new_glm_models_use_verified_routes_and_actual_output_fields(self):
+        text = read_skill("ai-chat")
+        glm = text.split("## GLM text and image input\n", 1)[1].split("## Token billing", 1)[0]
+        for model in ("glm-5.4", "glm-5.3-flash", "glm-5.3-flashx"):
+            self.assertIn(f"`{model}`", glm)
+            self.assertIn(f"`{model}`", text.split("## Native Claude Messages\n", 1)[1])
+        request = json.loads(re.search(r"-d '(\{.*?\})'", glm, re.DOTALL)[1])
+        self.assertEqual(request["model"], "glm-5.4")
+        self.assertTrue(request["messages"][0]["content"])
+        for requirement in ("/glm/chat/completions", "`choices[0].message.content`",
+                            "`choices[0].delta.content`", "`max_tokens`", "text/image input and text output",
+                            "no matching response example", "not published on `/openai/responses`",
+                            "not automatically apply", "/documents/glm-chat-completions"):
+            self.assertIn(requirement, glm)
+        self.assertNotIn('"choices":', glm)
+
     def test_astra_63_keeps_public_protocols_reasoning_and_billing_boundaries(self):
         text = read_skill("ai-chat")
         astra = next(line for line in text.splitlines() if line.startswith("`gpt-6.3-astra`,"))
@@ -2908,6 +2951,8 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
         for requirement in (
             "original link", "face value, unit and destination", "sign in or register",
             "same page", "one card per batch", "codes share inventory",
+            "share the batch's claim deadline", "set at issuance", "24 months after issuance",
+            "separate from the validity of a package after redemption",
             "Do not claim on the buyer's behalf, issue cards", "guessed share link",
             "General Credits", "Coding Plan Credits", "named service's account",
             "unit printed on the card", "usage cards add quota", "period-package cards",

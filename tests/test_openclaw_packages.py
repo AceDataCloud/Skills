@@ -120,8 +120,28 @@ class OpenClawPackagesTest(unittest.TestCase):
                     self.assertIn("count=1", properties["layers"]["description"])
                     self.assertIn("z_index", properties["layers"]["description"])
                 self.assertEqual(endpoint["defaults"]["model"], "nano-banana-2-lite")
-        self.assertNotIn("aspect_ratio", contract["endpoints"]["nano_banana_edit_image"]["defaults"])
+        edit = contract["endpoints"]["nano_banana_edit_image"]
+        self.assertNotIn("aspect_ratio", edit["defaults"])
+        framing = next(item["schema"]["description"] for item in edit["tool"]["input"] if item["name"] == "aspect_ratio")
+        self.assertIn("For all Nano Banana models", framing)
+        self.assertIn("input image as the framing reference", framing)
+        self.assertIn("not guaranteed final pixel dimensions", framing)
+        self.assertNotIn("closest supported ratio", framing)
         self.assertEqual(contract["taskPath"], "/nano-banana/tasks")
+
+    def test_gpt_image_contract_excludes_retired_models_and_keeps_public_aliases(self):
+        contract = json.loads((ROOT / "platforms/openclaw/gpt-image/contract.json").read_text())
+        retired = {"dall-e-2", "dall-e-3", "gpt-image-1", "gpt-image-1.5"}
+        for name in ("gpt_image_generate_image", "gpt_image_edit_image"):
+            endpoint = contract["endpoints"][name]
+            inputs = {item["name"]: item["schema"] for item in endpoint["tool"]["input"]}
+            for properties in (endpoint["schema"]["properties"], endpoint["properties"], inputs):
+                models = properties["model"]["enum"]
+                self.assertEqual(len(models), 20)
+                self.assertFalse(retired.intersection(models))
+                for model in ("gpt-image-2", "gpt-image-2:reverse", "gpt-image-2:official",
+                              "gpt-image-2.6-flare:official", "nano-banana-2.1"):
+                    self.assertIn(model, models)
 
     def test_public_artifact_endpoint_returns_metadata_before_tarball(self):
         metadata = {"artifact": {"sha256": "", "downloadUrl": "https://example.org/package.tgz"}}

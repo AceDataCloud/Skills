@@ -196,10 +196,6 @@ export function mapImageRequest(service, req) {
   if (!tool) throw new Error("This model has no native image edit operation.");
   const endpoint = serviceById(service).endpoints[tool];
   exactModel(endpoint, req.model);
-  if (hasImages && service === "gpt-image" && req.model.startsWith("dall-e"))
-    throw new Error("DALL-E editing is not supported by this native endpoint.");
-  if (service === "gpt-image" && req.model === "dall-e-3" && (req.count ?? 1) !== 1)
-    throw new Error("DALL-E 3 generates one image per request.");
   if (service === "flux" && req.model.startsWith("flux-kontext") && req.size && !req.size.includes(":"))
     throw new Error("Kontext size must be an aspect ratio.");
   const params = {
@@ -439,14 +435,6 @@ export function registerMediaProviders(api, options = {}) {
         edit: {
           enabled: !!edit,
           maxInputImages,
-          ...(id === "gpt-image"
-            ? {
-                maxInputImagesByModel: {
-                  "dall-e-2": 0,
-                  "dall-e-3": 0,
-                },
-              }
-            : {}),
           ...(id === "seedream"
             ? {
                 maxInputImagesByModel: {
