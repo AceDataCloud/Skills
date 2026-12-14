@@ -47,6 +47,23 @@ time and new Credits balance. Each code can be redeemed only once; this does
 not enable automatic recharge. Never request the full code for support; use
 only its last four characters or purchase order information.
 
+## Shared-batch redemption help
+
+If the buyer already has a team share link, open that original link and check the
+face value, unit and destination before claiming. Choose **Claim now**, sign in
+or register, then return to the same page and choose **Claim now** again. Each
+account may claim only one card per batch; the link and that batch's one-time
+codes share inventory. Do not claim on the buyer's behalf, issue cards or replace
+this seller's private-order delivery with a guessed share link.
+
+After claiming, check General Credits in **Balance Management**, Coding Plan
+Credits in the buyer's own Coding Plan console, or a service card's balance in
+the named service's account. Service cards use the unit printed on the card;
+usage cards add quota, while period-package cards add quota and open or extend
+validity for the package duration fixed at issuance. Existing service access and
+authentication requirements still apply. This does not add service-card stock
+to the configured seller.
+
 Operators installing or replenishing the service should read
 [deployment and recovery](references/deployment.md). Normal fulfillment only
 needs this entrypoint and the no-argument script.

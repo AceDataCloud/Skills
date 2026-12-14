@@ -90,8 +90,15 @@ class NativeCatalogTests(unittest.TestCase):
                 for name in ("SKILL.md", "README.md", "README.zh-CN.md"):
                     self.assertIn("(assets/product-icon.png)", (target / name).read_text())
                 examples = (ROOT / service["source"] / "SKILL.md").read_text()
-                self.assertIn('"async": true', examples)
-                self.assertIn('{"action":"retrieve","id":"<task_id from above>"}', examples)
+                if slug == "veo":
+                    self.assertIn("OpenAPI request/response example, not a call run", examples)
+                    self.assertIn("set `async:true`", examples)
+                    self.assertIn('`id` equal to that original task ID', examples)
+                    self.assertIn("`response.data[].video_url`", examples)
+                else:
+                    self.assertIn('"async": true', examples)
+                    self.assertIn('{"action":"retrieve","id":"<task_id from above>"}', examples)
+                self.assertIn("same ID", examples)
                 self.assertNotIn('"callback_url": "https://api.acedata.cloud/health"', examples)
 
     def test_links_match_current_backend_contract_without_new_source(self):
