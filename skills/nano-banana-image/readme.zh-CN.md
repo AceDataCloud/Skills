@@ -67,7 +67,7 @@ curl -X POST https://api.acedata.cloud/nano-banana/images \
 
 ## 进阶：Nano Banana 3
 
-在 `/nano-banana/images` 明确设置 `model:"nano-banana-3"`，用于文生图或参考图编辑。两种动作都支持 1K、2K、4K、8K；长画幅包括 `1:4`、`4:1`、`1:8`、`8:1`。比例可用性取决于模型；编辑时省略比例会沿用第一张参考图最接近的受支持比例，也可显式指定比例来重构画幅。完整请求见 [生成与编辑流程](SKILL.md#3-nano-banana-3-generation-and-editing)。
+在 `/nano-banana/images` 明确设置 `model:"nano-banana-3"`，用于文生图或参考图编辑。两种动作都支持 1K、2K、4K、8K；长画幅包括 `1:4`、`4:1`、`1:8`、`8:1`。比例可用性取决于模型；所有 Nano Banana 模型编辑时省略 `aspect_ratio`，由模型以输入图作为画幅参考；`resolution` 独立控制分辨率档位，不保证最终像素尺寸。显式 `auto` 会识别提示词里的比例、横竖或布局要求并选择受支持预设；未识别时编辑沿用参考图画幅（仅要求清晰度或“2K”也如此），生成则使用默认画幅。显式比例会重构画幅，可能重绘图片。完整请求见 [生成与编辑流程](SKILL.md#3-nano-banana-3-generation-and-editing)。
 
 Nano Banana 3 的 1K/2K 每张成功图片 0.28 Credits，4K 为 0.44 Credits，8K 为 0.71 Credits。`count` 支持 1–4，默认 1；部分成功只按返回图片计费。提交前核对实时价格。没有 `nano-banana-3:official`；原生接口支持不代表 OpenAI 兼容图片接口也支持。两种接口的请求/响应字段不能混用。[公开 API 文档（简体中文）](https://platform.acedata.cloud/documents/nano-banana-images?lang=zh-CN)
 

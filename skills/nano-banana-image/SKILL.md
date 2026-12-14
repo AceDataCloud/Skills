@@ -96,6 +96,8 @@ POST /nano-banana/images
 
 Edit existing images using natural language instructions — no mask needed. Pass source images via `image_urls`.
 
+For all Nano Banana models, omit `aspect_ratio` to let the model use the input image as the framing reference. `resolution` independently selects the resolution tier, not guaranteed final pixel dimensions. With `aspect_ratio:"auto"`, recognized ratio, orientation or layout instructions in the prompt select a supported preset; otherwise editing uses reference-image framing and generation uses the default frame. A prompt asking only for sharpness or “2K” still uses reference-image framing when editing. An explicit ratio reframes the output and may redraw the image.
+
 ```json
 POST /nano-banana/images
 {
@@ -123,7 +125,7 @@ POST /nano-banana/images
 }
 ```
 
-For editing, provide at least one authorized, accessible reference in `image_urls` and describe the change. Replace `HTTPS_REFERENCE_IMAGE_URL` below with your actual reference. Omit `aspect_ratio` to use the closest supported ratio to the first reference image, or select a ratio explicitly to reframe it. `auto` follows prompt layout when recognizable, otherwise the default generation frame or first reference ratio.
+For editing, provide at least one authorized, accessible reference in `image_urls` and describe the change. Replace `HTTPS_REFERENCE_IMAGE_URL` below with your actual reference. Omit `aspect_ratio` to let the model use input-image framing as described above; use an explicit ratio only when reframing is intended.
 
 ```json
 POST /nano-banana/images

@@ -70,7 +70,7 @@ Open your actual returned `data[].image_url`; this excerpt omits the echoed `pro
 
 ## Advanced: Nano Banana 3
 
-Explicitly select `model:"nano-banana-3"` on `/nano-banana/images` for text-to-image or reference-image editing. Both support 1K, 2K, 4K and 8K; long ratios include `1:4`, `4:1`, `1:8` and `8:1`. Ratio availability is model-dependent; omit the editing ratio to follow the first reference or select one to reframe it. See the complete [generation and editing procedures](SKILL.md#3-nano-banana-3-generation-and-editing).
+Explicitly select `model:"nano-banana-3"` on `/nano-banana/images` for text-to-image or reference-image editing. Both support 1K, 2K, 4K and 8K; long ratios include `1:4`, `4:1`, `1:8` and `8:1`. Ratio availability is model-dependent; for any Nano Banana model, omit `aspect_ratio` when editing to let the model use input-image framing. `resolution` selects a tier independently, not guaranteed final pixel dimensions. Explicit `auto` follows recognized prompt layout instructions; without them, edits use reference-image framing (also for sharpness-only or “2K” prompts). An explicit ratio reframes and may redraw the image. See the complete [generation and editing procedures](SKILL.md#3-nano-banana-3-generation-and-editing).
 
 Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K and 0.71 at 8K. Request `count` 1–4 (default 1); partial success bills only returned images. Check live pricing before a paid request. There is no `nano-banana-3:official` variant, and native availability does not establish OpenAI-compatible image-route support. Keep this endpoint's schema separate from the OpenAI-compatible image schema. [Public API document](https://platform.acedata.cloud/documents/nano-banana-images)
 

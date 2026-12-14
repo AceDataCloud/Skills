@@ -83,6 +83,24 @@ assert.equal(editFinal.status, "succeeded");
 assert.deepEqual(editFinal.media_urls, [output]);
 assert.ok(submissions.slice(-2).every(row => row.path === "/nano-banana/tasks" && row.body.id === taskId));
 
+const framingRequests = captureRequests(imageProvider.models.flatMap(() => [
+  Response.json({ task_id: taskId }), Response.json({ task_id: taskId }),
+  Response.json({ error: "fixture" }, { status: 400 }),
+]));
+for (const model of imageProvider.models) {
+  await call("nano_banana_edit_image", { prompt: "Sharpen to 2K", model, image_urls: [output] });
+  assert.ok(!Object.hasOwn(framingRequests.at(-1).body, "aspect_ratio"));
+  await call("nano_banana_edit_image", {
+    prompt: "Make this landscape", model, image_urls: [output], aspect_ratio: "auto",
+  });
+  assert.equal(framingRequests.at(-1).body.aspect_ratio, "auto");
+  await assert.rejects(imageProvider.generateImage({
+    provider: "ace-nano-banana", model, prompt: "Sharpen this boat", inputImages: [image], cfg: config,
+  }), /HTTP 400/);
+  assert.ok(!Object.hasOwn(framingRequests.at(-1).body, "aspect_ratio"));
+}
+assert.equal(framingRequests.length, imageProvider.models.length * 3);
+
 const layers = [
   { z_index: 0, image_url: "https://example.test/base.png" },
   { z_index: 1, image_url: "https://example.test/subject.png" },

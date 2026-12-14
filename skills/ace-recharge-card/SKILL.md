@@ -53,7 +53,10 @@ If the buyer already has a team share link, open that original link and check th
 face value, unit and destination before claiming. Choose **Claim now**, sign in
 or register, then return to the same page and choose **Claim now** again. Each
 account may claim only one card per batch; the link and that batch's one-time
-codes share inventory. Do not claim on the buyer's behalf, issue cards or replace
+codes share inventory. The link and one-time codes also share the batch's claim
+deadline, which can be set at issuance; if omitted, it defaults to 24 months after
+issuance. Check that deadline before claiming. It is separate from the validity
+of a package after redemption. Do not claim on the buyer's behalf, issue cards or replace
 this seller's private-order delivery with a guessed share link.
 
 After claiming, check General Credits in **Balance Management**, Coding Plan
