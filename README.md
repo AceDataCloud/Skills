@@ -177,6 +177,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | [hailuo-video](skills/hailuo-video/) | Generate videos with Hailuo / MiniMax |
 | [minimax-video](skills/minimax-video/) | Generate MiniMax-H3 videos (768P/2K) and poll tasks to confirmed success |
 | [grok-video](skills/grok-video/) | Generate Grok videos from text or images and query the final task |
+| [magi-video](skills/magi-video/) | Generate MAGI-2 videos from text, frames or reference media and retrieve existing tasks |
 | [happyhorse-video](skills/happyhorse-video/) | Generate and edit videos with Happy Horse |
 | [seedance-video](skills/seedance-video/) | Generate dance/motion videos with ByteDance Seedance |
 | [maestro-video](skills/maestro-video/) | Produce complete videos from a brief with script, media, voiceover, captions, and editing — one language per task |
