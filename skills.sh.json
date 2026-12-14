@@ -52,6 +52,13 @@
         "google-search",
         "acedatacloud"
       ]
+    },
+    {
+      "title": "MAGI Video by Ace Data Cloud",
+      "description": "Generate MAGI-2 videos and retrieve existing tasks with an Ace API key.",
+      "skills": [
+        "magi-video"
+      ]
     }
   ]
 }
