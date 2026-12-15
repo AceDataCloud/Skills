@@ -63,4 +63,31 @@ assert.equal(customResult.details.task_id, "original-custom-task");
 assert.deepEqual(requests[4], { path: "/acemusic/audios", body: {
   ...supplied, model: "acemusic-v1.1", action: "generate", custom: true, async: true,
 } });
-console.log("ACE Music passed native validation, original-task partial delivery and exact custom lyrics fixtures.");
+await assert.rejects(custom.execute("v1-style", { ...supplied, model: "acemusic-v1" }), /Invalid/);
+const mashup = tools.get("ace_service_acemusic_mashup_audio");
+const mashupInput = { mashup_audio_ids: ["track-a", "track-b", "track-c"], lyric: supplied.lyric, style: supplied.style, style_influence: 65 };
+responses.push({ task_id: "mashup-task", state: "accepted" });
+await mashup.execute("mashup", mashupInput);
+assert.deepEqual(requests.at(-1), { path: "/acemusic/audios", body: {
+  ...mashupInput, model: "acemusic-v1.1", action: "mashup", async: true,
+} });
+await assert.rejects(mashup.execute("duplicate", { ...mashupInput, mashup_audio_ids: ["track-a", "track-a", "track-c"] }), /Invalid/);
+assert.equal(requests.length, 6);
+const uploadAsset = tools.get("ace_service_acemusic_upload_asset");
+const image = { type: "image", url: "https://example.test/lanterns.png" };
+const assetId = "ba947142-0f1d-4a5a-8c2c-964ab0988591";
+responses.push({ task_id: "image-import" }, {
+  id: "image-import", finished_at: 1797256299,
+  response: { success: true, data: { id: assetId, type: "image", status: "available" } },
+}, { task_id: "image-song" });
+const upload = await uploadAsset.execute("import", image);
+assert.equal(upload.details.task_id, "image-import");
+await retrieve.execute("import-result", { task_id: upload.details.task_id, wait_seconds: 0 });
+const idea = { prompt: "A song about paper lanterns", asset_id: assetId, asset_type: "image" };
+await generate.execute("generate-from-image", idea);
+assert.deepEqual(requests.slice(6), [
+  { path: "/acemusic/assets", body: { ...image, action: "upload", async: true } },
+  { path: "/acemusic/tasks", body: { action: "retrieve", id: "image-import" } },
+  { path: "/acemusic/audios", body: { ...idea, model: "acemusic-v1.1", action: "generate", custom: false, async: true } },
+]);
+console.log("ACE Music passed native validation, task recovery, custom lyrics, three-track mashup and image asset fixtures.");

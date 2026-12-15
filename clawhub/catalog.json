@@ -128,7 +128,7 @@
       "source": "skills/ace-music",
       "slug": "ace-music",
       "display_name": "ACE Music by Ace Data Cloud",
-      "description": "Create ACE Music songs and lyrics, import MIDI or video references, upload reference audio, cover or blend owned tracks, and retrieve assets and tasks through Ace Data Cloud.",
+      "description": "Create ACE Music songs and lyrics, import MIDI, image or video references, upload reference audio, cover or blend owned tracks, and retrieve assets and tasks through Ace Data Cloud.",
       "categories": [
         "creative"
       ],
@@ -203,7 +203,7 @@
       "source": "skills/wan-video",
       "slug": "wan",
       "display_name": "Wan by Ace Data Cloud",
-      "description": "Generate Wan 2.6 and Wan 3.0 videos through Ace Data Cloud. Use when the user selects Wan with text or authorized media and retrieve the original task for the result.",
+      "description": "Generate and edit videos with Wan 2.6, Wan 2.7, Wan 3 or HappyWan through Ace Data Cloud. Use when the user selects Wan with text or authorized media and retrieve the original task for the result.",
       "categories": [
         "creative"
       ],

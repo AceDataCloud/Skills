@@ -1,6 +1,6 @@
 ---
 name: wan-video
-description: Generate AI videos with Wan (Alibaba) via AceDataCloud API. Use when creating videos from text prompts or animating images into video. Supports text-to-video, image-to-video, reference video transfer, multi-resolution (480P-1080P), and optional audio.
+description: Generate or edit Wan videos through AceDataCloud. Use for text-to-video, animating frames, continuing or editing clips, or creating with reference media. Supports legacy Wan 2.6, Reference Flash, Wan 2.7, Wan 3 and HappyWan.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -42,6 +42,11 @@ Use the video link from a completed and successful response.
 | `wan2.6-i2v` | Image-to-Video | Animating a still image into video |
 | `wan2.6-r2v` | Reference Video-to-Video | Character extraction and transfer from reference video |
 | `wan2.6-i2v-flash` | Image-to-Video (Fast) | Quick image-to-video generation |
+| `wan2.6-r2v-flash` | Reference Flash | Generate from reference images or videos |
+| `wan2.7-t2v` | Text-to-Video | Generate from a prompt, optionally with driving audio |
+| `wan2.7-i2v` | Image-to-Video / Continuation | Animate frames or continue a source clip |
+| `wan2.7-r2v` | Reference-to-Video | Generate from reference images or videos, optionally with a first frame |
+| `wan2.7-videoedit` | Video Edit | Edit a source clip and optionally preserve its sound |
 | `wan3.0-video` | All-in-One | Text, frames, reference media, files, and public links |
 | `happywan` | All-in-One | Text, frames, multimodal references, editing and extension up to 45 seconds |
 | `wan3.0-video-prime` | Wan 3 Prime | Wan 3 inputs with actual serving-tier billing |
@@ -159,12 +164,37 @@ POST /wan/videos
 - `image_url` is **required** for `wan2.6-i2v` and `wan2.6-i2v-flash` models
 - `reference_video_urls` is used only with `wan2.6-r2v` for character/timbre transfer
 - `negative_prompt` has a maximum length of 500 characters
-- Wan 2.6 durations are 5, 10, or 15 seconds; Wan 3 and HappyWan use the separate limits below
+- Legacy Wan 2.6 durations are 5, 10, or 15 seconds; Reference Flash, Wan 2.7, Wan 3 and HappyWan use the separate limits below
 - Default resolution is 720P; use 1080P for higher quality at increased cost
 - `shot_type: "multi"` produces multi-cut edits rather than a single continuous shot
 
 > **MCP:** `pip install mcp-wan` | Hosted: `https://wan.mcp.acedata.cloud/mcp` | See [all MCP servers](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/mcp-servers.md)
 
+
+## Wan 2.7 and Wan 2.6 Reference Flash
+
+Send `POST /wan/videos` with the exact `model`; omit legacy `action`, `image_url` and `reference_video_urls`. Each `media` entry uses `type` and `url`; use URLs the service can read and the user is authorized to use. These five models use `720P` (default) or `1080P`.
+
+| Model | Inputs | Duration in seconds |
+| --- | --- | --- |
+| `wan2.7-t2v` | Nonempty `prompt`; optional `audio_url`; no `media` | 2–15 |
+| `wan2.7-i2v` | A `first_frame` with optional `last_frame` and `driving_audio`; for continuation use `first_clip` instead, with optional `last_frame` | 2–15 |
+| `wan2.7-r2v` | Nonempty `prompt` and 1–5 `reference_image` or `reference_video` entries combined; optional additional `first_frame`. A reference item may include `reference_voice` (audio URL). | 2–10 with reference video; otherwise 2–15 |
+| `wan2.7-videoedit` | Exactly one `video` (2–10 seconds), up to four `reference_image` entries, and a prompt describing the edit. Use `audio_setting: "origin"` to retain source audio. | Omit or send `0` to keep the original length; 2–10 to trim |
+| `wan2.6-r2v-flash` | Nonempty `prompt` and 1–5 `reference_image` or `reference_video` entries combined, at most three videos; `audio` selects the audio tier | 2–10 |
+
+```json
+{
+  "model": "wan2.7-videoedit",
+  "prompt": "Soften the lighting to match a cloudy morning",
+  "media": [{"type":"video","url":"https://example.com/source.mp4"}],
+  "duration": 0,
+  "audio_setting": "origin",
+  "async": true
+}
+```
+
+Save `task_id` and poll that same ID through `POST /wan/tasks`. Wait for `finished_at` and `response.success: true` before returning `response.data.video_url`; on failure read `response.error` rather than resubmitting. Check [current pricing](https://platform.acedata.cloud/services/wan?tab=pricing) first. Reference-video inputs and editing can add billable input seconds to output seconds. Flash rates also depend on `audio`; an edit that keeps its length may be estimated using up to 10 output seconds. For Credits, inspect the returned `usage.billable_video_seconds` and actual `cost`; fixed wallet payments settle at the confirmed quote. See the [video integration guide (简体中文)](https://platform.acedata.cloud/documents/wan-videos-integration?lang=zh-CN).
 
 ## Wan 3 All-in-One
 

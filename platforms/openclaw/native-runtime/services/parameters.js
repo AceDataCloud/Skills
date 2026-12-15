@@ -26,10 +26,18 @@ function required(body, fields) {
   if (fields.some((k) => body[k] === undefined || body[k] === "" || body[k] === null))
     throw new Error(`Required inputs: ${fields.join(", ")}`);
 }
+export function isWanMediaModel(model) {
+  return model === "wan2.6-r2v-flash" || (typeof model === "string" && model.startsWith("wan2.7-"));
+}
 export function adaptParameters(service, params, endpoint) {
   const p = {
     ...params,
   };
+  if (service === "wan" && isWanMediaModel(p.model)) {
+    // Suppress the legacy tool defaults, not explicit durations (including 0 for editing).
+    p.action = undefined;
+    p.duration = params.duration;
+  }
   if (service === "gpt-image") {
     if (p.count !== undefined) {
       p.n = p.count;
@@ -146,7 +154,26 @@ export function adaptParameters(service, params, endpoint) {
   }
   return p;
 }
+function validateWanMedia(body) {
+  const { model, media = [], duration } = body;
+  if (!Array.isArray(media)) return; // The endpoint schema rejects non-arrays.
+  const count = (role) => media.filter((item) => item?.type === role).length;
+  const references = count("reference_image") + count("reference_video");
+  if (model === "wan2.7-i2v" && (
+    count("first_frame") + count("first_clip") !== 1 || count("last_frame") > 1 ||
+    count("driving_audio") > 1 || (count("first_clip") && count("driving_audio"))
+  )) throw new Error("Provide one first_frame or first_clip, at most one last_frame, and driving_audio only with first_frame.");
+  if (model === "wan2.7-r2v" && (
+    references < 1 || references > 5 || count("first_frame") > 1 ||
+    (count("reference_video") && duration > 10)
+  )) throw new Error("Provide 1–5 references, at most one first_frame, and 2–10 seconds when a reference video is used.");
+  if (model === "wan2.6-r2v-flash" && count("reference_video") > 3)
+    throw new Error("Wan Reference Flash allows at most three reference videos.");
+  if (model === "wan2.7-videoedit" && count("video") !== 1)
+    throw new Error("Wan video editing requires exactly one source video.");
+}
 export function finalizePayload(service, body, endpoint) {
+  if (service === "wan" && isWanMediaModel(body.model)) validateWanMedia(body);
   if (service === "shorturl") body.content = webUrl(body.content);
   if (service === "fish-audio" && endpoint.path === "/fish/tts" && body.references !== undefined) {
     if (body.reference_id) throw new Error("Use either reference_id or one reference recording, not both.");

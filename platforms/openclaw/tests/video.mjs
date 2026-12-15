@@ -136,6 +136,51 @@ try {
   assert.deepEqual(requests.slice(3, 5).map(({ body }) => body.id), [taskId, taskId]);
   assert.deepEqual(requests[5].body, { action: "retrieve_batch", ids: [taskId] });
 
+  if (service === "wan") {
+    const first = { type: "first_frame", url: imageUrl };
+    const ref = { type: "reference_image", url: imageUrl, reference_voice: "https://example.org/voice.mp3" };
+    const refVideo = { type: "reference_video", url: videoUrl };
+    const source = { type: "video", url: videoUrl };
+    const edits = { model: "wan2.7-videoedit", media: [source], audio_setting: "origin" };
+    const r2v = { model: "wan2.7-r2v", prompt, media: [refVideo] };
+    for (const [tool, input] of [
+      [action, { model: "wan2.7-t2v", prompt, duration: 3 }],
+      [action, { model: "wan2.7-i2v", media: [first, { type: "driving_audio", url: ref.reference_voice }] }],
+      [action, { model: "wan2.7-i2v", media: [{ type: "first_clip", url: videoUrl }] }],
+      ["wan3_generate", { model: "wan2.7-r2v", prompt, media: [first, ref], duration: 15 }],
+      [action, { model: "wan2.6-r2v-flash", prompt, media: [refVideo], duration: 2, audio: false }],
+      [action, { ...edits, duration: 0 }],
+      [action, edits],
+    ]) {
+      assert.ok(video.models.includes(input.model));
+      replies.push({ task_id: taskId });
+      await call(tool, { ...input, ...(input.media ? { media: JSON.stringify(input.media) } : {}) });
+      assert.deepEqual(requests.at(-1).body, { resolution: "720P", ...input, async: true });
+    }
+    const beforeInvalid = requests.length;
+    for (const input of [
+      { model: "wan2.7-t2v", prompt, resolution: "480P" },
+      { model: "wan2.7-t2v", prompt, media: [first] },
+      { model: "wan2.7-i2v", media: [{ type: "last_frame", url: imageUrl }] },
+      { ...r2v, media: [first] },
+      { ...r2v, duration: 11 },
+      { ...edits, duration: 1 },
+      { ...edits, media: [source, source] },
+      { model: "wan2.6-r2v-flash", prompt, media: Array(4).fill(refVideo) },
+      { model: "wan3.0-video", prompt, duration: 0 },
+    ]) await assert.rejects(call(action, input));
+    assert.equal(requests.length, beforeInvalid, "invalid inputs must not submit a task");
+
+    replies.push({ task_id: taskId }, final);
+    const edited = await video.generateVideo({
+      model: edits.model, prompt, inputVideos: [{ url: videoUrl }], cfg, timeoutMs: 15000,
+      durationSeconds: 0, providerOptions: { audio_setting: "origin" },
+    });
+    assert.equal(edited.metadata.taskId, taskId);
+    assert.deepEqual(requests.at(-2).body, { ...edits, prompt, duration: 0, resolution: "720P", async: true });
+    assert.deepEqual(requests.at(-1).body, { action: "retrieve", id: taskId });
+  }
+
   if (service === "seedance") {
     assert.equal(Object.hasOwn(requests[0].body, "resolution"), false);
     assert.equal(Object.hasOwn(requests[0].body, "generate_audio"), false);
