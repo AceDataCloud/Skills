@@ -16,4 +16,4 @@ npx skills add acedatacloud/skills --skill ace-music
 
 先问“ACE Music 能做什么？”即可阅读本地技能。创作时输入歌曲主题，或提供自己的标题、歌词和风格。还可以上传参考音频、翻唱一条自己的音轨或融合两至三条不同的音轨。创作歌词和导入参考音频分别计费。保存原任务 ID，可查询两首候选歌曲或恢复部分成功的音轨。[服务价格](https://platform.acedata.cloud/services/acemusic) · [接口示例](SKILL.md) · [English](README.md)
 
-MIDI、图片和视频均可导入，并使用同一素材 ID 进行多次 v1.1 灵感创作。查询自己的任务、素材详情和素材历史免费，余额为零也可读取。可导入新素材或免费查询已有素材，再将可用素材的 ID 和类型交给灵感生成。导入和生成单独计价。[操作和请求示例](SKILL.md#import-or-retrieve-a-reference-asset)
+MIDI、图片和视频均可导入，并使用同一素材 ID 进行多次 v1.1 灵感创作。查询自己的任务、素材详情和素材历史免费，余额为零也可读取。可导入新素材或免费查询已有素材，再将可用素材的 ID 和类型交给灵感生成。图片过期后，重新导入原图并使用新的素材 ID。导入和生成单独计价。[操作和请求示例](SKILL.md#import-or-retrieve-a-reference-asset)

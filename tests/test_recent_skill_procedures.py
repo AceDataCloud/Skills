@@ -2765,6 +2765,12 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
         ):
             self.assertIn(requirement, text)
         self.assertNotIn("with ACE Music assets permission", text)
+        asset = next(example for example in json_examples(text) if example.get("asset_type") == "image")
+        self.assertEqual(asset["model"], "acemusic-v1.1")
+        self.assertIs(asset["custom"], False)
+        self.assertTrue(asset["asset_id"])
+        self.assertIn('"type":"image","url":', text)
+        self.assertIn("if it expires, reimport it and use the newly returned ID", text)
         for filename in ("README.md", "readme.zh-CN.md"):
             text = (ROOT / "skills/ace-music" / filename).read_text()
             with self.subTest(filename=filename):
@@ -2931,8 +2937,37 @@ class RecentBackendVideoProcedureTests(unittest.TestCase):
         ):
             self.assertIn(requirement, happywan)
         self.assertIn("at most 10 media items total", text)
-        self.assertIn("Wan 2.6 durations are 5, 10, or 15 seconds", text)
+        self.assertIn("Legacy Wan 2.6 durations are 5, 10, or 15 seconds", text)
         self.assertNotIn('"success":', happywan)
+
+    def test_magi_quickstart_queries_the_submitted_task_and_distinguishes_pending(self):
+        text = read_skill("magi")
+        quickstart = text.split("## Quick Start:", 1)[1].split("## Pick an input mode", 1)[0]
+        request = json.loads(re.search(r"-d '(\{.*?\})'", quickstart)[1])
+        receipt, done, pending = json_examples(quickstart)
+        self.assertEqual(request["model"], "magi-2")
+        self.assertTrue(request["prompt"])
+        self.assertIs(request["async"], True)
+        self.assertEqual(receipt["task_id"], done["id"])
+        self.assertEqual(receipt["task_id"], done["response"]["task_id"])
+        self.assertEqual(receipt["trace_id"], done["trace_id"])
+        self.assertIn('jq -er .task_id receipt.json', quickstart)
+        self.assertIn('{action:"retrieve",id:$id}', quickstart)
+        self.assertIs(done["response"]["success"], True)
+        self.assertTrue(done["response"]["data"]["video_url"].endswith(".mp4"))
+        self.assertNotIn("response", pending)
+        self.assertNotEqual(receipt["task_id"], pending["id"])
+        self.assertIn("a **different** task", quickstart)
+
+    def test_wan_edit_example_keeps_source_length_and_audio(self):
+        text = read_skill("wan-video").split("## Wan 2.7 and Wan 2.6 Reference Flash", 1)[1]
+        text = text.split("## Wan 3 All-in-One", 1)[0]
+        edit, = json_examples(text)
+        self.assertEqual(edit["model"], "wan2.7-videoedit")
+        self.assertEqual(edit["duration"], 0)
+        self.assertEqual(edit["audio_setting"], "origin")
+        self.assertEqual([item["type"] for item in edit["media"]], ["video"])
+        self.assertNotIn("action", edit)
 
     def test_wan_prime_billing_uses_returned_public_serving_tier(self):
         text = read_skill("wan-video").split("## Prime models\n", 1)[1]

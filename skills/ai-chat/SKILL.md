@@ -92,6 +92,8 @@ Set **Base URL** to `https://api.acedata.cloud/v1`, **API Key** to your AceDataC
 4. Use the chosen service key to read `GET https://api.acedata.cloud/v1/models` with Bearer authentication. Use each returned `data[].id` as the exact model name, not a service/API/Application UUID. This is a global catalog, not a key-scoped access list: cross-check the selected protocol, client compatibility, application permissions and `allowed_api_ids` / **Allowed APIs** before calling. Do not silently replace a user-selected model.
 5. If calls fail, check the application belonging to the key: General balance for a General key, plan Credits and expiry for a Coding Plan key. Then check endpoint, protocol, exact model ID and the configuration used by the running client's user/workspace; restart the client after configuration changes. For the first conversation example, a restricted key must include `/aichat2/conversations` in **Allowed APIs**; advanced workflows need their own routes. These checks are not an extra credential-creation step in the first run.
 
+For TRAE, choose the guide matching the client and protocol: [TRAE custom models](https://platform.acedata.cloud/documents/trae-coding-integration?lang=zh-CN), or TRAE Code Lite (formerly Coze) with [Chat Completions](https://platform.acedata.cloud/documents/coze-chat-integration?lang=zh-CN) or [Responses](https://platform.acedata.cloud/documents/coze-responses-integration?lang=zh-CN).
+
 ## Currently Documented Model Families
 
 The OpenAPI specs expose a broad, fast-moving model catalog. Representative current

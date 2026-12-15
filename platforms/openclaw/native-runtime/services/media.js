@@ -4,6 +4,7 @@ import { serviceById } from "./catalog.js";
 import { ServiceClient, readLimited, record } from "./client.js";
 import { gptImageNanoEditFetch } from "./gpt-image-transport.js";
 import { resolveServiceKey } from "./tools.js";
+import { isWanMediaModel } from "./parameters.js";
 export function configureGptImageCapabilities(provider) {
   const models = provider.models ?? [];
   const nonGptModels = models.filter((model) => !model.startsWith("gpt-image-"));
@@ -253,6 +254,7 @@ export function mapVideoRequest(service, req) {
     throw new Error("This native video operation does not accept reference audio.");
   const happyWan = service === "wan" && ["happywan", "happywan-prime"].includes(req.model);
   const wan3 = service === "wan" && ["wan3.0-video", "wan3.0-video-prime"].includes(req.model);
+  const wanMedia = service === "wan" && isWanMediaModel(req.model);
   const maxImages =
     service === "veo"
       ? req.model.endsWith("-ingredients")
@@ -264,13 +266,14 @@ export function mapVideoRequest(service, req) {
           ? 9
           : wan3
             ? 10
-            : happyWan ? 50 : service === "happyhorse" && req.model.endsWith("-r2v")
+            : wanMedia ? 6 : happyWan ? 50 : service === "happyhorse" && req.model.endsWith("-r2v")
               ? 9
               : 1;
   if (
     images.length > maxImages ||
     (happyWan && audios.length > 10) ||
-    videos.length > (happyWan ? 10 : wan3 ? 5 : 1)
+    (wanMedia && audios.length > 1) ||
+    videos.length > (happyWan ? 10 : wan3 || wanMedia ? 5 : 1)
   )
     throw new Error("Too many reference assets for this native operation.");
   if (service === "veo" && req.model.endsWith("-ingredients") && !images.length)
@@ -281,7 +284,7 @@ export function mapVideoRequest(service, req) {
     throw new Error("The selected Seedance model requires an input image.");
   if (service === "seedance" && req.model.includes("lite-t2v") && images.length)
     throw new Error("The selected Seedance model only supports text-to-video.");
-  if (service === "wan" && !happyWan && !wan3) {
+  if (service === "wan" && !happyWan && !wan3 && !wanMedia) {
     if (req.model.includes("-i2v") && !images.length)
       throw new Error("The selected Wan model requires an input image.");
     if (req.model.endsWith("-r2v") && !videos.length)
@@ -354,6 +357,32 @@ export function mapVideoRequest(service, req) {
         ? "image2video"
         : "text2video";
     if (images.length) params.image_urls = images;
+  } else if (wanMedia) {
+    const model = req.model;
+    if (params.media !== undefined && (images.length || videos.length || audios.length))
+      throw new Error("Use either explicit media or native input assets, not both.");
+    if (model === "wan2.7-t2v") {
+      if (images.length || videos.length)
+        throw new Error("Wan 2.7 text-to-video does not accept image or video inputs.");
+      if (audios.length) {
+        if (params.audio_url !== undefined) throw new Error("Specify driving audio only once.");
+        params.audio_url = audios[0];
+      }
+    } else if (params.media === undefined) {
+      const imageMode = model === "wan2.7-i2v";
+      if (audios.length && !imageMode) throw new Error("This Wan model does not accept native audio inputs.");
+      params.media = [
+        ...(req.inputImages ?? []).map((a, i) => ({
+          type: a.role ?? (imageMode ? (i === 0 && !videos.length ? "first_frame" : "last_frame") : "reference_image"),
+          url: images[i],
+        })),
+        ...(req.inputVideos ?? []).map((a, i) => ({
+          type: a.role ?? (imageMode ? "first_clip" : model === "wan2.7-videoedit" ? "video" : "reference_video"),
+          url: videos[i],
+        })),
+        ...audios.map((url) => ({ type: "driving_audio", url })),
+      ];
+    }
   } else if (service === "wan") {
     params.action = images.length ? "image2video" : "text2video";
     if (happyWan || wan3) {

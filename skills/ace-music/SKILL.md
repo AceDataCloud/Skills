@@ -1,6 +1,6 @@
 ---
 name: ace-music
-description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two- or three-source mashups, MIDI or video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
+description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two- or three-source mashups, MIDI, image or video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -44,7 +44,7 @@ Save the returned platform `task_id` immediately. An accepted task is not a fini
 }
 ```
 
-Send this JSON to `POST /acemusic/audios`. The platform field is **`lyric`**, singular. Section markers such as `[Verse]`, `[Chorus]`, `[Bridge]` and `[Outro]` can express song structure. Do not copy Suno-specific fields, limits or actions into this request.
+Send this JSON to `POST /acemusic/audios`. For v1.1 custom generation, cover and mashup, optionally send `style_influence` as an integer from 1 to 100 (default 80). It controls the written style separately from `audio_influence`. Omit it for v1, idea mode and uploads. The platform field is **`lyric`**, singular. Section markers such as `[Verse]`, `[Chorus]`, `[Bridge]` and `[Outro]` can express song structure. Do not copy Suno-specific fields, limits or actions into this request.
 
 ### Import a reference, cover or mashup
 
@@ -74,18 +74,16 @@ For a mashup, change `action` to `mashup` and replace `audio_id` with `"mashup_a
 
 ### Import or retrieve a reference asset
 
-On v1.1 custom generation, cover and mashup, send optional `style_influence` as an integer from 1 to 100 (default 80). It controls the written style separately from `audio_influence`.
-
 Use the caller's General application or ACE Music application API key. Import a MIDI, image or video and reuse its asset ID for v1.1 idea generation. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
 
 | Operation | Endpoint | JSON body |
 | --- | --- | --- |
-| Import | `POST /acemusic/assets` | `{"action":"upload","type":"midi","url":"https://example.com/melody.mid","name":"Chorus","async":true}` |
+| Import | `POST /acemusic/assets` | `{"action":"upload","type":"image","url":"https://example.com/lanterns.png","name":"Paper lanterns","async":true}` |
 | Read asset | `POST /acemusic/assets` | `{"action":"retrieve","id":"PLATFORM_ASSET_ID"}` |
 | List asset history | `POST /acemusic/assets` | `{"action":"retrieve","page":1,"page_size":20}` |
 | List image assets | `POST /acemusic/assets` | `{"action":"retrieve","type":"image","page":1,"page_size":20}` |
 
-Use a public HTTPS URL for a file the user may use. For a new import, send `type` as `midi` or `video`. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. If the import is asynchronous, query `/acemusic/tasks` with its original task ID. On success, use the asset's `response.data.id` and `response.data.type` from the task. Free asset detail returns an object in `data`; free history returns `items` and `count`. Expired assets can appear in history. Choose an available item for new generation.
+Use a public HTTPS URL for a file the user may use: standard MIDI, PNG/JPEG/WebP image, or MP4 video up to 60 seconds; the file limit is 32 MiB. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. Query `/acemusic/tasks` with the original import task ID, then use its `response.data.id` and `response.data.type`. Free asset detail returns an object in `data`; free history returns `items` and `count`. Reuse an image ID while its status is `available`; do not reimport for every song. Keep the original image and, if it expires, reimport it and use the newly returned ID. See the [reference asset guide (简体中文)](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=zh-CN).
 
 Send the asset ID and type together to the existing idea generator. Replace the ID and prompt for the user's request:
 
@@ -94,9 +92,9 @@ Send the asset ID and type together to the existing idea generator. Replace the 
   "action": "generate",
   "model": "acemusic-v1.1",
   "custom": false,
-  "prompt": "Make an acoustic folk song from this melody",
+  "prompt": "Write a warm acoustic song inspired by the lanterns in this image",
   "asset_id": "PLATFORM_ASSET_ID",
-  "asset_type": "midi",
+  "asset_type": "image",
   "async": true
 }
 ```

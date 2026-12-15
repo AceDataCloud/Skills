@@ -144,7 +144,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 
 | Skill | Description |
 |-------|-------------|
-| [ace-music](skills/ace-music/) | Generate songs and lyrics, import MIDI or video references, cover or blend owned tracks, and retrieve ACE Music tasks and assets |
+| [ace-music](skills/ace-music/) | Generate songs and lyrics, import MIDI, image or video references, cover or blend owned tracks, and retrieve ACE Music tasks and assets |
 | [suno-music](skills/suno-music/) | Generate Suno music, lyrics, voice-linked covers, vocals, check audio availability or cloned-voice availability before follow-up processing, and edit/render versioned multitrack Studio projects |
 | [producer-music](skills/producer-music/) | Generate music, covers, extend tracks, swap vocals with Producer |
 | [fish-audio](skills/fish-audio/) | Fish text-to-speech, one-shot cloning, and persistent public voice models with account-scoped listing |
@@ -177,7 +177,8 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | [hailuo-video](skills/hailuo-video/) | Generate videos with Hailuo / MiniMax |
 | [minimax-video](skills/minimax-video/) | Generate MiniMax-H3 videos (768P/2K) and poll tasks to confirmed success |
 | [grok-video](skills/grok-video/) | Generate Grok videos from text or images and query the final task |
-| [magi](skills/magi/) | Generate MAGI-2 videos from text, frames or reference media and retrieve existing tasks |
+| [magi](skills/magi/) | Generate MAGI-2 videos from text, frames or mixed reference media and retrieve existing tasks |
+| [wan-video](skills/wan-video/) | Generate or edit with Wan 2.6 Reference Flash, Wan 2.7, Wan 3 and HappyWan |
 | [happyhorse-video](skills/happyhorse-video/) | Generate and edit videos with Happy Horse |
 | [seedance-video](skills/seedance-video/) | Generate dance/motion videos with ByteDance Seedance |
 | [maestro-video](skills/maestro-video/) | Produce complete videos from a brief with script, media, voiceover, captions, and editing — one language per task |
