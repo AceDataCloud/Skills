@@ -4,6 +4,8 @@ Use Suno through the **Ace Data Cloud** API from an Agent Skills-compatible codi
 
 [简体中文](readme.zh-CN.md) · [skills.sh installation page](https://skills.sh/acedatacloud/skills/suno-music) · [current models and pricing](https://platform.acedata.cloud/models?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)
 
+To generate a song with V6.1, set `model` to `chirp-v6.1`. Choose `chirp-v6.1-wild` for more variation in style and instrumentation.
+
 ## 1. Install this service only
 
 Open the skills.sh page above and check the repository is **acedatacloud/skills**. In your project terminal:

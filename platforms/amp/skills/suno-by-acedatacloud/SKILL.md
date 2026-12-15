@@ -13,6 +13,8 @@ metadata:
 Create songs or instrumental music with Suno, provided by Ace Data Cloud; retrieve the same task until its final audio is ready.
 This is an Ace Data Cloud integration, not an official Suno or Amp plugin endorsement.
 
+To generate a song with V6.1, set `model` to `chirp-v6.1`. Choose `chirp-v6.1-wild` for more variation in style and instrumentation.
+
 ## Setup and tool scope
 
 Requires Amp native Skill MCP support, an existing Amp login, and `ACEDATACLOUD_API_TOKEN` in the environment that starts Amp.
