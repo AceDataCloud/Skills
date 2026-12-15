@@ -77,6 +77,8 @@ For asynchronous submission, set `async:true` or a callback URL. Save the return
 | `chirp-v6` | Default; general creation and finished songs |
 | `chirp-v6-wild` | Experimental styles and creative exploration |
 | `chirp-v6-mini` | Fast iteration and drafts |
+| `chirp-v6.1` | Clearer vocals and more control |
+| `chirp-v6.1-wild` | Explore styles and arrangements |
 
 Older public aliases remain accepted for compatibility but are deprecated for new integrations: `chirp-v5-5`, `chirp-v5`, `chirp-v4-5-plus`, `chirp-v4-5`, `chirp-v4`, `chirp-v3-5`, `chirp-v3-0`. Prefer V6 for new requests; never silently change a user's selected model.
 
@@ -405,7 +407,7 @@ Default placement preserves playback speed and converts audio duration to beats 
 
 ### Generate, choose, and commit candidates
 
-For Projects, prefer `chirp-v6` for general creation, `chirp-v6-wild` for exploration, or `chirp-v6-mini` for fast iteration. Deprecated public compatibility aliases remain accepted: `chirp-v5-5`, `chirp-v5`, `chirp-v4-5-plus`, `chirp-v4-5`, `chirp-v4`, `chirp-v3-5`, `chirp-v3-0`. An unsupported name returns 400 before submission; an accepted name does not guarantee the selected operation succeeds. Never silently switch models.
+Projects also accept `chirp-v6.1` and `chirp-v6.1-wild`. For V6 projects, prefer `chirp-v6` for general creation, `chirp-v6-wild` for exploration, or `chirp-v6-mini` for fast iteration. Deprecated public compatibility aliases remain accepted: `chirp-v5-5`, `chirp-v5`, `chirp-v4-5-plus`, `chirp-v4-5`, `chirp-v4`, `chirp-v3-5`, `chirp-v3-0`. An unsupported name returns 400 before submission; an accepted name does not guarantee the selected operation succeeds. Never silently switch models.
 
 ```json
 POST /suno/projects
