@@ -57,7 +57,7 @@ assert.equal(requests[0].body.prompt, "folk");
 assert.equal(requests[0].body.async, true);
 assert.deepEqual(requests.slice(1).map(({ body }) => body), Array(3).fill({ action: "retrieve", id }));
 const custom = tools.get("ace_service_acemusic_generate_custom_music");
-const supplied = { title: "The Road Home", lyric: "[Verse]\nThe lights are calling", style: "Acoustic folk" };
+const supplied = { title: "The Road Home", lyric: "[Verse]\nThe lights are calling", style: "Acoustic folk", style_influence: 47 };
 const customResult = await custom.execute("custom", supplied);
 assert.equal(customResult.details.task_id, "original-custom-task");
 assert.deepEqual(requests[4], { path: "/acemusic/audios", body: {
