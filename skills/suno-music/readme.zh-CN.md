@@ -4,6 +4,8 @@
 
 [English](README.md) · [skills.sh 安装入口](https://skills.sh/acedatacloud/skills/suno-music) · [当前模型与价格](https://platform.acedata.cloud/models?utm_source=skills_sh&utm_medium=referral&utm_campaign=evergreen)
 
+生成歌曲时可显式设置 `model` 为 `chirp-v6.1`，或选择 `chirp-v6.1-wild` 探索更多曲风与配器变化。
+
 ## 1. 只安装这一个技能
 
 确认仓库为 **acedatacloud/skills**，在项目终端运行：
