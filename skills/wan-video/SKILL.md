@@ -42,6 +42,11 @@ Use the video link from a completed and successful response.
 | `wan2.6-i2v` | Image-to-Video | Animating a still image into video |
 | `wan2.6-r2v` | Reference Video-to-Video | Character extraction and transfer from reference video |
 | `wan2.6-i2v-flash` | Image-to-Video (Fast) | Quick image-to-video generation |
+| `wan2.6-r2v-flash` | Reference Flash | Image/video references and optional audio |
+| `wan2.7-t2v` | Text-to-video | Text with optional driving audio URL |
+| `wan2.7-i2v` | Frames or clip | First/last frame or clip continuation |
+| `wan2.7-r2v` | Reference-to-video | Image/video subjects and optional reference voice |
+| `wan2.7-videoedit` | Video editing | Edit one source clip with optional reference images |
 | `wan3.0-video` | All-in-One | Text, frames, reference media, files, and public links |
 | `happywan` | All-in-One | Text, frames, multimodal references, editing and extension up to 45 seconds |
 | `wan3.0-video-prime` | Wan 3 Prime | Wan 3 inputs with actual serving-tier billing |
@@ -217,3 +222,12 @@ HappyWan Prime bills reference-video input and generated output at separate rate
 Wan 3 Prime uses the actual public serving tier reported in `usage.served_model`: `wan3.0-video` or `wan3.0-video-prime`. Retrieve the original task ID for the final usage and task `cost`; do not assume every Prime request was served at the accelerated tier or calculate charges from the requested duration alone. Inspect returned `input_video_duration`, `output_video_duration` and `billable_video_seconds` when present.
 
 Check [current Wan pricing](https://platform.acedata.cloud/services/wan?tab=pricing) before submission. Reference USD comparisons depend on the selected Credits package and are not the account's final charge. See the [public integration guide (简体中文)](https://platform.acedata.cloud/documents/wan-videos-integration).
+
+## Wan 2.7 and reference Flash
+
+Use `wan_generate_video_2_7` in the hosted Wan MCP or send the exact model ID to `POST /wan/videos`. Choose 720P or 1080P. Put each input in `media` as `{"type":"video","url":"https://…"}`.
+
+- Text-to-video accepts a prompt and optional `audio_url`. For I2V use `first_frame` and optional `last_frame` or `driving_audio`; for continuation use `first_clip` and optional `last_frame`.
+- For R2V pass one to five `reference_image` or `reference_video` items. Wan 2.7 also accepts one first frame and a per-reference `reference_voice`. Flash accepts up to three videos and has a lower silent rate.
+- For video editing pass one `video` and up to four `reference_image` items. Omit duration to keep the 2–10 second source length. Use `audio_setting: "origin"` to retain its sound.
+- Reference models and editing meter input video time plus output time. A successful response contains `data.video_url` and `usage.billable_video_seconds`.

@@ -203,7 +203,7 @@
       "source": "skills/wan-video",
       "slug": "wan",
       "display_name": "Wan by Ace Data Cloud",
-      "description": "Generate Wan 2.6 and Wan 3.0 videos through Ace Data Cloud. Use when the user selects Wan with text or authorized media and retrieve the original task for the result.",
+      "description": "Generate Wan 2.6, Wan 2.7, Wan 3 and HappyWan videos through Ace Data Cloud. Use when the user selects Wan with text or authorized media and retrieve the original task for the result.",
       "categories": [
         "creative"
       ],
