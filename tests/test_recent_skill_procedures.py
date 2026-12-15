@@ -2759,7 +2759,9 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
             "General application or ACE Music application API key",
             "task lookup, asset details and asset history are free and authenticated",
             "including at zero balance", "Credentials and task ownership still apply",
-            "Image imports and generation from an image currently return HTTP 503",
+            "Import a MIDI, image or video and reuse its asset ID",
+            "Two or three distinct `mashup_audio_ids`",
+            "`style_influence` as an integer from 1 to 100",
         ):
             self.assertIn(requirement, text)
         self.assertNotIn("with ACE Music assets permission", text)
