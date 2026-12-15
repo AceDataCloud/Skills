@@ -1,6 +1,6 @@
 ---
 name: ace-music
-description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two-source mashups, MIDI or video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
+description: Generate ACE Music songs and lyrics through AceDataCloud. Use for idea-to-song generation, custom lyrics and musical style, MP3 uploads, covers, two- or three-source mashups, MIDI or video reference assets, or checking original tasks. Supports acemusic-v1.1 and acemusic-v1.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -54,7 +54,7 @@ Use `POST /acemusic/audios` for each explicit operation. Check current pricing b
 | --- | --- | --- |
 | `upload` | `audio_url`: public HTTPS MP3 audio the user owns or may use | `name`, caller-owned `audio_id` anchor, `async`, `callback_url` |
 | `cover` | `audio_id`, `lyric`, `style`; model `acemusic-v1.1` | `title`, `audio_influence` 1–100 (default 60), `async`, `callback_url` |
-| `mashup` | Exactly two distinct `mashup_audio_ids`, `lyric`, `style`; model `acemusic-v1.1` | Same as cover |
+| `mashup` | Two or three distinct `mashup_audio_ids`, `lyric`, `style`; model `acemusic-v1.1` | Same as cover |
 
 Use the platform **audio ID** in a successful task's `response.data`, not its group `task_id`. Sources must belong to the caller and be compatible for reference use. The service validates them; on an incompatibility error, report it without changing sources or importing again. An upload's optional `audio_id` anchors it to an existing owned source for subsequent reference use. Query the returned upload task until its single track succeeds before selecting it.
 
@@ -74,7 +74,9 @@ For a mashup, change `action` to `mashup` and replace `audio_id` with `"mashup_a
 
 ### Import or retrieve a reference asset
 
-Use the caller's General application or ACE Music application API key. MIDI and video support both import and reference generation. Image imports and generation from an image currently return HTTP 503. Existing image assets can still be retrieved by ID or listed in history. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
+On v1.1 custom generation, cover and mashup, send optional `style_influence` as an integer from 1 to 100 (default 80). It controls the written style separately from `audio_influence`.
+
+Use the caller's General application or ACE Music application API key. Import a MIDI, image or video and reuse its asset ID for v1.1 idea generation. Check the current price before a paid request. To use an existing asset, start with a free lookup. A new asset import and a new song generation are separate priced requests.
 
 | Operation | Endpoint | JSON body |
 | --- | --- | --- |
@@ -128,6 +130,6 @@ For batches use `{"action":"retrieve_batch","ids":["TASK_A","TASK_B"]}`. History
 
 ## Supported boundary
 
-The API supports generation, lyrics, explicit URL upload, cover and two-source mashup. Continuation, voices, stems, WAV export, MIDI export, video export, pure-instrumental controls and style-strength sliders are not part of this contract. Do not infer support from similarly named Suno or Producer parameters.
+The API supports generation, lyrics, explicit URL upload, cover and two- or three-source mashup. Continuation, voices, stems, WAV export, MIDI export, video export, and pure-instrumental controls are not part of this contract. Do not infer support from similarly named Suno or Producer parameters.
 
 The companion MCP tools are `acemusic_upload_asset`, `acemusic_get_asset`, `acemusic_list_assets`, `acemusic_generate_music`, `acemusic_generate_custom_music`, `acemusic_upload_audio`, `acemusic_cover_audio`, `acemusic_mashup_audio`, `acemusic_generate_lyrics`, `acemusic_get_task`, `acemusic_get_tasks_batch`, `acemusic_list_tasks`, `acemusic_list_models` and `acemusic_get_capabilities`. The `mcp-acemusic` package and hosted endpoint are release targets; verify publication before recommending installation. API, package and hosted availability are separate checks.
