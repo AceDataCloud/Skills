@@ -1,5 +1,5 @@
 ---
-name: magi-video
+name: magi
 description: Generate MAGI-2 videos from text, first and last frames, or reference images, video and audio using Ace Data Cloud. Retrieve existing MAGI tasks by ID.
 ---
 
