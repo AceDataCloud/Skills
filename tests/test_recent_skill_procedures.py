@@ -97,7 +97,7 @@ class SunoV6ProcedureTests(unittest.TestCase):
 
     def test_v6_is_recommended_and_older_public_aliases_are_compatibility_only(self):
         models = self.text.split("## Available Models\n", 1)[1].split("## Audio availability", 1)[0]
-        for model in ("chirp-v6", "chirp-v6-wild", "chirp-v6-mini"):
+        for model in ("chirp-v6", "chirp-v6-wild", "chirp-v6-mini", "chirp-v6.1", "chirp-v6.1-wild"):
             self.assertIn(f"| `{model}` |", models)
         aliases = models.split("deprecated for new integrations:", 1)[1]
         for model in ("chirp-v5-5", "chirp-v5", "chirp-v4-5-plus", "chirp-v4-5", "chirp-v4", "chirp-v3-5", "chirp-v3-0"):
