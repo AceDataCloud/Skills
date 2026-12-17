@@ -475,6 +475,53 @@ class RechargeCardProcedureTests(unittest.TestCase):
                 self.assertIn(requirement, text)
 
 
+class GrokVideoProcedureTests(unittest.TestCase):
+    def test_quickstart_generates_and_shows_a_successful_video(self):
+        quickstart = read_skill("grok-video").split("## Models and billing", 1)[0]
+        self.assertIn("POST https://api.acedata.cloud/grok/videos", quickstart)
+        self.assertNotIn("/grok/tasks", quickstart)
+        self.assertIn("platform.acedata.cloud/documents/grok-videos-integration?lang=zh-CN", quickstart)
+        request = json.loads(quickstart.split("-d '", 1)[1].split("'\n", 1)[0])
+        self.assertEqual(request["model"], "grok-imagine-video-1.5-fast:reverse")
+        self.assertEqual(request["duration"], 6)
+        self.assertTrue(request["prompt"])
+        self.assertNotIn("async", request)
+        response, = json_examples(quickstart)
+        self.assertTrue(response["success"])
+        self.assertTrue(response["task_id"])
+        video, = response["data"]
+        self.assertEqual(video["state"], "succeeded")
+        self.assertTrue(video["video_url"].endswith(".mp4"))
+
+    def test_reverse_prices_are_per_tier_or_per_second(self):
+        text = read_skill("grok-video")
+        tiers = next(line for line in text.splitlines() if line.startswith("| `grok-imagine-video-1.5-fast:reverse`"))
+        for price in ("0.77 Credits** for 6–10s", "1.97 Credits** for 11–20s", "3.06 Credits** for 21–30s"):
+            self.assertIn(price, tiers)
+        per_second = next(line for line in text.splitlines() if line.startswith("| `grok-imagine-video:reverse`"))
+        self.assertIn("0.126 Credits per output second", per_second)
+        self.assertNotIn("best value", text.lower())
+        self.assertIn("/services/grok?tab=pricing", text)
+
+    def test_openclaw_image_input_names_the_public_image_only_model(self):
+        path = ROOT / "platforms/openclaw/grok/contract.json"
+        contract = json.loads(path.read_text(encoding="utf-8"))["endpoints"]["grok_generate_video"]
+        inputs = {item["name"]: item["schema"] for item in contract["tool"]["input"]}
+        public_model = "grok-imagine-video-1.5:official"
+        self.assertIn(public_model, inputs["model"]["enum"])
+        self.assertIn(f"Required for {public_model}.", inputs["image_url"]["description"])
+
+    def test_async_retrieves_same_task_and_requires_usable_final_video(self):
+        text = read_skill("grok-video").split("## Task Queries\n", 1)[1]
+        for requirement in (
+            "`POST /grok/tasks`", "`action` set to `retrieve`", "original `task_id` in `id`",
+            "`action` set to `retrieve_batch`", "`ids` array", "no `finished_at` or it is null",
+            "polling the same ID", "never resubmit generation", "`response.success: true`",
+            "`response.data[].video_url`",
+        ):
+            self.assertIn(requirement, text)
+
+
 class SunoProjectsProcedureTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -2995,6 +3042,27 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
             "unit printed on the card", "usage cards add quota", "period-package cards",
             "package duration fixed at issuance", "authentication requirements still apply",
             "does not add service-card stock",
+        ):
+            self.assertIn(requirement, text)
+
+    def test_zero_cost_redemption_does_not_change_trial_status(self):
+        text = " ".join(read_skill("ace-recharge-card").split())
+        for requirement in (
+            "adds the card's stated balance or entitlement", "does not count as a paid recharge on Ace",
+            "even if the buyer paid for the card through Envar", "one billable request at a time",
+            "after redeeming a code or claiming from a share link",
+        ):
+            self.assertIn(requirement, text)
+
+    def test_gifting_uses_transferable_not_displayed_balance_and_recovers_legacy_links(self):
+        text = read_skill("acedatacloud").split("#### Gifting a Usage balance in the console\n", 1)[1]
+        text = text.split("### Usage records", 1)[0]
+        for requirement in (
+            "requires a successful paid recharge or administrator-added credits",
+            "transferable amount, not the total balance", "Opening trial credits",
+            "used first for consumption", "Older share links are rechecked at claim time",
+            "Only the unclaimed amount returns to the original application",
+            "Do not create a replacement gift or recharge the account automatically",
         ):
             self.assertIn(requirement, text)
 

@@ -176,6 +176,12 @@ Before reporting that a subscription is usable:
 2. For an account with neither qualifying event, serialize billable requests across all API keys and services. A second request while one is executing returns HTTP 429 `too_many_requests`. An asynchronous acceptance still occupies the slot until the final result; free task polling remains available. Query the original task rather than rotating keys, switching services or automatically retrying a billable submit.
 3. A network disconnect or proxy timeout does not prove the task stopped. Investigate its original task and usage record; if no terminal result arrives for an extended period, contact support with the `trace_id`, never credentials. Paid-recharged or administrator-credited accounts are exempt only from this trial limit; balance and credential spending checks still apply. Realtime connection authentication keeps its per-turn billing flow and does not occupy this ordinary-request slot. API availability and actual-usage settlement rules are unchanged.
 
+#### Gifting a Usage balance in the console
+
+1. In **My Applications**, select a Usage balance that offers gifting. Creating a gift card requires a successful paid recharge or administrator-added credits; zero-cost redemption only adds the card's balance or entitlement. Do not infer gifting eligibility from `remaining_amount` or from a card redemption.
+2. Use the console's transferable amount, not the total balance, to check the gift. Opening trial credits are for the account that received them and are used first for consumption. Check the source, per-card amount, quantity, claim deadline and intended recipients before the user confirms; creating the batch reserves the full amount from that application.
+3. Older share links are rechecked at claim time, and prior receipts from older cards can reduce the transferable balance. If the remaining amount cannot be gifted, direct the sender to end the gift in **My Gifted Cards**. Only the unclaimed amount returns to the original application; existing claims are not reversed. Do not create a replacement gift or recharge the account automatically.
+
 ### Usage records — `GET /usage/apis/`
 
 Per-request call records (status code, latency, credits deducted).

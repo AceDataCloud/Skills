@@ -272,6 +272,7 @@ class FulfillmentTests(unittest.TestCase):
             "credited amount, redemption time and new Credits balance",
             "does not enable automatic recharge", "face value is in Credits, not USD",
             "your Envar wallet balance or the service's sale price",
+            "not a paid recharge on Ace Data Cloud", "one billable request at a time still applies",
             "redeemed once", "Never send the full key in chat or to support",
             "last four characters or purchase order information",
         ):
