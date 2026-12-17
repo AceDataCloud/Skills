@@ -47,6 +47,12 @@ time and new Credits balance. Each code can be redeemed only once; this does
 not enable automatic recharge. Never request the full code for support; use
 only its last four characters or purchase order information.
 
+A zero-cost Ace card redemption adds the card's stated balance or entitlement;
+it does not count as a paid recharge on Ace, even if the buyer paid for the card
+through Envar. A trial account still has [one billable request at a time](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md#trial-account-concurrency)
+after redeeming a code or claiming from a share link. Do not promise parallel API
+requests or eligibility to create gift cards from the resulting balance.
+
 ## Shared-batch redemption help
 
 If the buyer already has a team share link, open that original link and check the

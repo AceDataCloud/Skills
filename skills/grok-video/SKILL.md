@@ -12,29 +12,52 @@ compatibility: Requires ACEDATACLOUD_API_TOKEN in .env file (see _shared/authent
 
 Generate AI videos through AceDataCloud's Grok (xAI) API.
 
-> **Setup:** See [authentication](../_shared/authentication.md) for token setup.
-
 ## Quick Start
+
+1. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy the raw key using the button beside **API KEY**.
+
+   ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
+
+   [Detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create)
+2. Set `ACEDATACLOUD_API_TOKEN` in the shell that will run `curl`; for agent setup, see [shared authentication](../_shared/authentication.md). Keep the key out of chat and omit the `Bearer ` prefix from its value.
+3. Check [current Grok pricing](https://platform.acedata.cloud/services/grok?tab=pricing) and get the user's approval before submitting one billable request. The synchronous example and result below are from the [Grok Videos integration guide (简体中文)](https://platform.acedata.cloud/documents/grok-videos-integration?lang=zh-CN).
 
 ```bash
 curl -X POST https://api.acedata.cloud/grok/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"prompt": "a futuristic city at night with flying cars and neon lights", "model": "grok-imagine-video-1.5-fast:reverse", "async": true}'
+  -d '{"prompt":"A cinematic shot of a kitten chasing a butterfly in a sunlit garden","model":"grok-imagine-video-1.5-fast:reverse","resolution":"480p","duration":6}'
 ```
 
-> **Async:** See [async task polling](../_shared/async-tasks.md). Poll via `POST /grok/tasks` with `{"id": "..."}`.
+```json
+{
+  "success": true,
+  "task_id": "b8976e18-32dc-4718-9ed8-1ea090fcb6ea",
+  "trace_id": "fb751e1e-4705-49ea-9fd4-5024b7865ea2",
+  "data": [
+    {
+      "id": "grok-imagine-video-1.5-fast:reverse:41eb9a5f-3b2d-4d1e-9f5a-6c2f1a0b9e77",
+      "video_url": "https://cdn.acedata.cloud/c8cbf53aa0.mp4",
+      "state": "succeeded"
+    }
+  ]
+}
+```
 
-## Models
+Open the actual returned `data[].video_url` for a `succeeded` video. Keep the real `task_id` and `trace_id` for recovery; new requests return their own IDs and URLs.
 
-| Model | Resolution | Default | Notes |
-|-------|-----------|---------|-------|
-| `grok-imagine-video-1.5-fast:reverse` | up to 1080p | ✓ | Best value. 6–30s, billed by duration tier |
-| `grok-imagine-video:reverse` | up to 1080p | | Better value. 1–15s, billed per output second |
-| `grok-imagine-video:official` | up to 1080p | | Higher quality. 1–15s, billed per output second |
-| `grok-imagine-video-1.5:official` | up to 1080p | | Higher quality, **image-to-video only** (`image_url` required) |
-| `grok-imagine-video` | up to 720p | | Base model, text-to-video only |
-| `grok-imagine-video-1.5-preview` | up to 720p | | 1.5 preview (grok-video.json surface) |
+## Models and billing
+
+| Model | Resolution | Duration | Input and billing |
+|-------|-----------|----------|-------------------|
+| `grok-imagine-video-1.5-fast:reverse` (default) | up to 1080p | 6–30s | Text or image. Per video: **0.77 Credits** for 6–10s, **1.97 Credits** for 11–20s, **3.06 Credits** for 21–30s. The rate does not vary by resolution. |
+| `grok-imagine-video:reverse` | up to 1080p | 1–15s | Text or image. **0.126 Credits per output second** (e.g., 1.26 Credits for 10s). |
+| `grok-imagine-video:official` | up to 1080p | 1–15s | Text or image. Billed per output second at the selected resolution. |
+| `grok-imagine-video-1.5:official` | up to 1080p | 1–15s | **Image-to-video only** (`image_url` required). Billed per output second at the selected resolution. |
+| `grok-imagine-video` | up to 720p | 1–15s | Base model, text-to-video only. |
+
+Compare prices at the requested duration rather than assuming the default is always cheaper. Official variants can still bill a request rejected by content moderation. Confirm rates on the [pricing page](https://platform.acedata.cloud/services/grok?tab=pricing) before quoting or submitting.
 
 ## Workflows
 
@@ -101,23 +124,16 @@ POST /grok/videos
 
 ## Task Queries
 
-```json
-POST /grok/tasks
-{"id": "<task_id>", "action": "retrieve"}
-```
+For nonblocking generation, add `"async": true` or supply `callback_url` in the original generation request. Save its returned `task_id`; acceptance is not completion. Using the same API key, `POST /grok/tasks` with `action` set to `retrieve` and the original `task_id` in `id`.
 
-Batch retrieval:
+If the returned task has no `finished_at` or it is null, keep polling the same ID with [bounded backoff](../_shared/async-tasks.md); never resubmit generation to check progress. When the task finishes, require `response.success: true` and a `succeeded` item with a usable `response.data[].video_url` before reporting success. If the task failed, report the returned error, not a video. See the [Grok Tasks integration guide (简体中文)](https://platform.acedata.cloud/documents/grok-tasks-integration?lang=zh-CN).
 
-```json
-POST /grok/tasks
-{"ids": ["<id1>", "<id2>"], "action": "retrieve_batch"}
-```
+For batch lookup on the same endpoint, use `action` set to `retrieve_batch`, with the existing task IDs in the `ids` array.
 
 ## Gotchas
 
 - `1080p` resolution is only supported by `:reverse` and `:official` model variants
 - `image_url` provides a single driving image; `reference_image_urls` provides multiple style/subject references
-- Set `callback_url` to get the task ID immediately without blocking on completion
-- Poll `POST /grok/tasks` with `{"id": "..."}` until a final video URL appears in the response
+- If the connection drops, reconcile the original task or usage record before submitting again. Keep the original `task_id` and `trace_id` for support.
 
 > **MCP:** See [MCP servers](../_shared/mcp-servers.md) for tool-use integration.
