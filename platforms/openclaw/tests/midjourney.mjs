@@ -17,13 +17,14 @@ await assert.rejects(videoProvider.generateVideo({
   provider: "ace-midjourney", model: "midjourney-video", prompt: "Animate this boat",
   inputImages: [{ url: "https://example.test/frame.png" }], cfg: config,
 }), /^Error: Ace Data Cloud HTTP 403\.$/);
-const submitted = await call("midjourney_imagine", { prompt: "A paper boat", version: "8.2" });
+const submitted = await call("midjourney_imagine", { prompt: "A paper boat", version: "9", thinking: true });
 assert.equal(submitted.task_id, taskId);
 assert.equal(submitted.status, "pending");
 await assert.rejects(call("midjourney_task_retrieve", { task_id: taskId, wait_seconds: 0 }), /task failed/);
 assert.deepEqual(requests.map(row => row.path), [
   "/midjourney/imagine", "/midjourney/videos", "/midjourney/imagine", "/midjourney/tasks",
 ]);
-assert.equal(requests[2].body.version, "8.2");
+assert.equal(requests[2].body.version, "9");
+assert.equal(requests[2].body.thinking, true);
 assert.ok(!Object.hasOwn(requests[2].body, "model"));
 assert.deepEqual(requests[3].body, { action: "retrieve", id: taskId });
