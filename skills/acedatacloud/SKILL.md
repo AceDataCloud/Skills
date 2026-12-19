@@ -6,11 +6,11 @@ description: |
   or when the user wants to check their balance /
   remaining credits, look up API call (usage) records and spend, list or create
   or delete API keys (credentials), list subscribed services, list/create/pay
-  recharge orders, manage platform tokens, view referral/affiliate earnings,
-  manage article/video blog drafts, review threads and peer-reviewed publication via MCP / REST, or (admins) publish
+  recharge orders, manage gift-card batches in the console, manage platform tokens,
+  view referral/affiliate earnings, manage article/video blog drafts, review threads and peer-reviewed publication via MCP / REST, or (admins) publish
   an announcement. Also covers the PUBLIC catalog & docs (no
   token needed): service detail & pricing, API list & OpenAPI specs, datasets,
-  integrations, full-text documentation search, and the model catalog with
+  integrations, documentation navigation and search, and the model catalog with
   per-model credit pricing. This is the self-service "console" API — distinct
   from the data-generation APIs (image/video/music/search).
 license: Apache-2.0
@@ -103,7 +103,7 @@ python3 $ADC spec --path /suno/audios         # one API's OpenAPI definition + c
 python3 $ADC datasets                         # downloadable datasets
 python3 $ADC integrations                     # third-party integrations
 python3 $ADC docs-search --query "suno lyrics" --lang en   # full-text doc search
-python3 $ADC docs-list                        # browse documentation pages
+python3 $ADC docs-list --view navigation --tag development --json  # compact public index
 python3 $ADC doc --id <document-uuid>         # one doc's full content
 python3 $ADC model-catalog --modality chat    # rich model catalog + credit pricing
 python3 $ADC model --model claude             # look up a model by id/name
@@ -176,11 +176,13 @@ Before reporting that a subscription is usable:
 2. For an account with neither qualifying event, serialize billable requests across all API keys and services. A second request while one is executing returns HTTP 429 `too_many_requests`. An asynchronous acceptance still occupies the slot until the final result; free task polling remains available. Query the original task rather than rotating keys, switching services or automatically retrying a billable submit.
 3. A network disconnect or proxy timeout does not prove the task stopped. Investigate its original task and usage record; if no terminal result arrives for an extended period, contact support with the `trace_id`, never credentials. Paid-recharged or administrator-credited accounts are exempt only from this trial limit; balance and credential spending checks still apply. Realtime connection authentication keeps its per-turn billing flow and does not occupy this ordinary-request slot. API availability and actual-usage settlement rules are unchanged.
 
-#### Gifting a Usage balance in the console
+#### Gifting application balances in the console
 
-1. In **My Applications**, select a Usage balance that offers gifting. Creating a gift card requires a successful paid recharge or administrator-added credits; zero-cost redemption only adds the card's balance or entitlement. Do not infer gifting eligibility from `remaining_amount` or from a card redemption.
-2. Use the console's transferable amount, not the total balance, to check the gift. Opening trial credits are for the account that received them and are used first for consumption. Check the source, per-card amount, quantity, claim deadline and intended recipients before the user confirms; creating the batch reserves the full amount from that application.
-3. Older share links are rechecked at claim time, and prior receipts from older cards can reduce the transferable balance. If the remaining amount cannot be gifted, direct the sender to end the gift in **My Gifted Cards**. Only the unclaimed amount returns to the original application; existing claims are not reversed. Do not create a replacement gift or recharge the account automatically.
+1. Open **Recharge Card Distribution** and choose **Create Gift Recharge Card**, or start from an eligible balance in **My Applications**. Use a Usage balance with no expiry or an eligible, active personal period package such as Coding Plan. Dataset and deployment applications are not eligible. Creating a gift card requires a successful paid recharge or administrator-added credits; zero-cost redemption does not qualify.
+2. Use the console's transferable amount, not the total balance. Opening trial credits are used first for consumption and cannot be gifted. Before creating the batch, confirm the source, per-card amount and unit, quantity, intended recipients, and claim deadline. Creation deducts the full batch amount. The deadline is at most 30 days out and cannot exceed the source package's expiry for a period gift. A recipient claims at most one card per batch.
+3. A period gift goes to the recipient's period package for the same service. It uses the source expiry recorded at issuance, not a new term starting at redemption. An active recipient keeps their existing balance and uses the combined credits until the later of the two expiry dates. A new or expired recipient gets only the gifted credits, valid until the recorded source expiry.
+4. In **My Gifted Cards**, open the original batch. Use **Claim Records** in its details to check who claimed it, when, and how much was credited; this history remains available after a refill, closure, or expiry. If an active batch offers **Refill**, confirm the additional quantity and cost in the original application's unit before proceeding. A personal refill deducts from that same application's transferable balance and keeps the existing link, claim deadline, and recorded package expiry. Authorized issuers may also see batches they issued as administrators; do not treat those batches as application-funded.
+5. Older share links are rechecked at claim time, and older receipts can reduce transferable balance. If funding is insufficient, direct the owner to end the affected gift rather than creating a replacement or recharging automatically. Closing an application-funded batch returns only still-valid, unclaimed credits to the original application; expired package credits are not returned. Closing an administrator-issued batch stops unclaimed cards from being redeemed. Existing claims are not reversed. Use the console for these operations; the CLI does not manage gift batches.
 
 ### Usage records — `GET /usage/apis/`
 
@@ -316,9 +318,21 @@ These work without auth (send the token if you have one; not required):
 - **Datasets / integrations** — `GET /datasets/`, `GET /integrations/`.
 - **Doc search** — `GET /search/?query=<text>&lang=<code>` → `{ results: [ { id, alias, title, type, snippet, url } ] }`.
   The param is **`query`** (not `keyword`).
-- **Doc content** — `GET /documents/?id=<uuid>` → `items[0].content`. `documents/{id}/` (id or slug) is broken (404).
+- **Doc content** — `doc --id <document-uuid>` reads the matching item from the full list. For an already-known public alias or UUID, use `GET /documents/{id_or_alias}` **without a trailing slash**. Use `lang` for a language hint and check `content_locale` in the detail response.
 - **Model catalog** — `GET /models/catalog/` → `{ rates, modalities, count, items:[{ id, name, provider,
   modality, unit, capabilities, pricing:{ input_credits, output_credits, official_* } }] }`. Filter client-side.
+
+#### Browse public documentation without fetching article bodies
+
+1. Run `python3 $ADC docs-list --view navigation --tag development --limit 100 --offset 0 --json` for a developer-doc index, or omit `--tag` for the entire catalog. This calls `GET /documents/?view=navigation`; no token is needed. Navigation is public-only and uses site pins followed by ascending rank; do not request `private=true` or `ordering=-rank` in this view.
+2. Read `count` and `items` and advance `--offset` by the number of items returned until you have all matches or receive an empty page. Group by `parent_id` across pages, not by a nested `parent` object. A parent can be `null` if it is outside the filter. Check the region fields before presenting links. The list does not filter by alias or parent ID.
+3. Fetch only the selected article via UUID or the public detail route above. Navigation omits `content` and full relationships; leave off `--view navigation` when you actually need the default full list, such as for content synchronization.
+
+[Document list guide](https://platform.acedata.cloud/documents/platform-document-list?lang=en) · [Document detail guide](https://platform.acedata.cloud/documents/platform-document-detail?lang=en)
+
+#### Check a billable request's reservation separately from its price
+
+Use `spec --path <endpoint> --json` and inspect `cost` for the rule matching the planned request. If that rule has a `reservation`, account for that amount when checking available balance and key limits; it is not the `consumption` formula or the final deduction. Do not assume the reservation on one model or action applies to another. To verify settled spend, check `deducted_amount` on the original usage record rather than submitting again.
 
 #### Platform runtime config
 
@@ -333,7 +347,7 @@ curl --get https://platform.acedata.cloud/api/v1/config/ \
 
 #### Regional catalog discovery
 
-1. Read the current public catalog from the caller's environment. Use `get-service --service <alias-or-uuid> --json` to inspect `available_regions`, `unavailable_regions`, the service's chat-only `chat_unavailable_regions` and image-only `image_unavailable_regions`. Use `apis --service <alias-or-uuid> --json`, `docs-list --json` or `doc --id <document-uuid> --json` for API/document region fields. The `pricing` and `spec` summaries omit these fields. Empty region lists mean no explicit regional rule, not an access grant.
+1. Read the current public catalog from the caller's environment. Use `get-service --service <alias-or-uuid> --json` to inspect `available_regions`, `unavailable_regions`, the service's chat-only `chat_unavailable_regions` and image-only `image_unavailable_regions`. Use `apis --service <alias-or-uuid> --json`, `docs-list --view navigation --json` or `doc --id <document-uuid> --json` for API/document region fields. The `pricing` and `spec` summaries omit these fields. Empty region lists mean no explicit regional rule, not an access grant.
 2. Visibility follows the requesting visitor's IP, not the display language or a `?country=` override. Mainland-China catalog views hide marked Claude services and chat APIs/documents. Mixed OpenAI, Gemini and Grok services hide their chat entries, but media visibility must be checked separately: OpenAI image generation/editing and companion guides are also hidden in mainland China. Do not hide the entire service based on `chat_unavailable_regions` or `image_unavailable_regions`; unrelated media entries retain their own rules. Raw REST/CLI results may still include marked rows; apply their region metadata when presenting choices rather than treating presence as visibility.
 3. Respect the current public results when presenting catalog choices. Do not use a cached global list to advertise region-hidden chat or images, or treat a missing entry/404 as proof of retirement or revoked API access. This presentation filtering does not change API routing or billing; check actual account access, key restrictions and current pricing separately before a service call.
 

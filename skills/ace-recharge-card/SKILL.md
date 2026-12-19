@@ -55,23 +55,28 @@ requests or eligibility to create gift cards from the resulting balance.
 
 ## Shared-batch redemption help
 
-If the buyer already has a team share link, open that original link and check the
-face value, unit and destination before claiming. Choose **Claim now**, sign in
-or register, then return to the same page and choose **Claim now** again. Each
-account may claim only one card per batch; the link and that batch's one-time
-codes share inventory. The link and one-time codes also share the batch's claim
-deadline, which can be set at issuance; if omitted, it defaults to 24 months after
-issuance. Check that deadline before claiming. It is separate from the validity
-of a package after redemption. Do not claim on the buyer's behalf, issue cards or replace
-this seller's private-order delivery with a guessed share link.
+If the buyer already has a gift or team share link, open that original link and
+check the face value, unit, destination and claim deadline. Choose **Claim now**,
+sign in or register, then return to the same page and choose **Claim now** again.
+Each account may claim only one card per batch, even if the issuer refills it.
+For administrator-issued batches, the link and that batch's one-time codes share
+inventory and the same claim deadline. If the issuer omits the deadline, it
+defaults to 24 months after issuance. This default does not apply to personal
+gifts. The claim deadline is separate from the validity of a package after
+redemption. Do not claim on the buyer's behalf, issue cards or replace this
+seller's private-order delivery with a guessed share link.
 
 After claiming, check General Credits in **Balance Management**, Coding Plan
 Credits in the buyer's own Coding Plan console, or a service card's balance in
-the named service's account. Service cards use the unit printed on the card;
-usage cards add quota, while period-package cards add quota and open or extend
-validity for the package duration fixed at issuance. Existing service access and
-authentication requirements still apply. This does not add service-card stock
-to the configured seller.
+the named service's account. Cards use the unit printed on the card. Usage cards
+add quota. An administrator-issued period-package card adds quota and opens or
+extends validity by the package duration fixed at issuance. A personal gift from
+a period package instead credits the same service's period package using the
+source expiry recorded at issuance. An active recipient keeps their balance and
+gets the later of their current expiry and the recorded expiry; a new or expired
+recipient gets only the gifted amount until the recorded expiry. Existing service
+access and authentication requirements still apply. This does not add service-card
+stock to the configured seller.
 
 Operators installing or replenishing the service should read
 [deployment and recovery](references/deployment.md). Normal fulfillment only

@@ -383,7 +383,8 @@ def cmd_docs_search(args):
 
 
 def cmd_docs_list(args):
-    status, payload = _request(args, "GET", "/documents/", {"limit": args.limit, "type": args.type}, auth_required=False)
+    params = {"view": args.view, "type": args.type, "tag": args.tag, "limit": args.limit, "offset": args.offset}
+    status, payload = _request(args, "GET", "/documents/", params, auth_required=False)
     _check_ok(status, payload)
     items = payload.get("items", []) if isinstance(payload, dict) else []
     rows = [(it.get("id", "")[:8], (it.get("title") or "")[:40], it.get("type"), it.get("alias")) for it in items]
@@ -637,7 +638,10 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--lang", help="language code, e.g. en, zh-cn")
 
     sp = add("docs-list", cmd_docs_list, "browse documentation pages")
+    sp.add_argument("--view", choices=["navigation"], help="list public navigation metadata without document bodies")
     sp.add_argument("--limit", type=int, default=30)
+    sp.add_argument("--offset", type=int, help="number of matching documents to skip")
+    sp.add_argument("--tag", help="document tag filter, e.g. development")
     sp.add_argument("--type", help="document type filter, e.g. Text")
 
     sp = add("doc", cmd_doc, "fetch one doc's full content by UUID")
