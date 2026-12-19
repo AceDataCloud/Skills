@@ -19,7 +19,7 @@ Generate a 4–30 second 1080p MP4 with optional audio. Treat new task IDs and m
 
 ## Quick Start: text to MP4
 
-Confirm the duration and spending limit before submitting. This four-second request lists at 3.52 Credits (0.88 per output second). Submit once, save the receipt, and use its new `task_id` for lookup.
+Confirm the duration and spending limit before submitting. This four-second request lists at 3.52 Credits (0.88 per output second), but the [generation API](https://platform.acedata.cloud/documents/magi-videos) has a 26.4-Credit reservation for up to 30 seconds. Budget for the reservation before submitting; it is not the settled charge. Check the original task and usage record for the actual result and deduction. Submit once, save the receipt, and use its new `task_id` for lookup.
 
 ```bash
 curl --fail-with-body -sS https://api.acedata.cloud/magi/videos \

@@ -1835,7 +1835,7 @@ class RegionalCatalogProcedureTests(unittest.TestCase):
             "get-service --service <alias-or-uuid> --json",
             "`available_regions`, `unavailable_regions`",
             "chat-only `chat_unavailable_regions`", "image-only `image_unavailable_regions`",
-            "apis --service <alias-or-uuid> --json", "docs-list --json",
+            "apis --service <alias-or-uuid> --json", "docs-list --view navigation --json",
             "doc --id <document-uuid> --json",
             "`pricing` and `spec` summaries omit these fields",
             "Empty region lists mean no explicit regional rule, not an access grant",
@@ -1904,6 +1904,38 @@ class RegionalCatalogProcedureTests(unittest.TestCase):
                 self.assertEqual(request.call_args.kwargs, {"auth_required": False})
                 result = json.loads(output.getvalue())
                 self.assertEqual(result if single else result["items"][0], item)
+
+    def test_docs_navigation_is_opt_in_and_passes_pagination_and_filters(self):
+        script = ROOT / "skills/acedatacloud/scripts/acedatacloud.py"
+        spec = importlib.util.spec_from_file_location("acedatacloud_docs_skill", script)
+        cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cli)
+        row = {"id": "00000000-0000-4000-8000-000000000001", "alias": "test-doc", "type": "Text"}
+        for options, params, item in (
+            ([], {"limit": ["30"]}, {**row, "content": "Full body"}),
+            (
+                ["--view", "navigation", "--tag", "development", "--type", "Text", "--limit", "5", "--offset", "10"],
+                {"view": ["navigation"], "tag": ["development"], "type": ["Text"], "limit": ["5"], "offset": ["10"]},
+                {**row, "parent_id": None, "available_regions": [], "unavailable_regions": ["cn"]},
+            ),
+        ):
+            with self.subTest(options=options), patch.dict(cli.os.environ, {}, clear=True):
+                payload = {"count": 11, "items": [item]}
+                output = io.StringIO()
+                argv = ["acedatacloud.py", "docs-list", *options, "--json", "--base-url", "https://platform.acedata.cloud"]
+                with patch.object(cli.sys, "argv", argv), patch.object(cli.urllib.request, "urlopen") as request, redirect_stdout(output):
+                    response = request.return_value.__enter__.return_value
+                    response.status = 200
+                    response.read.return_value = json.dumps(payload).encode()
+                    cli.main()
+                request.assert_called_once()
+                req = request.call_args.args[0]
+                self.assertEqual(req.get_method(), "GET")
+                self.assertIsNone(req.get_header("Authorization"))
+                url = cli.urllib.parse.urlsplit(req.full_url)
+                self.assertEqual(url.path, "/api/v1/documents/")
+                self.assertEqual(cli.urllib.parse.parse_qs(url.query), params)
+                self.assertEqual(json.loads(output.getvalue()), payload)
 
 
 class AgentTaskProcedureTests(unittest.TestCase):
@@ -3006,6 +3038,14 @@ class RecentBackendVideoProcedureTests(unittest.TestCase):
         self.assertNotEqual(receipt["task_id"], pending["id"])
         self.assertIn("a **different** task", quickstart)
 
+    def test_magi_reservation_is_distinct_from_the_short_clip_price(self):
+        quickstart = read_skill("magi").split("## Quick Start:", 1)[1].split("```bash", 1)[0]
+        for requirement in (
+            "lists at 3.52 Credits", "26.4-Credit reservation for up to 30 seconds",
+            "not the settled charge", "original task and usage record",
+        ):
+            self.assertIn(requirement, quickstart)
+
     def test_wan_edit_example_keeps_source_length_and_audio(self):
         text = read_skill("wan-video").split("## Wan 2.7 and Wan 2.6 Reference Flash", 1)[1]
         text = text.split("## Wan 3 All-in-One", 1)[0]
@@ -3033,14 +3073,18 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
     def test_shared_inventory_and_service_destinations_do_not_expand_seller_scope(self):
         text = " ".join(read_skill("ace-recharge-card").split("## Shared-batch redemption help\n", 1)[1].split())
         for requirement in (
-            "original link", "face value, unit and destination", "sign in or register",
-            "same page", "one card per batch", "codes share inventory",
-            "share the batch's claim deadline", "set at issuance", "24 months after issuance",
+            "original link", "face value, unit, destination and claim deadline", "sign in or register",
+            "same page", "one card per batch, even if the issuer refills it",
+            "For administrator-issued batches, the link and that batch's one-time codes share inventory and the same claim deadline",
+            "24 months after issuance. This default does not apply to personal gifts",
             "separate from the validity of a package after redemption",
             "Do not claim on the buyer's behalf, issue cards", "guessed share link",
             "General Credits", "Coding Plan Credits", "named service's account",
-            "unit printed on the card", "usage cards add quota", "period-package cards",
+            "unit printed on the card", "Usage cards add quota",
             "package duration fixed at issuance", "authentication requirements still apply",
+            "same service's period package", "source expiry recorded at issuance",
+            "later of their current expiry and the recorded expiry",
+            "new or expired recipient gets only the gifted amount",
             "does not add service-card stock",
         ):
             self.assertIn(requirement, text)
@@ -3055,14 +3099,32 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
             self.assertIn(requirement, text)
 
     def test_gifting_uses_transferable_not_displayed_balance_and_recovers_legacy_links(self):
-        text = read_skill("acedatacloud").split("#### Gifting a Usage balance in the console\n", 1)[1]
+        text = read_skill("acedatacloud").split("#### Gifting application balances in the console\n", 1)[1]
         text = text.split("### Usage records", 1)[0]
         for requirement in (
             "requires a successful paid recharge or administrator-added credits",
             "transferable amount, not the total balance", "Opening trial credits",
             "used first for consumption", "Older share links are rechecked at claim time",
-            "Only the unclaimed amount returns to the original application",
-            "Do not create a replacement gift or recharge the account automatically",
+            "only still-valid, unclaimed credits to the original application",
+            "expired package credits are not returned",
+            "rather than creating a replacement or recharging automatically",
+        ):
+            self.assertIn(requirement, text)
+
+    def test_console_gift_updates_preserve_source_deadline_and_claims(self):
+        text = read_skill("acedatacloud").split("#### Gifting application balances in the console\n", 1)[1]
+        text = text.split("### Usage records", 1)[0]
+        for requirement in (
+            "an eligible, active personal period package such as Coding Plan",
+            "Dataset and deployment applications are not eligible",
+            "at most 30 days out and cannot exceed the source package's expiry",
+            "source expiry recorded at issuance, not a new term",
+            "later of the two expiry dates", "new or expired recipient gets only the gifted credits",
+            "**Claim Records**", "history remains available after a refill, closure, or expiry",
+            "refill deducts from that same application's transferable balance",
+            "keeps the existing link, claim deadline, and recorded package expiry",
+            "Closing an administrator-issued batch stops unclaimed cards from being redeemed",
+            "Existing claims are not reversed", "the CLI does not manage gift batches",
         ):
             self.assertIn(requirement, text)
 
