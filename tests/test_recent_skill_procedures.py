@@ -940,7 +940,8 @@ class AccountBalanceAndUsageProcedureTests(unittest.TestCase):
             "older than 60 days returns HTTP 400", "narrow the range",
             "bodies are retained for only 30 days", "list omits bodies even for newer records",
             "authenticated `GET /usage/apis/{id}`", "actual record ID",
-            "CLI has no usage-detail command", "records 30–60 days old",
+            "CLI has no usage-detail command", "Both list and detail omit internal routing details",
+            "even when detail includes customer request and response data", "records 30–60 days old",
             "no longer returns `metadata.request` or `metadata.response`",
             "do not treat their absence as a failed or free call",
         ):
@@ -959,6 +960,18 @@ class AccountBalanceAndUsageProcedureTests(unittest.TestCase):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, self.usage)
         self.assertNotIn("```", self.usage)
+
+    def test_reservation_is_a_preflight_check_not_a_spending_cap(self):
+        text = read_skill("acedatacloud").split("#### Check a billable request's reservation", 1)[1]
+        text = text.split("#### Platform runtime config", 1)[0]
+        for requirement in (
+            "rule matching the planned request",
+            "`reservation` for the preflight balance and key-limit check",
+            "`consumption` to estimate the charge separately",
+            "A reservation can be lower than the final deduction; it is not a spending cap",
+            "`deducted_amount` on the original usage record rather than submitting again",
+        ):
+            self.assertIn(requirement, text)
 
 
 class OrderProcedureTests(unittest.TestCase):
@@ -3041,8 +3054,9 @@ class RecentBackendVideoProcedureTests(unittest.TestCase):
     def test_magi_reservation_is_distinct_from_the_short_clip_price(self):
         quickstart = read_skill("magi").split("## Quick Start:", 1)[1].split("```bash", 1)[0]
         for requirement in (
-            "lists at 3.52 Credits", "26.4-Credit reservation for up to 30 seconds",
-            "not the settled charge", "original task and usage record",
+            "lists at 3.52 Credits", "fixed 6-Credit reservation, regardless of duration",
+            "can exceed the reservation on longer clips", "not the settled charge",
+            "original task and usage record",
         ):
             self.assertIn(requirement, quickstart)
 
@@ -3098,13 +3112,30 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
         ):
             self.assertIn(requirement, text)
 
+    def test_seller_explains_gift_eligibility_without_issuing_gifts(self):
+        text = " ".join(read_skill("ace-recharge-card").split())
+        for requirement in (
+            "redemption cannot be undone or moved to another account",
+            "Redeeming an administrator-issued card (including older redemptions)",
+            "claiming a personal gift whose funding Ace verified at issuance",
+            "check their application's transferable balance in **Recharge Card Distribution**",
+            "An older personal gift with unverified funding does not qualify on its own",
+            "This fulfillment Skill does not issue gifts",
+        ):
+            self.assertIn(requirement, text)
+
     def test_gifting_uses_transferable_not_displayed_balance_and_recovers_legacy_links(self):
         text = read_skill("acedatacloud").split("#### Gifting application balances in the console\n", 1)[1]
         text = text.split("### Usage records", 1)[0]
         for requirement in (
-            "requires a successful paid recharge or administrator-added credits",
-            "transferable amount, not the total balance", "Opening trial credits",
-            "used first for consumption", "Older share links are rechecked at claim time",
+            "completed a paid recharge", "received a direct administrator credit",
+            "redeemed an administrator-issued card (including older redemptions)",
+            "claimed a personal gift whose funding Ace verified at issuance",
+            "Opening trial credits and older personal gifts with unverified funding do not qualify the account on their own",
+            "zero-cost redemption does not lift that limit",
+            "transferable amount, not the total balance", "used first for consumption",
+            "Unspent credits from older personal gifts with unverified funding also cannot be gifted",
+            "Older personal gift links without verified funding are rechecked at claim time",
             "only still-valid, unclaimed credits to the original application",
             "expired package credits are not returned",
             "rather than creating a replacement or recharging automatically",

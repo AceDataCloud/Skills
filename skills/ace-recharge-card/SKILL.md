@@ -43,15 +43,22 @@ the original purchase order's private delivery, not to paste it into chat.
 They should sign in to the intended Ace Data Cloud account, open **Balance Management**
 in the console sidebar, and choose **Redeem card**.
 Enter the complete code and confirm, then check the credited amount, redemption
-time and new Credits balance. Each code can be redeemed only once; this does
-not enable automatic recharge. Never request the full code for support; use
-only its last four characters or purchase order information.
+time and new Credits balance. Each code can be redeemed only once, and a successful
+redemption cannot be undone or moved to another account. This does not enable
+automatic recharge. Never request the full code for support; use only its last
+four characters or purchase order information.
 
 A zero-cost Ace card redemption adds the card's stated balance or entitlement;
 it does not count as a paid recharge on Ace, even if the buyer paid for the card
 through Envar. A trial account still has [one billable request at a time](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md#trial-account-concurrency)
-after redeeming a code or claiming from a share link. Do not promise parallel API
-requests or eligibility to create gift cards from the resulting balance.
+after redeeming a code or claiming from a share link.
+
+Personal gifting is separate. Redeeming an administrator-issued card (including
+older redemptions) or claiming a personal gift whose funding Ace verified at
+issuance can qualify the account to create personal gift cards. If asked, direct
+the buyer to check their application's transferable balance in **Recharge Card
+Distribution**. An older personal gift with unverified funding does not qualify
+on its own. This fulfillment Skill does not issue gifts.
 
 ## Shared-batch redemption help
 
