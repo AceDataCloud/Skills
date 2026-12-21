@@ -1,6 +1,6 @@
 ---
 name: nano-banana-image
-description: Nano Banana image by Ace Data Cloud. Generate and edit images with Nano Banana, Nano Banana 2.1, Nano Banana 3 or Pro. Use for Nano Banana generation, reference-image editing, Nano Banana 3 transparent PNGs, raster layers or up to 8K output.
+description: Generate or edit Nano Banana images via Ace Data Cloud's Nano Banana Images or Gemini Generate Content APIs. Use for reference-image editing, Nano Banana 3 transparent PNGs, raster layers or up to 8K output.
 license: Apache-2.0
 metadata:
   author: acedatacloud
@@ -193,6 +193,33 @@ Read the actual `data[]` entries and stack their `image_url` assets in ascending
 To use 2.1, explicitly set `model:"nano-banana-2.1"`; omitting `model` still selects `nano-banana`. For nonblocking requests, set `async:true`, retain `task_id`, and poll `/nano-banana/tasks` to terminal success before returning an image. No `nano-banana-2.1:official` variant is published.
 
 The same 2.1 model is also accepted by `POST /openai/images/generations` (public alias `/v1/images/generations`) and `POST /openai/images/edits` (public alias `/v1/images/edits`). Those use their own OpenAI-compatible schemas (`image` for JSON editing, not `image_urls`; `size` rather than this endpoint's `resolution`/`aspect_ratio`). Check that endpoint's current schema before reusing a request; do not assume identical response fields. Prices depend on the current service/package; consult live pricing rather than hard-coding a per-call USD amount.
+
+## Gemini-native image generation and editing
+
+Use this workflow when the client expects Gemini `contents` and `parts`. The public model ID goes in `POST /v1/models/{model}:generateContent` (the `/v1beta` version also works), not in the JSON body. Use the same AceDataCloud service Bearer key and check that it permits Gemini Generate Content. The Nano Banana Images and OpenAI-compatible routes use different request and response fields.
+
+| Nano Banana model | Gemini model ID | `imageSize` | `streamGenerateContent?alt=sse` |
+|---|---|---|---|
+| Nano Banana | `gemini-2.5-flash-image` | 1K | Yes |
+| Nano Banana 2 | `gemini-3.1-flash-image` | 512px, 1K, 2K, 4K | Yes |
+| Nano Banana Pro | `gemini-3-pro-image` | 1K, 2K, 4K | Yes |
+| Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | 1K | No |
+| Nano Banana 2.1 | `gemini-nano-banana-2.1` | 1K, 2K, 4K | No |
+| Nano Banana 3 | `gemini-nano-banana-3` | 1K, 2K, 4K, 8K | No |
+
+Use `generationConfig.imageConfig.imageSize` (default `1K`). Nano Banana 2 also accepts `512` and `0.5K` for `512px`; 2 Lite also accepts `1024px` for `1K`. Omit `candidateCount` or set it to `1`; if specifying `responseModalities`, include `IMAGE` (`TEXT` can accompany it).
+
+```bash
+curl --fail-with-body -sS 'https://api.acedata.cloud/v1/models/gemini-nano-banana-2.1:generateContent' \
+  -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
+  -H 'Content-Type: application/json' \
+  -d '{"contents":[{"role":"user","parts":[{"text":"Create a product photo of a blue ceramic mug on a white background."}]}],"generationConfig":{"responseModalities":["IMAGE"],"imageConfig":{"imageSize":"1K","aspectRatio":"1:1"}}}' \
+  -o response.json
+```
+
+- To edit, include the authorized reference in the same user message's `parts` as `inlineData` with the actual `mimeType` and base64-encoded `data`, plus the text instruction. For multi-turn edits, preserve the original response parts in order and keep `thoughtSignature` attached to its original part.
+- To save the result, read `candidates[].content.parts[].inlineData` from the actual response. Base64-decode each image part's `data` using its `mimeType` to choose the file extension; skip `thought: true` parts. A text-only result is not an image, and there is no Nano Banana task to poll for this request. The public guide does not supply a matching image response for this example.
+- Check [current Gemini pricing](https://platform.acedata.cloud/services/gemini?tab=pricing). On this route, one successful image result is billed once by model and size, including a result with multiple layer parts. Text-only results and requests with no generated image do not incur the image charge. See the [Gemini Generate Content guide (简体中文)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=zh-CN).
 
 ## Pricing and partial success
 

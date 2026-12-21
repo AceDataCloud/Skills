@@ -73,6 +73,10 @@ Nano Banana 3 的 1K/2K 每张成功图片 0.28 Credits，4K 为 0.44 Credits，
 
 透明 PNG 使用 `nano-banana-3` 和 `background:"transparent"`。拆分有权使用的参考图时，设置 `action:"edit"`、提示词、`image_urls`、`layers:true`、`count:1`；省略 `background` 或选 `auto`/`opaque`，不能选 `transparent`。终态成功后，按 `z_index` 升序叠放 `data[].image_url`：0 是不透明底图，之后为同画布的透明前景 PNG。一组成功图层按所选分辨率结算一次，不按返回层数收费。见 [透明背景与栅格图层流程](SKILL.md#4-nano-banana-3-transparent-backgrounds-and-raster-layers)；异步时查询同一任务直至完成。
 
+## Gemini 原生客户端
+
+使用 `generateContent` 时，将 Gemini 模型 ID（例如 `gemini-nano-banana-3`）填入 URL。结果是 `candidates[].content.parts[].inlineData` 中的图片数据，不是图片 URL 或任务 ID。见 [请求示例和型号尺寸](SKILL.md#gemini-native-image-generation-and-editing)及 [Gemini 原生接口指南（简体中文）](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=zh-CN)。
+
 ## 可选：独立凭据
 
 首次跑通后，如需独立范围、有效期或消费限制，再使用 **Manage Keys → Create**；通用应用 Key 无需先创建新凭据。按[详细密钥指南（简体中文）](https://platform.acedata.cloud/documents/platform-credential-create?lang=zh-CN)操作，Allowed APIs 限制中包含 `/nano-banana/images`、`/nano-banana/tasks`。

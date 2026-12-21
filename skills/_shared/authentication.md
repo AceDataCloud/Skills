@@ -59,41 +59,30 @@ curl -X POST https://api.acedata.cloud/<endpoint> \
 | **General application API key** | Services enabled for the account, subject to key restrictions | Use for multiple Skills |
 | [**Platform-management token**](https://platform.acedata.cloud/console/platform-tokens?utm_source=agent_skill&utm_medium=referral&utm_campaign=evergreen) (`platform-...`) | Account-management API | Use with the `acedatacloud` management Skill, not generation/search |
 
-## Trial-account concurrency
+## Concurrency and available balance
 
-The read-only user flag `has_recharged` records a successful paid recharge or
-administrator-added credits. Rewards, recharge-card redemption and transferred
-credits do not count as paid recharge. Do not try to set this flag or infer it
-from a positive application balance.
+Trial accounts can run concurrent requests. Each request must still pass balance,
+key spending-limit and endpoint rate-limit checks. For usage-based requests
+that reserve Credits up front, in-flight reservations reduce the available
+balance. If the application cannot fund the reservation and global balance
+sharing applies, the platform tries the global balance. See the
+[balance sharing and reservation guide](https://platform.acedata.cloud/documents/platform-application-consume-global?lang=en).
 
-1. If the account has never completed a paid recharge or received
-   administrator-added credits, run only one billable request at a time across
-   **all API keys and services** for that account. Another request while one is
-   executing returns HTTP 429 `too_many_requests`; do not rotate keys or switch
-   services to bypass this limit.
-2. Wait for the final result before the next billable submit, even after an
-   asynchronous acceptance. Free task polling/query endpoints remain available.
-   Realtime connection authentication does not occupy this ordinary-request slot
-   and retains its existing per-turn billing flow.
-3. A network disconnect or proxy timeout does not mean the task stopped. Query
-   the original task or reconcile its usage record, not a replacement request.
-   If no terminal result arrives for an extended period, contact support with
-   the `trace_id` and task ID when available, never the key.
-
-Accounts with a successful paid recharge or administrator-added credits are
-exempt from this trial limit, not from balance checks, credential spending limits
-or other service limits. The rule does not change which interfaces can be tried
-or their pricing; charges still settle after execution using actual usage.
+For HTTP 429 `too_many_requests`, follow the endpoint's rate limit and reduce
+request rate or concurrency. A timeout or disconnect does not establish
+failure; query the original task or reconcile its usage before retrying. Share
+its task ID or `trace_id` with support, never the key.
 
 ## Optional dedicated credential
 
 After the first run, use **Manage Keys → Create** only if you need a separate
-project credential with its own API scope, spending limit or expiry. Follow the
-[detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create).
+project credential. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 Credential creation is not required to use an existing General application key.
 A General key covers services enabled for the account; a service-specific
 application key covers that service. For a restricted key, **Allowed APIs** must
 include every endpoint the workflow calls, including asynchronous task lookup.
+If you also restrict source IPs, allow the actual public egress of both the
+submission client and the task poller. See the [credential allowlist procedure](../acedatacloud/SKILL.md#restrict-a-key-by-source-ip).
 Check the selected application's access, balance and current price before a
 billable request. Free retrieval still requires a valid key and resource ownership.
 
@@ -101,8 +90,8 @@ billable request. Free retrieval still requires a valid key and resource ownersh
 
 - A 401 usually means a missing, invalid, or expired key. Check that the Gateway
   actually received `ACEDATACLOUD_API_TOKEN`.
-- A 403 can mean missing service access, an API allowlist restriction, or content
-  moderation. Read the response before changing the key.
+- A 403 can mean missing service access, a key's API or source IP restrictions,
+  or content moderation. Read the response before changing the key.
 - Do not include `Bearer ` inside `ACEDATACLOUD_API_TOKEN`; the request header
   adds it. Do not place a `platform-...` token there.
 - Query the same task ID when generation is pending; a second submit can incur

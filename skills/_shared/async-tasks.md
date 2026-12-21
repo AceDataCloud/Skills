@@ -22,13 +22,12 @@ missing top-level `status` does not mean the job is still running.
 A synchronous response may already contain the media URL. Deliver it directly.
 Never treat an HTTP 200/202 or a task ID alone as completed generation.
 
-For [trial accounts](authentication.md#trial-account-concurrency), asynchronous
-acceptance does not release the account-wide billable-request slot. Wait for the
-original task's final result before submitting another generation, even to a
-different service or with another API key. Free task polling remains available
-while a new billable submit returns HTTP 429 `too_many_requests`. A disconnect or
-proxy timeout does not prove completion; if the task stays nonterminal, contact
-support with the `trace_id` rather than generating again.
+A disconnect or proxy timeout does not prove that the task stopped. For an
+unsettled task that stays nonterminal, contact support with the original
+`trace_id` when available rather than generating again. Free task polling still
+requires service access, resource ownership and a key that permits the query
+route and the poller's source IP when those restrictions are set. Concurrent
+submissions remain subject to [available balance and rate limits](authentication.md#concurrency-and-available-balance).
 
 ## Fixed, bounded media jobs
 

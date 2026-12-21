@@ -485,6 +485,8 @@ def cmd_create_key(args):
         body["limited_amount"] = args.limited_amount
     if args.expired_at:
         body["expired_at"] = args.expired_at
+    if args.allowed_ip is not None:
+        body["allowed_ips"] = args.allowed_ip
     if not _guard(args, "POST /credentials/", body):
         return
     status, payload = _request(args, "POST", "/credentials/", body=body)
@@ -659,6 +661,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--name")
     sp.add_argument("--limited-amount", dest="limited_amount", type=float)
     sp.add_argument("--expired-at", dest="expired_at")
+    sp.add_argument("--allowed-ip", action="append", metavar="IP_OR_CIDR", help="restrict source IPs (up to 100 IPv4, IPv6 or CIDR entries; repeat for each)")
     sp.add_argument("--yes", action="store_true")
 
     sp = add("delete-key", cmd_delete_key, "delete an API key (needs --yes)")

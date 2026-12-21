@@ -272,12 +272,13 @@ class FulfillmentTests(unittest.TestCase):
             "credited amount, redemption time and new Credits balance",
             "does not enable automatic recharge", "face value is in Credits, not USD",
             "your Envar wallet balance or the service's sale price",
-            "not a paid recharge on Ace Data Cloud", "one billable request at a time still applies",
+            "not a paid recharge on Ace Data Cloud",
             "redeemed once", "Never send the full key in chat or to support",
             "last four characters or purchase order information",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
+        self.assertNotIn("one billable request at a time", text)
 
     def test_same_order_concurrent_allocation_and_restart_are_idempotent(self):
         def allocate(_):

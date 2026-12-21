@@ -50,8 +50,7 @@ four characters or purchase order information.
 
 A zero-cost Ace card redemption adds the card's stated balance or entitlement;
 it does not count as a paid recharge on Ace, even if the buyer paid for the card
-through Envar. A trial account still has [one billable request at a time](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md#trial-account-concurrency)
-after redeeming a code or claiming from a share link.
+through Envar.
 
 Personal gifting is separate. Redeeming an administrator-issued card (including
 older redemptions) or claiming a personal gift whose funding Ace verified at

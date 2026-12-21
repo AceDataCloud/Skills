@@ -125,9 +125,9 @@ For async submission or an interrupted connection, keep the original task ID and
 | Symptom | Check |
 |---|---|
 | 401 / unauthorized | Copy the complete API key again. Confirm `ACEDATACLOUD_API_TOKEN` is available to the Gateway, and do not put `Bearer ` inside the key value. |
-| 403 / no access | Check the application has access to the service, the key has not expired, and **Allowed APIs** includes both the submit and task-query routes. A moderation rejection can also return 403; read the response before changing keys. |
+| 403 / no access | Check service access, key expiry and **Allowed APIs** for both submit and task lookup. If the key restricts source IPs, check the Gateway's or poller's public egress IP. A moderation rejection can also return 403; read the response before changing keys. |
 | 400 / invalid request | Use the exact model and request shape in the Skill's current Quick Start. |
-| 429 | Trial accounts share one active billable-request slot across all keys and services until the final result; free task polling remains available. Follow [trial-account recovery](skills/_shared/authentication.md#trial-account-concurrency), and do not automatically retry a billable submit. |
+| 429 | Check the endpoint's rate limit and reduce request rate or concurrency. Trial accounts can run concurrent requests, subject to [available balance and rate limits](skills/_shared/authentication.md#concurrency-and-available-balance). Do not automatically retry a billable submit. |
 | Pending, timeout, or 5xx | Query the existing task or request history before resubmitting. Share a task or trace ID with support, never the key. |
 
 For more detail, see the [authentication guide](skills/_shared/authentication.md) and [task-polling guide](skills/_shared/async-tasks.md). Support: [dev@acedata.cloud](mailto:dev@acedata.cloud).
@@ -136,7 +136,7 @@ The general [ClawHub API guide](https://clawhub.ai/acedatacloud/skills/api-guide
 
 ### Optional: create a dedicated credential
 
-After the first run, choose **Manage Keys → Create** if a project needs its own API scope, spending limit or expiry. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create); creating a new credential is not a prerequisite for using the General application key. A General key covers services enabled for the account, while a service-specific application key covers that service. If you restrict **Allowed APIs**, include every route the workflow calls; Suno generation and task lookup use `/suno/audios` and `/suno/tasks`.
+After the first run, choose **Manage Keys → Create** if a project needs its own API scope, spending limit or expiry. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en); creating a new credential is not a prerequisite for using the General application key. A General key covers services enabled for the account, while a service-specific application key covers that service. If you restrict **Allowed APIs**, include every route the workflow calls; Suno generation and task lookup use `/suno/audios` and `/suno/tasks`. If you restrict source IPs, allow the public egress of both the submitter and the task poller.
 
 ## Available Skills
 
@@ -164,7 +164,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | [flux-image](skills/flux-image/) | Generate/edit Flux images and generate FLUX 3 videos |
 | [qwen-image](skills/qwen-image/) | Generate and edit images with Qwen Image 3 |
 | [seedream-image](skills/seedream-image/) | Generate and edit images with ByteDance Seedream |
-| [nano-banana-image](skills/nano-banana-image/) | Generate and edit Nano Banana images, including Nano Banana 3 up to 8K, transparent PNGs and aligned raster layers |
+| [nano-banana-image](skills/nano-banana-image/) | Generate and edit via Nano Banana Images or Gemini Generate Content; Nano Banana 3 supports up to 8K, and the Images API supports transparent PNGs and raster layers |
 
 ### AI Video Generation
 
