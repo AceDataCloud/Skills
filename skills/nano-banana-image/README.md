@@ -76,6 +76,10 @@ Nano Banana 3 costs 0.28 Credits per successful image at 1K/2K, 0.44 at 4K and 0
 
 For a transparent PNG, use `background:"transparent"` with `nano-banana-3`. To split an authorized reference image into aligned raster layers, use `action:"edit"`, a prompt, `image_urls`, `layers:true` and `count:1`; omit `background` or use `auto`/`opaque`, not `transparent`. On terminal success, stack `data[].image_url` in ascending `z_index`: 0 is the opaque base, followed by transparent foreground PNGs on the same canvas. One successful layer group is billed once at the selected resolution, not per returned layer. See [transparent-background and layer procedures](SKILL.md#4-nano-banana-3-transparent-backgrounds-and-raster-layers); use the same task to completion for asynchronous work.
 
+## Gemini-native clients
+
+For clients already using Gemini `generateContent`, put the Gemini model ID in the URL (for example, `gemini-nano-banana-3`), not `nano-banana-3` in the body. The result is image bytes in `candidates[].content.parts[].inlineData`, not an image URL or a task ID. See the [request, model sizes and result handling](SKILL.md#gemini-native-image-generation-and-editing) and the [public Gemini guide (简体中文)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=zh-CN).
+
 ## Optional: create a dedicated credential
 
 After the first run, use **Manage Keys → Create** if you need a separate scope, expiry or spending limit. It is not a prerequisite for the General application key. Follow the [detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create) and include both `/nano-banana/images` and `/nano-banana/tasks` in any **Allowed APIs** restrictions.

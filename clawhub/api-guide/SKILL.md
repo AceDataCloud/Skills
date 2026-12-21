@@ -89,24 +89,18 @@ Do not resubmit a pending generation merely to check it: a second submission
 can incur a second charge. See the
 [task-polling guide](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/async-tasks.md).
 
-Before a second billable request, check the
-[trial-account concurrency procedure](https://github.com/AceDataCloud/Skills/blob/main/skills/_shared/authentication.md#trial-account-concurrency).
-Accounts without a successful paid recharge or administrator-added credits share
-one active billable-request slot across all API keys and services. Rewards,
-recharge-card redemption and transferred credits do not qualify. Wait for the
-final result, not just asynchronous acceptance; free task polling remains
-available. On HTTP 429 `too_many_requests`, wait for the original request rather
-than changing keys or services. A network disconnect or proxy timeout does not
-prove it stopped; if no terminal result arrives, contact support with its
-`trace_id`, never the key. This limit does not change interface availability or
-actual-usage billing.
+Trial accounts can submit concurrent requests, subject to balance, key spending
+limits and endpoint rate limits. In-flight credit reservations can reduce the
+available balance. A network disconnect or proxy timeout does not prove that
+work stopped; query the original task or usage record. If it remains unsettled,
+contact support with its `trace_id`, never the key.
 
 ## 5. Troubleshoot the first run
 
 | Symptom | Check |
 |---|---|
 | 401 | Key copied completely, not expired, and available to the running Gateway. `Bearer ` belongs in the HTTP header, not the key value. |
-| 403 | Service entitlement, key restrictions, and **Allowed APIs**. A content-moderation rejection may also be 403; read the response. |
+| 403 | Check service access, **Allowed APIs**, and whether the submitter's or task poller's source IP is allowed by the key. A content-moderation rejection may also be 403; read the response. |
 | 400 | Exact endpoint, model, and JSON shape from the service Skill. |
 | 429 | Reduce request rate or concurrency. Do not automatically retry a billable submit. |
 | Pending, timeout, or 5xx | Query the original task or request history before submitting again. |

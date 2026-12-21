@@ -240,7 +240,7 @@ Use `POST /mimo/chat/completions` (or its permitted `/v1/chat/completions` alias
 
 The public Gemini contract also supports `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-4-neon` on Responses and Messages. Check the selected route's access, current pricing and key restrictions; do not infer Count Tokens or other model support from this list.
 
-For Responses, use `POST /openai/responses` (public alias `/v1/responses`) with the same AceDataCloud Bearer token:
+For Responses, use `POST /openai/responses` (public alias `/v1/responses`) with the same AceDataCloud Bearer token. Omit `background`; it is not part of the public Responses request schema. Use the normal response or `stream:true` for SSE, not an asynchronous task workflow.
 
 ```json
 POST /v1/responses
@@ -300,7 +300,7 @@ POST /gemini/chat/completions
 
 ## Native Gemini Generate Content
 
-Use `/v1` for new integrations. Existing `/v1beta` generation and streaming URLs continue to use the same platform credential and pricing.
+Use `/v1` for new integrations. Existing `/v1beta` generation and streaming URLs continue to use the same platform credential and pricing. For text-to-image or reference-image editing, use the [Nano Banana Skill's Gemini-native procedure](https://github.com/AceDataCloud/Skills/blob/main/skills/nano-banana-image/SKILL.md#gemini-native-image-generation-and-editing); image model IDs, size limits and results differ from chat.
 
 Use the native Gemini routes for audio analysis with the same AceDataCloud Bearer token. Confirm Gemini API access, current pricing, the selected public model, and any **Allowed APIs** restrictions before submitting. These routes use `contents` and `parts`, not OpenAI `messages`.
 
@@ -332,7 +332,7 @@ For streaming, send the same native body to `POST /v1/models/{model}:streamGener
 
 ### Gemini 4 native pricing
 
-For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, both `generateContent` and `streamGenerateContent` use native-interface pricing, not an assumed Chat Completions/Responses/Messages rate. At the maximum package's Credits exchange rate, input, output and cache-read unit prices are 70% of the corresponding Google Gemini API Standard prices; account usage discounts apply separately. Argon and Carbon's reference promotion ended November 30, 2026; standard pricing applies from December 1, 2026. Check [current platform pricing](https://platform.acedata.cloud/models) rather than extending that promotion or converting a reference USD price into an account charge.
+For `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen` and `gemini-4-neon`, the pricing rules for both `generateContent` and `streamGenerateContent` use native-interface pricing, not an assumed Chat Completions/Responses/Messages rate. The [native Gemini guide (简体中文)](https://platform.acedata.cloud/documents/gemini-generate-content-api?lang=zh-CN) reports native calls for Carbon and Hydrogen are temporarily unavailable; use their documented Chat Completions route until native support resumes. A prepared price is not proof that a model can be called. At the maximum package's Credits exchange rate, input, output and cache-read unit prices are 40% of the corresponding Google Gemini API Standard prices; account usage discounts apply separately. Argon and Carbon's reference promotion ended November 30, 2026; standard pricing applies from December 1, 2026. Check [current platform pricing](https://platform.acedata.cloud/models) rather than extending that promotion or converting a reference USD price into an account charge.
 
 Read actual `usageMetadata`: `thoughtsTokenCount` is billed as output alongside visible output, `cachedContentTokenCount` is a subset of input rather than extra input, and reported `toolUsePromptTokenCount` is an additional input billing dimension. Read the normalized `usage.cost` when present; it is an optional cost preview, not a guaranteed field or the final bill. If absent, retain the successful model result and check usage records, not a fabricated zero charge. See the [native Gemini API guide](https://platform.acedata.cloud/documents/gemini-generate-content-api).
 

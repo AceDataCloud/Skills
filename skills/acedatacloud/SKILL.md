@@ -170,15 +170,15 @@ Before reporting that a subscription is usable:
 3. An overdraft-enabled Usage application keeps charging its own balance even below zero; it does not switch to the global account due to insufficient balance. Otherwise, `allow_consume_global` controls fallback; any overdraft permission then belongs to the global Application actually charged, not the originating one.
 4. For proxy services, paused balance synchronization or a synchronization timeout returns the last saved balance. Check the current service status in the console before reporting availability; a successful balance query does not prove the service is currently usable. Keep using the same platform token, balance endpoint and field names.
 
-#### Trial-account request availability
+#### Concurrent requests and credit reservations
 
-1. Do not equate positive balance or `allow_overdraft=true` with parallel-request eligibility. The read-only user flag `has_recharged` records a successful paid recharge or administrator-added credits; it is not an Application setting and cannot be enabled through application updates. Rewards, recharge-card redemption and transferred credits do not qualify. Do not invent a CLI flag or infer this user flag from balance output.
-2. For an account with neither qualifying event, serialize billable requests across all API keys and services. A second request while one is executing returns HTTP 429 `too_many_requests`. An asynchronous acceptance still occupies the slot until the final result; free task polling remains available. Query the original task rather than rotating keys, switching services or automatically retrying a billable submit.
-3. A network disconnect or proxy timeout does not prove the task stopped. Investigate its original task and usage record; if no terminal result arrives for an extended period, contact support with the `trace_id`, never credentials. Paid-recharged or administrator-credited accounts are exempt only from this trial limit; balance and credential spending checks still apply. Realtime connection authentication keeps its per-turn billing flow and does not occupy this ordinary-request slot. API availability and actual-usage settlement rules are unchanged.
+1. Trial accounts can submit concurrent requests without a paid recharge. Each request still has to pass balance, key spending-limit and endpoint rate-limit checks. For HTTP 429 `too_many_requests`, check the endpoint's rate limit and reduce request rate or concurrency; do not automatically retry a billable submit.
+2. Usage-based requests that reserve Credits reduce the available balance while in flight. If the application cannot fund the reservation and global balance sharing applies, the platform tries the global balance. Check which application actually funded the request. At settlement, the platform returns any excess (or the full reservation on confirmed failure) to that application. If the actual charge is greater, it debits the difference from the same application, which can leave a negative balance.
+3. Asynchronous acceptance, a disconnect or a proxy timeout does not establish failure. Query the original task and reconcile its usage record before considering a replacement. For a request that stays unsettled, contact support with its `trace_id`, never credentials. See the [balance sharing and reservation guide](https://platform.acedata.cloud/documents/platform-application-consume-global?lang=en).
 
 #### Gifting application balances in the console
 
-An account can create personal gifts if it has completed a paid recharge, received a direct administrator credit, redeemed an administrator-issued card (including older redemptions), or claimed a personal gift whose funding Ace verified at issuance. Opening trial credits and older personal gifts with unverified funding do not qualify the account on their own. Gift eligibility is separate from the trial concurrency limit: zero-cost redemption does not lift that limit.
+An account can create personal gifts if it has completed a paid recharge, received a direct administrator credit, redeemed an administrator-issued card (including older redemptions), or claimed a personal gift whose funding Ace verified at issuance. Opening trial credits and older personal gifts with unverified funding do not qualify the account on their own. Check gift eligibility separately from the available balance or the ability to submit API requests.
 
 1. Open **Recharge Card Distribution** and choose **Create Gift Recharge Card**, or start from an eligible balance in **My Applications**. Use a Usage balance with no expiry or an eligible, active personal period package such as Coding Plan. Dataset and deployment applications are not eligible.
 2. Use the console's transferable amount, not the total balance. Opening trial credits are used first for consumption and cannot be gifted. Unspent credits from older personal gifts with unverified funding also cannot be gifted. Before creating the batch, confirm the source, per-card amount and unit, quantity, intended recipients, and claim deadline. Creation deducts the full batch amount. The deadline is at most 30 days out and cannot exceed the source package's expiry for a period gift. A recipient claims at most one card per batch.
@@ -239,10 +239,25 @@ Filters: `api_id`, `application_id`, `status_code`, `created_at_from`,
   "host": null, "created_at": "2026-06-28T09:15:44Z" } ] }
 ```
 
-- **Create** — `POST /credentials/` `{ "application_id": "<app>", "name": "ci", "limited_amount": 100, "expired_at": "2026-12-31T00:00:00Z" }` → returns the credential incl. the new `token`. Save it privately at creation. Current list/detail responses can also contain plaintext tokens; do not rely on that behavior or log those responses. See the [API key guide](https://platform.acedata.cloud/documents/platform-credential-create).
+- **Create** — `POST /credentials/` with `application_id` and optional restrictions. Use the platform-management token (OAuth requires `credentials:write`), not the service key. Save the returned `token` privately. Current list/detail responses can also contain plaintext tokens; do not rely on that behavior or log those responses. See the [API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 - **Delete** — `DELETE /credentials/{id}` → `204 No Content`
 - Filters: `application_id`, `host`, `granted` (`true`/`false`), `user_id` (superuser).
 - To "rotate" a key, delete it and create a new one.
+
+#### Restrict a key by source IP
+
+Set `allowed_ips` when issuing a dedicated key. Supply at most 100 IPv4 or IPv6 addresses or CIDR blocks. Omit it for an unrestricted new key; `[]` or `null` means no IP restriction. Entries must be valid addresses or networks (use the network address in a CIDR). This restriction is independent of **Allowed APIs**.
+
+Check the actual public egress IP of the client, Gateway and any task poller before restricting the key. A request from a disallowed or unidentifiable source gets HTTP 403, including a free task query. If polling is denied, fix the poller's access and query the original task rather than resubmitting generation.
+
+Use a private terminal. Preview the request first (repeat `--allowed-ip` for each entry; replace the documentation ranges with your actual egress):
+
+```bash
+python3 "$ADC" create-key --application YOUR_APPLICATION_ID --name ci \
+  --allowed-ip 192.0.2.10 --allowed-ip 2001:db8::/32
+```
+
+After confirming the application and allowlist with the owner, rerun with `--yes`; the CLI prints the new key, so do not run it in a shared or logged session. The CLI flag is for creation only.
 
 ### Orders (recharge) — `GET /orders/`
 

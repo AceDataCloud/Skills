@@ -815,65 +815,81 @@ class MidjourneyPrivateProcedureTests(unittest.TestCase):
             "without triggering generation or charging", '`"version": "8.2"`',
             "omitting `version` keeps the default version",
             "does not authorize submitting it while the capability is private",
-            "retain that exact ID", "`trace_id`", "trial-account slot",
+            "retain that exact ID", "`trace_id`", "check the endpoint's rate limit",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
 
 
-class TrialAccountProcedureTests(unittest.TestCase):
+class ConcurrentRequestProcedureTests(unittest.TestCase):
+    def test_trial_concurrency_is_not_gated_by_recharge(self):
+        for path in (
+            "README.md", "clawhub/api-guide/SKILL.md", "skills/_shared/authentication.md",
+            "skills/acedatacloud/SKILL.md", "skills/_shared/async-tasks.md",
+            "skills/ace-recharge-card/SKILL.md", "skills/midjourney-image/SKILL.md",
+        ):
+            with self.subTest(path=path):
+                text = " ".join((ROOT / path).read_text().split())
+                self.assertNotIn("trial-account-concurrency", text)
+                self.assertNotIn("billable-request slot", text)
+                self.assertNotIn("`has_recharged`", text)
+                if path in ("skills/_shared/authentication.md", "skills/acedatacloud/SKILL.md"):
+                    self.assertRegex(text, r"Trial accounts can (run|submit) concurrent requests")
+                    self.assertIn("key spending-limit and endpoint rate-limit checks", text)
+                    self.assertIn("global balance sharing applies", text)
+
+    def test_reservation_settlement_and_uncertain_task_recovery(self):
+        account = read_skill("acedatacloud").split("#### Concurrent requests and credit reservations\n", 1)[1]
+        account = account.split("#### Gifting application balances", 1)[0]
+        for requirement in (
+            "reduce the available balance while in flight", "full reservation on confirmed failure",
+            "same application", "can leave a negative balance", "does not establish failure",
+            "Query the original task", "reconcile its usage record", "`trace_id`",
+        ):
+            self.assertIn(requirement, account)
+        tasks = " ".join((ROOT / "skills/_shared/async-tasks.md").read_text().split())
+        self.assertIn("Free task polling still requires", tasks)
+        self.assertIn("the poller's source IP", tasks)
+        self.assertIn("proxy timeout does not prove that the task stopped", tasks)
+
+
+class CredentialSourceIPTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.authentication = (ROOT / "skills/_shared/authentication.md").read_text()
-        cls.account = read_skill("acedatacloud").split("#### Trial-account request availability\n", 1)[1]
-        cls.account = cls.account.split("### Usage records", 1)[0]
-        cls.onboarding = (ROOT / "clawhub/api-guide/SKILL.md").read_text()
+        script = ROOT / "skills/acedatacloud/scripts/acedatacloud.py"
+        spec = importlib.util.spec_from_file_location("acedatacloud_credential_skill", script)
+        cls.cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.cli)
 
-    def test_eligibility_is_user_history_not_balance_or_key(self):
-        for text in (self.authentication, self.account):
-            with self.subTest(text=text[:40]):
-                normalized = " ".join(text.split())
-                for requirement in (
-                    "read-only user flag `has_recharged`", "successful paid recharge",
-                    "administrator-added credits", "Rewards, recharge-card redemption",
-                    "transferred credits", "balance", "credential spending",
-                    "Realtime connection authentication", "per-turn billing flow",
-                    "ordinary-request slot",
-                ):
-                    self.assertIn(requirement, normalized)
-        self.assertIn("Do not try to set this flag", self.authentication)
-        self.assertIn("not an Application setting", self.account)
-        self.assertIn("Do not invent a CLI flag", self.account)
+    def test_create_key_sends_allowlist_only_on_confirmation(self):
+        argv = ["acedatacloud.py", "create-key", "--application", "APP_ID",
+                "--allowed-ip", "192.0.2.10", "--allowed-ip", "2001:db8::/32"]
+        expected = {"application_id": "APP_ID", "allowed_ips": ["192.0.2.10", "2001:db8::/32"]}
+        with patch.object(self.cli.sys, "argv", argv), patch.object(
+            self.cli, "_request"
+        ) as request, redirect_stdout(io.StringIO()) as output:
+            self.cli.main()
+        request.assert_not_called()
+        self.assertIn("DRY RUN", output.getvalue())
+        preview = output.getvalue().split("target: ", 1)[1]
+        self.assertEqual(json.loads(preview), expected)
+        for flags, body in ((argv, expected), (argv[:4], {"application_id": "APP_ID"})):
+            with self.subTest(body=body), patch.object(self.cli.sys, "argv", flags + ["--yes"]), patch.object(
+                self.cli, "_request", return_value=(201, {})
+            ) as request, redirect_stdout(io.StringIO()):
+                self.cli.main()
+            self.assertEqual(request.call_args.args[1:], ("POST", "/credentials/"))
+            self.assertEqual(request.call_args.kwargs, {"body": body})
 
-    def test_request_serialization_polling_and_recovery_are_account_wide(self):
-        for name, text in (
-            ("shared", self.authentication), ("account", self.account),
-            ("onboarding", self.onboarding),
+    def test_restricted_keys_also_restrict_queries(self):
+        procedure = read_skill("acedatacloud").split("#### Restrict a key by source IP\n", 1)[1]
+        procedure = procedure.split("### Orders", 1)[0]
+        for detail in (
+            "`allowed_ips`", "at most 100 IPv4 or IPv6 addresses or CIDR blocks", "`[]` or `null`",
+            "independent of **Allowed APIs**", "actual public egress IP", "HTTP 403",
+            "including a free task query", "query the original task rather than resubmitting",
         ):
-            with self.subTest(procedure=name):
-                normalized = " ".join(text.split()).lower().replace("**", "")
-                for requirement in (
-                    "all api keys and services", "http 429 `too_many_requests`",
-                    "final result", "free task polling", "network disconnect or proxy timeout",
-                    "terminal result", "`trace_id`",
-                ):
-                    self.assertIn(requirement, normalized)
-                self.assertNotIn('"has_recharged":', text)
-        self.assertIn("charges still settle after execution using actual usage", self.authentication)
-        self.assertIn("API availability and actual-usage settlement rules are unchanged", self.account)
-
-    def test_async_acceptance_and_timeout_do_not_release_the_slot(self):
-        text = (ROOT / "skills/_shared/async-tasks.md").read_text()
-        normalized = " ".join(text.split())
-        for requirement in (
-            "asynchronous acceptance does not release the account-wide billable-request slot",
-            "original task's final result", "different service or with another API key",
-            "Free task polling remains available", "HTTP 429 `too_many_requests`",
-            "disconnect or proxy timeout does not prove completion",
-            "`trace_id` rather than generating again",
-        ):
-            self.assertIn(requirement, normalized)
-        self.assertIn("trial-account-concurrency", (ROOT / "README.md").read_text())
+            self.assertIn(detail, procedure)
 
 
 class AccountBalanceAndUsageProcedureTests(unittest.TestCase):
@@ -1322,6 +1338,42 @@ class NanoBanana3ProcedureTests(unittest.TestCase):
                     self.assertIn(requirement, text)
 
 
+class GeminiNativeImageProcedureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.section = read_skill("nano-banana-image").split("## Gemini-native image generation and editing\n", 1)[1]
+        cls.section = cls.section.split("## Pricing and partial success", 1)[0]
+
+    def test_sizes_and_streaming_are_model_specific(self):
+        self.assertEqual(dict((model, (sizes, streaming)) for model, sizes, streaming in re.findall(
+            r"^\| Nano Banana[^|]*\| `([^`]+)` \| ([^|]+?) \| (Yes|No) \|$", self.section, re.M
+        )), {
+            "gemini-2.5-flash-image": ("1K", "Yes"),
+            "gemini-3.1-flash-image": ("512px, 1K, 2K, 4K", "Yes"),
+            "gemini-3-pro-image": ("1K, 2K, 4K", "Yes"),
+            "gemini-3.1-flash-lite-image": ("1K", "No"),
+            "gemini-nano-banana-2.1": ("1K, 2K, 4K", "No"),
+            "gemini-nano-banana-3": ("1K, 2K, 4K, 8K", "No"),
+        })
+        self.assertIn("`/v1beta`", self.section)
+        self.assertIn("`candidateCount` or set it to `1`", self.section)
+
+    def test_example_uses_gemini_request_and_result_fields(self):
+        self.assertIn("/v1/models/gemini-nano-banana-2.1:generateContent", self.section)
+        self.assertIn("Authorization: Bearer $ACEDATACLOUD_API_TOKEN", self.section)
+        request = json.loads(re.search(r"-d '(\{.*?\})'", self.section, re.DOTALL)[1])
+        self.assertEqual(set(request), {"contents", "generationConfig"})
+        user, = request["contents"]
+        self.assertEqual(user["role"], "user")
+        self.assertTrue(user["parts"][0]["text"])
+        self.assertEqual(request["generationConfig"], {
+            "responseModalities": ["IMAGE"], "imageConfig": {"imageSize": "1K", "aspectRatio": "1:1"},
+        })
+        for detail in ("`candidates[].content.parts[].inlineData`", "`mimeType`", "`thoughtSignature`",
+                       "Base64-decode", "no Nano Banana task to poll", "do not incur the image charge"):
+            self.assertIn(detail, self.section)
+
+
 class ClaudeMessagesProcedureTests(unittest.TestCase):
     def test_native_route_and_extensible_parameters(self):
         text = read_skill("ai-chat")
@@ -1494,7 +1546,8 @@ class GeminiAudioProcedureTests(unittest.TestCase):
         for requirement in (
             "both `generateContent` and `streamGenerateContent`", "native-interface pricing",
             "not an assumed Chat Completions/Responses/Messages rate", "maximum package's Credits exchange rate",
-            "input, output and cache-read unit prices are 70%", "Google Gemini API Standard",
+            "input, output and cache-read unit prices are 40%", "Google Gemini API Standard",
+            "native calls for Carbon and Hydrogen are temporarily unavailable",
             "account usage discounts apply separately", "promotion ended November 30, 2026", "standard pricing applies from December 1, 2026",
             "`thoughtsTokenCount` is billed as output", "`cachedContentTokenCount` is a subset of input",
             "`toolUsePromptTokenCount` is an additional input billing dimension",
@@ -3103,14 +3156,14 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
         ):
             self.assertIn(requirement, text)
 
-    def test_zero_cost_redemption_does_not_change_trial_status(self):
+    def test_zero_cost_redemption_adds_value_without_a_paid_recharge(self):
         text = " ".join(read_skill("ace-recharge-card").split())
         for requirement in (
             "adds the card's stated balance or entitlement", "does not count as a paid recharge on Ace",
-            "even if the buyer paid for the card through Envar", "one billable request at a time",
-            "after redeeming a code or claiming from a share link",
+            "even if the buyer paid for the card through Envar",
         ):
             self.assertIn(requirement, text)
+        self.assertNotIn("one billable request at a time", text)
 
     def test_seller_explains_gift_eligibility_without_issuing_gifts(self):
         text = " ".join(read_skill("ace-recharge-card").split())
@@ -3132,7 +3185,7 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
             "redeemed an administrator-issued card (including older redemptions)",
             "claimed a personal gift whose funding Ace verified at issuance",
             "Opening trial credits and older personal gifts with unverified funding do not qualify the account on their own",
-            "zero-cost redemption does not lift that limit",
+            "Check gift eligibility separately from the available balance",
             "transferable amount, not the total balance", "used first for consumption",
             "Unspent credits from older personal gifts with unverified funding also cannot be gifted",
             "Older personal gift links without verified funding are rechecked at claim time",
