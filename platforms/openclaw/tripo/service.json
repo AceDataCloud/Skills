@@ -11,14 +11,16 @@
     "retrieve the original task": "ace_service_tripo_retrieve"
   },
   "example": {
-    "binding": "retrieve the original task",
+    "binding": "generate a 3D model",
     "arguments": {
-      "id": "<existing-task-id>",
-      "wait_seconds": 0
+      "model": "v3.1-20260211",
+      "prompt": "A wooden chair with four straight legs",
+      "texture": "none"
     }
   },
   "usage": [
     "Submit text, one image URL or ordered image views with `ace_service_tripo_generate`. Save its task ID for `ace_service_tripo_retrieve`."
   ],
+  "service_id": "24a72e25-e76e-5db9-8849-fdbc28935318",
   "publish": false
 }

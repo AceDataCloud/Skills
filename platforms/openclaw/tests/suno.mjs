@@ -26,6 +26,9 @@ const responses = [
 globalThis.fetch = async (url, request) => {
   assert.equal(request.headers.Authorization, "Bearer fixture");
   assert.equal(request.redirect, "error");
+  if (new URL(url).pathname === "/suno/projects") {
+    assert.ok(!new Headers(request.headers).has("idempotency-key"));
+  }
   requests.push({ path: new URL(url).pathname, body: JSON.parse(request.body) });
   assert.ok(responses.length, "unexpected request");
   return Response.json(responses.shift());
@@ -44,4 +47,9 @@ assert.deepEqual(requests.slice(1).map(r => r.body.id), [id, id]);
 assert.equal(requests[0].body.prompt, "A quiet piano instrumental");
 await assert.rejects(generate.execute("4", { custom: true, instrumental: false }), /lyrics/);
 assert.equal(requests.length, 3);
-console.log("Installed Suno tools passed generate, pending, same-task retrieval and input-validation fixtures.");
+const projects = tools.get("ace_service_suno_projects");
+assert.ok(!Object.hasOwn(projects.parameters.properties, "idempotency_key"));
+responses.push({ success: true, data: { id: "project-id" } });
+await projects.execute("create-project", { action: "create", title: "Fixture Project" });
+assert.deepEqual(requests.at(-1), { path: "/suno/projects", body: { action: "create", title: "Fixture Project" } });
+console.log("Installed Suno tools passed generate, same-task retrieval and keyless Studio write fixtures.");

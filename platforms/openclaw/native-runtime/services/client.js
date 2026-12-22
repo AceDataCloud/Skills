@@ -333,6 +333,23 @@ function normalizeAceMusic(body, taskId, retrieved) {
   const state = String(row.state ?? row.status ?? payload.state ?? payload.status ?? "");
   const id = String(taskId || row.task_id || row.id || payload.task_id || "");
   const trace = String(row.trace_id ?? payload.trace_id ?? "");
+  if (state === "submission_unknown") {
+    return {
+      status: state,
+      success: false,
+      task_id: id,
+      trace_id: trace,
+      media_urls: [],
+      data: {},
+      result: {
+        state,
+        error: {
+          code: state,
+          message: "Submission could not be confirmed. Contact support with the original task and trace IDs. Do not resubmit.",
+        },
+      },
+    };
+  }
   const data = Array.isArray(payload.data) ? payload.data : [];
   const partial = state === "partial_failed";
   if (state === "failed" || (!state && payload.success === false && !id)) {
@@ -641,13 +658,15 @@ export class ServiceClient {
           };
         }
       });
-      const status = results.some((r) => r.status === "pending")
-        ? "pending"
-        : results.some((r) => r.status === "failed")
-          ? "failed"
-          : results.some((r) => r.status === "partial")
-            ? "partial"
-            : "succeeded";
+      const status = results.some((r) => r.status === "submission_unknown")
+        ? "submission_unknown"
+        : results.some((r) => r.status === "pending")
+          ? "pending"
+          : results.some((r) => r.status === "failed")
+            ? "failed"
+            : results.some((r) => r.status === "partial")
+              ? "partial"
+              : "succeeded";
       return {
         status,
         success: status === "succeeded",
@@ -692,6 +711,11 @@ export class ServiceClient {
           },
         );
       }
+    }
+    if (result.status === "submission_unknown") {
+      const refs = [result.task_id && `task ${result.task_id}`, result.trace_id && `trace ${result.trace_id}`]
+        .filter(Boolean).join(", ");
+      throw new Error(`ACE Music submission_unknown${refs ? ` (${refs})` : ""}. Contact support; do not resubmit.`);
     }
     return result;
   }

@@ -1,6 +1,6 @@
 # Service plugins for Kimi Code
 
-Open the Ace publisher catalog in Kimi Code and select the service you need. Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kimi. After installing or updating a plugin, run `/reload`, check the connection with `/mcp`, then run its `:check` command. The first check lists models, actions or usage instructions without generating media.
+Open the Ace publisher catalog in Kimi Code and select the service you need. Review the source and confirm installation, then run `/plugins list` to verify it. Set `ACEDATACLOUD_API_TOKEN` in the environment that launches Kimi. After installing or updating a plugin, run `/reload`, check the connection with `/mcp`, then run its `:check` command. The first check lists models, actions or usage instructions without generating media.
 
 ```text
 /plugins marketplace https://raw.githubusercontent.com/AceDataCloud/Skills/main/platforms/kimi-code/marketplace.json
@@ -27,7 +27,7 @@ Open the Ace publisher catalog in Kimi Code and select the service you need. Set
 | [Veo](veo/) | `/veo-by-ace:check` |
 | [Wan](wan/) | `/wan-by-ace:check` |
 
-All 18 independently installable packages in the [publisher catalog](../kimi-code/marketplace.json) are built here. Use the [Ace Data Cloud model-provider configuration](https://docs.acedata.cloud/zh-Hans/guides/coding/kimi_code) for chat models.
+All 18 independently installable packages in the [publisher catalog](../kimi-code/marketplace.json) are built here. Use the [Ace Data Cloud model-provider configuration](https://platform.acedata.cloud/documents/kimi-code-integration?lang=zh-CN) for chat models.
 
 ## Build and release
 
