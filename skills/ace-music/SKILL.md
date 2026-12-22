@@ -44,7 +44,7 @@ Save the returned platform `task_id` immediately. An accepted task is not a fini
 }
 ```
 
-Send this JSON to `POST /acemusic/audios`. For v1.1 custom generation, cover and mashup, optionally send `style_influence` as an integer from 1 to 100 (default 80). It controls the written style separately from `audio_influence`. Omit it for v1, idea mode and uploads. The platform field is **`lyric`**, singular. Section markers such as `[Verse]`, `[Chorus]`, `[Bridge]` and `[Outro]` can express song structure. Do not copy Suno-specific fields, limits or actions into this request.
+Send this JSON to `POST /acemusic/audios`. For custom generation, cover and mashup, trim `style` and keep it to at most 1000 Unicode code points. `style_too_long` is rejected before queueing, so there is no task or callback to wait for. For v1.1 custom generation, cover and mashup, optionally send `style_influence` as an integer from 1 to 100 (default 80). It controls the written style separately from `audio_influence`. Omit it for v1, idea mode and uploads. The platform field is **`lyric`**, singular. Section markers such as `[Verse]`, `[Chorus]`, `[Bridge]` and `[Outro]` can express song structure. Do not copy Suno-specific fields, limits or actions into this request.
 
 ### Import a reference, cover or mashup
 
@@ -55,6 +55,8 @@ Use `POST /acemusic/audios` for each explicit operation. Check current pricing b
 | `upload` | `audio_url`: public HTTPS MP3 audio the user owns or may use | `name`, caller-owned `audio_id` anchor, `async`, `callback_url` |
 | `cover` | `audio_id`, `lyric`, `style`; model `acemusic-v1.1` | `title`, `audio_influence` 1–100 (default 60), `async`, `callback_url` |
 | `mashup` | Two or three distinct `mashup_audio_ids`, `lyric`, `style`; model `acemusic-v1.1` | Same as cover |
+
+For uploads, external MP3s are limited to 32 MiB and platform-hosted files to 64 MiB. On `media_too_large` (413) or `unsupported_media` (415), check the actual file size and format. On `invalid_audio_source`, check that the HTTPS URL downloads without sign-in and has not expired. On `ref_no_melody`, choose an authorized reference with a clearer melody.
 
 Use the platform **audio ID** in a successful task's `response.data`, not its group `task_id`. Sources must belong to the caller and be compatible for reference use. The service validates them; on an incompatibility error, report it without changing sources or importing again. An upload's optional `audio_id` anchors it to an existing owned source for subsequent reference use. Query the returned upload task until its single track succeeds before selecting it.
 
@@ -83,7 +85,7 @@ Use the caller's General application or ACE Music application API key. Import a 
 | List asset history | `POST /acemusic/assets` | `{"action":"retrieve","page":1,"page_size":20}` |
 | List image assets | `POST /acemusic/assets` | `{"action":"retrieve","type":"image","page":1,"page_size":20}` |
 
-Use a public HTTPS URL for a file the user may use: standard MIDI, PNG/JPEG/WebP image, or MP4 video up to 60 seconds; the file limit is 32 MiB. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. Query `/acemusic/tasks` with the original import task ID, then use its `response.data.id` and `response.data.type`. Free asset detail returns an object in `data`; free history returns `items` and `count`. Reuse an image ID while its status is `available`; do not reimport for every song. Keep the original image and, if it expires, reimport it and use the newly returned ID. See the [reference asset guide (简体中文)](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=zh-CN).
+Use a public HTTPS URL for a file the user may use: standard MIDI, PNG/JPEG/WebP image, or MP4 video up to 60 seconds; the file limit is 32 MiB. If an import or generation request is interrupted, look up its original task rather than submitting again. Query `/acemusic/tasks` with the original import task ID, then use its `response.data.id` and `response.data.type`. Free asset detail returns an object in `data`; free history returns `items` and `count`. Reuse an image ID while its status is `available`; do not reimport for every song. Keep the original image and, if it expires, reimport it and use the newly returned ID. See the [reference asset guide (简体中文)](https://platform.acedata.cloud/documents/acemusic-assets-integration?lang=zh-CN).
 
 Send the asset ID and type together to the existing idea generator. Replace the ID and prompt for the user's request:
 
@@ -103,7 +105,7 @@ The example targets `POST /acemusic/audios` and returns a new song task. MIDI gu
 
 ### Lyrics assistant
 
-Send `POST /acemusic/lyrics` with `{"prompt":"A song about returning home","style":"Warm folk"}`. The response includes a title and text in `data`. Show or edit those lyrics, then submit a separate custom music task only when requested.
+Send `POST /acemusic/lyrics` with `{"prompt":"A song about returning home","style":"Warm folk"}`. The response includes a title and text in `data`. Lyrics are synchronous and do not accept `async` or `callback_url`. If the wait budget expires and the API returns HTTP 202, keep its `task_id` and follow the task recovery procedure below. Show or edit completed lyrics, then submit a separate custom music task only when requested.
 
 ## Retrieve the original task
 
@@ -121,10 +123,11 @@ Query the same ID roughly every 10 seconds within a bounded wait. The persisted 
 - `succeeded` / `complete` / `completed`: present the final audio URLs, title, lyrics and duration.
 - `partial_failed`: terminal; retain any successful candidate and report that the other candidate failed. Do not silently label the group fully successful.
 - `failed` / `error` / cancellation: stop, report the error and retain task/trace IDs.
+- `submission_unknown`: stop automatic polling. Read `response.error`, keep the original task ID and `trace_id`, and contact support to confirm whether the submission was accepted. Do not resubmit.
 - Processing or media delivery: continue querying the same task; on client wait timeout, keep its identity for later recovery.
-- Submission times out before a task ID arrives: the outcome is unknown. Reconcile the original request rather than automatically paying for a replacement.
+- Submission times out before a task ID arrives: check task history or contact support before attempting a new operation. Do not automatically resubmit.
 
-For batches use `{"action":"retrieve_batch","ids":["TASK_A","TASK_B"]}`. History uses `{"action":"list","limit":20,"offset":0}`. Credentials and task ownership still apply when the account balance is zero. Use `callback_url` only for an actual webhook under the user's control.
+For batches use `{"action":"retrieve_batch","ids":["TASK_A","TASK_B"]}`. History uses `{"action":"list","limit":20,"offset":0}`. Credentials and task ownership still apply when the account balance is zero. For audio or asset submissions, an HTTPS `callback_url` under the user's control enables async notifications for both final results and `submission_unknown`. Read `error` in the direct response or callback (instead of `response.error`) and deduplicate callbacks by `(task_id, status)` so an uncertainty notice does not suppress a later result.
 
 ## Supported boundary
 

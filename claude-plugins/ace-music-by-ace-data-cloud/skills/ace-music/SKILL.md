@@ -83,7 +83,7 @@ Use the caller's General application or ACE Music application key. MIDI, PNG/JPE
 | List asset history | `POST /acemusic/assets` | `{"action":"retrieve","page":1,"page_size":20}` |
 | List image assets | `POST /acemusic/assets` | `{"action":"retrieve","type":"image","page":1,"page_size":20}` |
 
-Use a public HTTPS URL for a file the user may use. For a new import, send `type` as `midi`, `image` or `video`. Keep one `Idempotency-Key` for retries of each paid operation and use a different key for the subsequent generation. If the import is asynchronous, query `/acemusic/tasks` with its original task ID. On success, use the asset's `response.data.id` and `response.data.type` from the task. Free asset detail returns an object in `data`; free history returns `items` and `count`. Expired assets can appear in history. Choose an available item for new generation.
+Use a public HTTPS URL for a file the user may use. For a new import, send `type` as `midi`, `image` or `video`. If an import or generation request is interrupted, look up its original task rather than submitting again. If the import is asynchronous, query `/acemusic/tasks` with its original task ID. On success, use the asset's `response.data.id` and `response.data.type` from the task. Free asset detail returns an object in `data`; free history returns `items` and `count`. Expired assets can appear in history. Choose an available item for new generation.
 
 Send the asset ID and type together to the existing idea generator. Replace the ID and prompt for the user's request:
 
@@ -121,13 +121,14 @@ Query the same ID roughly every 10 seconds within a bounded wait. The persisted 
 - `succeeded` / `complete` / `completed`: present the final audio URLs, title, lyrics and duration.
 - `partial_failed`: terminal; retain any successful candidate and report that the other candidate failed. Do not silently label the group fully successful.
 - `failed` / `error` / cancellation: stop, report the error and retain task/trace IDs.
+- `submission_unknown`: stop automatic polling. Read `response.error`, keep the original task and trace IDs and contact support. Do not resubmit.
 - Processing or media delivery: continue querying the same task; on client wait timeout, keep its identity for later recovery.
-- Submission times out before a task ID arrives: the outcome is unknown. Reconcile the original request rather than automatically paying for a replacement.
+- Submission times out before a task ID arrives: check task history or contact support. Do not automatically resubmit.
 
-For batches use `{"action":"retrieve_batch","ids":["TASK_A","TASK_B"]}`. History uses `{"action":"list","limit":20,"offset":0}`. Credentials and task ownership still apply when the account balance is zero. Use `callback_url` only for an actual webhook under the user's control.
+For batches use `{"action":"retrieve_batch","ids":["TASK_A","TASK_B"]}`. History uses `{"action":"list","limit":20,"offset":0}`. Credentials and task ownership still apply when the account balance is zero. Audio and asset requests with an HTTPS `callback_url` notify on final results and on `submission_unknown`. Read callback `error` and deduplicate by `(task_id, status)`.
 
 ## Supported boundary
 
-The API supports generation, lyrics, explicit URL upload, cover and two- or three-source mashup. In v1.1 custom generation, cover and mashup, `style_influence` (integer 1–100, default 80) controls text style separately from `audio_influence`. Check the connected tool schema before using the new inputs. Continuation, voices, stems, WAV export, MIDI export, video export and pure-instrumental controls are not part of this contract. Do not infer support from similarly named Suno or Producer parameters.
+The API supports generation, lyrics, explicit URL upload, cover and two- or three-source mashup. For custom generation, cover and mashup, trim `style` to at most 1000 Unicode code points. In v1.1, `style_influence` (integer 1–100, default 80) controls text style separately from `audio_influence`. Check the connected tool schema before using the new inputs. Continuation, voices, stems, WAV export, MIDI export, video export and pure-instrumental controls are not part of this contract. Do not infer support from similarly named Suno or Producer parameters.
 
 The companion MCP tools are `acemusic_upload_asset`, `acemusic_get_asset`, `acemusic_list_assets`, `acemusic_generate_music`, `acemusic_generate_custom_music`, `acemusic_upload_audio`, `acemusic_cover_audio`, `acemusic_mashup_audio`, `acemusic_generate_lyrics`, `acemusic_get_task`, `acemusic_get_tasks_batch`, `acemusic_list_tasks`, `acemusic_list_models` and `acemusic_get_capabilities`. The `mcp-acemusic` package and hosted endpoint are release targets; verify publication before recommending installation. API, package and hosted availability are separate checks.

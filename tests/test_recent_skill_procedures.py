@@ -276,7 +276,7 @@ class MusicActionInputTests(unittest.TestCase):
             "Only `generate` uses `duration`", "other actions do not",
             "`variety`", "`max_mode`", "explicit user selection and a current price check",
             "preserve explicit `0` control values", "`suno_generate_with_custom_model`",
-            "`suno_manage_project`", "`idempotency_key`",
+            "`suno_manage_project` with `request.action`", "Each write is a separate operation",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
@@ -582,14 +582,15 @@ class SunoProjectsProcedureTests(unittest.TestCase):
             "empty or inaudible project",
             "Success requires `finished_at` and `response.success=true`",
             "`response.success=false` indicates failure",
-            "including failure, without generating again",
-            "reusing a key with a different payload returns 409",
-            "first confirm the original task failed, then use a new key",
-            "Never resubmit while the original is processing or uncertain",
+            "query the original task or retrieve the project",
+            "project version conflict or stale candidate (HTTP 409)",
+            "After confirming failure, submit a new operation only with the user's approval",
+            "Do not resubmit while the original write is processing or uncertain",
             "`trace_id`",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, self.text)
+        self.assertNotIn("idempotency", self.text.lower())
 
     def test_new_track_example_has_mix_reference_and_public_options(self):
         examples = {example["action"]: example for example in json_examples(self.text)}
@@ -674,7 +675,8 @@ class FishSavedVoiceProcedureTests(unittest.TestCase):
             'fish_create_model(title="My authorized narration voice", voices="HTTPS_REFERENCE_AUDIO_URL")',
             "only after the same publication confirmation", "no private/unlisted option",
             "`fish_generate_audio(reference_id=...)`", "`fish_list_models(self=true)`",
-            "For a one-shot reference", "`references` instead",
+            "without creating a public voice", "`reference_audio_url` plus its verbatim `reference_text`, or `references`",
+            "Do not combine the two forms or supply `reference_id`.",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, self.saved)

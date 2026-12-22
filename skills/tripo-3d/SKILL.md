@@ -20,11 +20,10 @@ Use `POST /tripo/generations` to create a model. Choose exactly one of `prompt`,
 curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/generations \
   -H "Authorization: Bearer ${ACEDATACLOUD_API_TOKEN:?Set your Ace service token}" \
   -H 'Content-Type: application/json' \
-  -H "Idempotency-Key: ${TRIPO_REQUEST_KEY:?Set one unique key for this operation}" \
-  -d '{"prompt":"A wooden chair with four straight legs","texture":"none","async":true}'
+  -d '{"model":"v3.1-20260211","prompt":"A wooden chair with four straight legs","texture":"none","async":true}'
 ```
 
-Generate one unique idempotency key before the first submission. Save the key and request body together. For a retry of the same operation use that same key and body. Save the returned `task_id` as `TASK_ID` as soon as the server acknowledges it.
+Submit once and save the returned `task_id` as `TASK_ID`. If generation, model processing or animation is interrupted, query the original task rather than resubmitting. If no task ID was returned, check request history or contact support before attempting a new operation.
 
 ```bash
 curl --fail-with-body --silent --show-error https://api.acedata.cloud/tripo/tasks \
@@ -74,4 +73,4 @@ To test the integration without using credits, check the [Khronos sample Box](ht
 | `P1-20260311` | 6 / 8 | 8 / 10 |
 | `P2-20260801` | 20 / 22 | 20 / 22 |
 
-Texture processing costs 2, 2, 4 or 6 Credits for `fast`, `standard`, `detailed` or `extreme`. Basic and advanced format conversion cost 1 and 2. Rigging costs 5. Retargeting costs 2 per animation preset. Import, rig check and task lookup are free. [Service pricing](https://platform.acedata.cloud/services/tripo) · [API examples](https://github.com/AceDataCloud/APIs/tree/main/tripo)
+Texture processing costs 2, 2, 4 or 6 Credits for `fast`, `standard`, `detailed` or `extreme`. Basic and advanced format conversion cost 1 and 2. Rigging costs 5. Retargeting costs 2 per animation preset. Import, rig check and task lookup are free. [Service pricing](https://platform.acedata.cloud/services/tripo?tab=pricing) · [Generation guide (简体中文)](https://platform.acedata.cloud/documents/tripo-generations-integration?lang=zh-CN)

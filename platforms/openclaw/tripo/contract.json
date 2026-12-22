@@ -166,7 +166,7 @@
       },
       "tool": {
         "label": "Tripo: generate",
-        "description": "Generate a 3D model from a prompt, an image, or ordered views. Use a stable idempotency key when retrying the same request.",
+        "description": "Generate a 3D model from a prompt, an image, or ordered views. If interrupted, query the original task before submitting again.",
         "input": [
           {
             "name": "model",
@@ -236,20 +236,7 @@
       },
       "fixed": {
         "action": "generate"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_import": {
       "method": "POST",
@@ -336,20 +323,7 @@
       },
       "fixed": {
         "action": "import"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_texture": {
       "method": "POST",
@@ -764,20 +738,7 @@
       },
       "fixed": {
         "action": "texture"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_convert": {
       "method": "POST",
@@ -1256,20 +1217,7 @@
       },
       "fixed": {
         "action": "convert"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_rig_check": {
       "method": "POST",
@@ -1383,20 +1331,7 @@
       },
       "fixed": {
         "action": "rig_check"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_rig": {
       "method": "POST",
@@ -1646,20 +1581,7 @@
       },
       "fixed": {
         "action": "rig"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_retarget": {
       "method": "POST",
@@ -1850,20 +1772,7 @@
       },
       "fixed": {
         "action": "retarget"
-      },
-      "parameters": [
-        {
-          "in": "header",
-          "name": "Idempotency-Key",
-          "schema": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1
-          },
-          "required": false,
-          "description": "Reuse the same key and payload to retrieve the original task."
-        }
-      ]
+      }
     },
     "tripo_retrieve": {
       "method": "POST",
