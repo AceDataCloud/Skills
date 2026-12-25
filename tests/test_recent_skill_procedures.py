@@ -16,7 +16,7 @@ def read_skill(name):
 
 
 def json_examples(text):
-    for block in re.findall(r"```json\n(.*?)\n```", text, re.DOTALL):
+    for block in re.findall(r"```json\n(.*?)\n[ \t]*```", text, re.DOTALL):
         yield json.loads(re.sub(r"^POST /[^\n]+\n", "", block))
 
 
@@ -3181,7 +3181,7 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
 
     def test_gifting_uses_transferable_not_displayed_balance_and_recovers_legacy_links(self):
         text = read_skill("acedatacloud").split("#### Gifting application balances in the console\n", 1)[1]
-        text = text.split("### Usage records", 1)[0]
+        text = text.split("#### Manage personal gifts via REST", 1)[0]
         for requirement in (
             "completed a paid recharge", "received a direct administrator credit",
             "redeemed an administrator-issued card (including older redemptions)",
@@ -3199,7 +3199,7 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
 
     def test_console_gift_updates_preserve_source_deadline_and_claims(self):
         text = read_skill("acedatacloud").split("#### Gifting application balances in the console\n", 1)[1]
-        text = text.split("### Usage records", 1)[0]
+        text = text.split("#### Manage personal gifts via REST", 1)[0]
         for requirement in (
             "an eligible, active personal period package such as Coding Plan",
             "Dataset and deployment applications are not eligible",
@@ -3213,6 +3213,50 @@ class RechargeCardBatchHelpTests(unittest.TestCase):
             "Existing claims are not reversed", "the CLI does not manage gift batches",
         ):
             self.assertIn(requirement, text)
+
+
+class PersonalGiftCardRESTTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.text = read_skill("acedatacloud").split("#### Manage personal gifts via REST\n", 1)[1]
+        cls.text = cls.text.split("### Usage records", 1)[0]
+
+    def test_eligibility_precedes_confirmed_idempotent_creation(self):
+        self.assertLess(self.text.index("GET /recharge-cards/allocations/sources/"),
+                        self.text.index("POST /recharge-cards/allocations/"))
+        self.assertIn("GET /applications/{application_id}/recharge-card-eligibility/", self.text)
+        self.assertIn("Use transferable quota, not `remaining_amount`", self.text)
+        request, = json_examples(self.text)
+        self.assertEqual(request, {
+            "application_id": "SOURCE_APPLICATION_UUID",
+            "amount_per_card": "10.000",
+            "quantity": 1,
+            "allowed_user_ids": ["RECIPIENT_USER_UUID"],
+            "expires_at": "CLAIM_DEADLINE_ISO_8601",
+            "idempotency_key": "UNIQUE_KEY_FOR_THIS_BATCH",
+        })
+        self.assertIn("Create only after confirmation", self.text)
+        self.assertIn("retry the same application, key and payload, not a new batch", self.text)
+
+    def test_claim_and_owner_verification_use_the_original_batch(self):
+        for requirement in (
+            "HTTP 201 returns the batch `id` and `share_path`",
+            "Append `share_path` directly to `https://platform.acedata.cloud` (no `/api/v1`)",
+            "POST /recharge-cards/allocations/{id}/{token}/claim/",
+            "with their own account token and no body",
+            "GET /recharge-cards/allocations/{id}/claims/?limit=20&offset=0",
+            "`redeemed_by_user_id`, `amount` and `redeemed_at`",
+            "`remaining=0` does not prove receipt",
+        ):
+            self.assertIn(requirement, self.text)
+
+    def test_oauth_code_redemption_does_not_authorize_personal_gifting(self):
+        gift, redemption = self.text.split("**Keep code redemption separate.**", 1)
+        self.assertIn("https://platform.acedata.cloud/documents/platform-gift-card?lang=en", gift)
+        self.assertIn("OAuth access token or a platform token derived from OAuth cannot", gift)
+        self.assertIn("POST /recharge-cards/redeem/` takes a JSON `code`", redemption)
+        self.assertIn("`recharge-cards:redeem` (including that scope when using OAuth)", redemption)
+        self.assertIn("Never submit a `share_path` or its signature as `code`", redemption)
 
 
 if __name__ == "__main__":
