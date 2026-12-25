@@ -195,7 +195,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | [short-url](skills/short-url/) | Create short URLs |
 | [onepage-pdf](skills/onepage-pdf/) | Convert an HTML page into one tall single-page PDF — no pagination breaks (local, no token) |
 | [apple-notes](skills/apple-notes/) | Manage Apple Notes on macOS — create, search, read, export, and organize notes (macOS-only, local, no token) |
-| [acedatacloud](skills/acedatacloud/) | Manage your AceDataCloud account — scoped OAuth access, balance, usage/spend, API keys, services, region-aware public catalog discovery and document navigation, console gift-card batches, orders, announcements, and submitted, peer-reviewed blog publishing via MCP / REST (article/video drafts and review threads) |
+| [acedatacloud](skills/acedatacloud/) | Manage your AceDataCloud account — scoped OAuth access, balance, usage/spend, API keys, services, region-aware public catalog discovery and document navigation, personal gift-card batches (console or REST), orders, announcements, and submitted, peer-reviewed blog publishing via MCP / REST (article/video drafts and review threads) |
 | [ace-recharge-card](skills/ace-recharge-card/) | Fulfill a configured seller’s paid Envar order with one unused recharge key and redemption instructions |
 
 ### Connectors
