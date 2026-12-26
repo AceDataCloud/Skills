@@ -13,6 +13,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED = {
     "douyin": "https://creator.douyin.com",
+    "weibo": "https://weibo.com",
+    "wechat-official-account": "https://mp.weixin.qq.com",
     "sspai": "https://sspai.com",
     "huaweicloud-blog": "https://bbs.huaweicloud.com",
 }
@@ -41,9 +43,11 @@ class PublishingBrowserContractTests(unittest.TestCase):
                 file = ROOT / "skills" / slug / "SKILL.md"
                 data = yaml.safe_load(file.read_text().split("---\n")[1])
                 self.assertEqual(data["name"], slug)
-                self.assertEqual(data["connections"], [slug])
+                hybrid = slug in {"weibo", "wechat-official-account"}
+                provider = "wechat/official-account" if slug == "wechat-official-account" else f"{slug}/{slug}"
+                self.assertEqual(data["connections"], [provider.split("/")[0]])
                 browser = data["execution"]["browser"]
-                self.assertEqual(browser["provider"], f"{slug}/{slug}")
+                self.assertEqual(browser["provider"], provider)
                 self.assertEqual(browser["origins"], [origin])
                 url = urlsplit(browser["initial_url"])
                 self.assertEqual(f"{url.scheme}://{url.netloc}", origin)
@@ -73,13 +77,19 @@ class PublishingBrowserContractTests(unittest.TestCase):
                                 operation["minimum_action_class"], "protected.publish"
                             )
                         projected.add(name)
-                self.assertEqual(projected, set(data["allowed_tools"]))
+                if hybrid:
+                    self.assertIn("browser.upload", projected)
+                    self.assertNotIn("Bash", projected)
+                    self.assertIn("browser.upload.resources", file.read_text())
+                    self.assertIn("browser.type", projected)
+                    self.assertNotIn("browser.fill", projected)
+                    self.assertNotIn("browser.select", projected)
+                self.assertEqual(projected | ({"Bash"} if hybrid else set()), set(data["allowed_tools"]))
                 self.assertNotIn("browser.evaluate", projected)
                 self.assertNotIn("browser.cookies", projected)
                 self.assertEqual(browser["skill_revision"], data["skill_revision"])
-                required = browser["operations"]["publish_article"]["preview_schema"][
-                    "required"
-                ]
+                action = "publish_media" if hybrid else "publish_article"
+                required = browser["operations"][action]["preview_schema"]["required"]
                 self.assertIn("content_hash", required)
                 self.assertIn("visibility", required)
 
