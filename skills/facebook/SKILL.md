@@ -1,6 +1,6 @@
 ---
 name: facebook
-description: Publish text, link or photo posts to your Facebook Page via the Facebook Pages API, and read your Page's recent posts. Use when the user wants to post to their Facebook Page, share a link, publish a photo, or review their own Page posts. Auth uses a Page access token (BYOC). 支持 Facebook 主页文本 / 链接 / 图片发帖。
+description: Publish text, link, photo, video or Reel posts to your Facebook Page via the Facebook Pages API, and read your Page's recent posts. Use when the user wants to post to their Facebook Page, share a link, publish a photo, or review their own Page posts. Auth uses a Page access token (BYOC). 支持 Facebook 主页文本 / 链接 / 图片发帖。
 when_to_use: |
   Trigger when the user wants to publish a post (text, link or photo) to their
   Facebook Page, cross-post an article, or review their own recent Page posts.
@@ -27,7 +27,7 @@ to a personal profile timeline.
 
 If `$FACEBOOK_PAGE_ID` is set, use it. Otherwise derive it from the token — try
 the **Page-token** path first (`/me` is the Page), then fall back to the
-**user-token** path (`/me/accounts` → first managed Page), so either token type
+**user-token** path (`/me/accounts` → explicitly selected Page), so either token type
 the connector accepts resolves cleanly:
 
 ```bash
@@ -37,8 +37,8 @@ else
   # Page access token: /me IS the Page
   PAGE=$(curl -sS "https://graph.facebook.com/v21.0/me?fields=id,name&access_token=$FACEBOOK_ACCESS_TOKEN" | jq -r 'select(.name).id // empty')
   if [ -z "$PAGE" ]; then
-    # User access token: list the managed Pages, take the first
-    PAGE=$(curl -sS "https://graph.facebook.com/v21.0/me/accounts?access_token=$FACEBOOK_ACCESS_TOKEN" | jq -r '.data[0].id // empty')
+    # User access token: list the managed Pages, require a single match
+    PAGE=$(curl -sS "https://graph.facebook.com/v21.0/me/accounts?access_token=$FACEBOOK_ACCESS_TOKEN" | jq -r '.data | select(length == 1) | .[0].id // empty')
   fi
 fi
 echo "page_id=$PAGE"
@@ -89,6 +89,10 @@ To attach **multiple photos** to one post: upload each with `published=false` to
 get its media id, then create the feed post with
 `attached_media[0]={"media_fbid":"<ID1>"}` … for each.
 
+## Video and Reels
+
+For a confirmed Studio row use scripts/distribute.py. It verifies the Page, sends a hosted MP4 to the Page videos endpoint or starts a Reel, transfers the hosted file to the provided Meta upload session, finishes it and checks status. Preserve the video ID for pending results. A Page must be explicitly identified, never pick the first managed Page. For images the same script stages photos unpublished before creating a single feed post.
+
 ## Get the post permalink
 
 Use the returned `post_id` (or `id`) to fetch the live URL to hand back:
@@ -126,7 +130,7 @@ After you successfully publish and obtain the live permalink, call the built-in
 `publish_artifact` tool ONCE so the user can track it in **My Outputs**:
 
 ```
-publish_artifact(kind="post", channel="facebook", title="<title>", url="<the REAL permalink>", status="delivered")
+publish_artifact(kind="message", channel="facebook", title="<title>", url="<the REAL permalink>", status="delivered")
 ```
 
 Use the real returned URL — never fabricate one. Call it once per published item,
