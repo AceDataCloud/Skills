@@ -2,7 +2,7 @@
 name: content-fanout
 description: Adapt one canonical technical source into reviewed drafts for explicitly named connected channels, publish only selected targets, and collect verified URLs with channel attribution.
 when_to_use: |
-  Use when the user supplies a source article or release and names at least two
+  Use when the user supplies an article, release, photos or video and names at least two
   target channels. This is a supervised distribution workflow, not a scheduled
   mass-posting service.
 allowed_tools: [Bash, publish_artifact]
@@ -14,9 +14,18 @@ metadata:
 
 # Supervised content fan-out
 
+## Paired browser posts
+
+For photos or video, show one combined preview of the named accounts, text,
+media order and visibility. One explicit approval covers those unchanged rows.
+Load each existing platform Skill separately. Use only the upload resources
+returned for that connection. Pause a row if its editor or media is unavailable.
+Do not reuse another platform’s upload receipt or repeat a submitted post.
+For direct media posts, skip campaign tracking and link attribution unless requested.
+
 ## Inputs
 
-Require a canonical source URL or complete source text, a campaign ID, and an
+For technical campaigns, require a canonical source URL or complete source text, a campaign ID, and an
 **explicit** target list. Never expand `all platforms` into every connector.
 Read the conversation's authoritative `<connectors>` and `<skills>` blocks to
 identify active publishing skills. For an unconnected target, list its

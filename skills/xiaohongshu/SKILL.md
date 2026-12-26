@@ -234,6 +234,16 @@ The facade-to-policy mapping is pinned by [the generated compact manifest contra
 - Like/unlike and favorite/unfavorite are reversible and may run directly only when the request and target are explicit. Inspect current state first and no-op when already correct.
 - Never repeat a write after timeout, disconnect, stale ref, or ambiguous result. Follow [reconciliation](./references/reconciliation.md).
 
+## Browser publishing checks
+
+For photos or a video, verify the exact signed-in account in the creator
+editor. Reuse only an explicit confirmation covering this exact content,
+account and audience. Use complete staged objects in `browser.upload.resources`
+from this connection. Wait for media processing. Enter text once with
+`browser.type` on empty fields. Compare the full preview and ordered media.
+Stop on duplicated text, an unclear submit button, or missing account evidence.
+Click 发布 once and reconcile in 笔记管理. A click alone cannot verify delivery.
+
 ## Workflow routing
 
 Read only the reference needed for the current request:
@@ -247,7 +257,7 @@ Read only the reference needed for the current request:
 | Any uncertain write result or interrupted workflow | [reconciliation](./references/reconciliation.md) |
 | Feature parity, route contracts, and selector diagnostics | [MCP parity](./references/mcp-parity.md) |
 
-For publish/search validation and feed-card parsing, use the shipped stdlib-only contract helper:
+If the runtime exposes the local helper, use it for publish/search validation and feed-card parsing. In a browser-only session, check the preview fields above directly and use the visible editor limits. Never invent a helper result.
 
 ```bash
 XHS_CONTRACT="$SKILL_DIR/scripts/xhs_contract.py"
