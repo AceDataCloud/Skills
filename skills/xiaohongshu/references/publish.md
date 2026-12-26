@@ -15,7 +15,7 @@ Build one JSON preview and run `validate-publish` before opening creator control
 - `media`: opaque Ace Data Cloud resource IDs for automatic upload. Image requires at least one; video requires exactly one.
 - `now`: current timezone-aware ISO 8601 time when validating a schedule.
 
-The helper validates at most 20 bounded opaque resource IDs. Pass them as `resource_ids` to `browser.upload`; never pass URLs or filesystem paths. If the local encrypted resource resolver is unavailable, the upload fails closed and the user must select media in the visible page before handing control back. A helper success never proves that the page accepted or finished processing the media.
+The helper validates at most 20 bounded opaque resource IDs. Use IDs only for validation. Pass their complete staged objects in `browser.upload.resources`; never pass URLs or filesystem paths. If the local encrypted resource resolver is unavailable, the upload fails closed and the user must select media in the visible page before handing control back. A helper success never proves that the page accepted or finished processing the media.
 
 The helper validates the conservative known contract. The visible creator UI remains authoritative: if it shows a stricter title, schedule, media, or account limit, obey the UI and regenerate the preview.
 

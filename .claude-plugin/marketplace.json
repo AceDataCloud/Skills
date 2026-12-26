@@ -67,6 +67,8 @@
         "./skills/content-fanout",
         "./skills/jianshu",
         "./skills/douyin",
+        "./skills/weibo-browser",
+        "./skills/wechat-browser",
         "./skills/netease",
         "./skills/tencentcloud-community",
         "./skills/aliyun-community",

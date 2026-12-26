@@ -261,6 +261,45 @@ COMMANDS = {
 }
 
 
+def oauth_command(args, token):
+    import requests
+
+    def call(path, data=None, **query):
+        url = "https://api.weibo.com/2/" + path + ".json"
+        try:
+            if data is None:
+                response = requests.get(url, params={"access_token": token, **query}, timeout=15, allow_redirects=False)
+            else:
+                response = requests.post(url, data={"access_token": token, **data}, timeout=30, allow_redirects=False)
+            body = response.json()
+            if response.status_code >= 400 or body.get("error_code"):
+                die("Weibo rejected the selected OAuth operation. Check the app scope and original post before retrying.")
+            return body
+        except (requests.RequestException, ValueError):
+            die("Weibo result unknown. Check the original account before retrying.")
+
+    if args.command == "post":
+        content = args.content
+        if args.content_file:
+            with open(args.content_file, encoding="utf-8") as f:
+                content = f.read()
+        if not (content or "").strip():
+            die("content is empty")
+        if not CONFIRM:
+            out({"dry_run": True, "content_preview": content})
+            return
+        result = call("statuses/update", {"status": content})
+        out({"posted": bool(result.get("id")), "id": result.get("id")})
+        return
+    uid = call("account/get_uid")["uid"]
+    if args.command == "whoami":
+        profile = call("users/show", uid=uid)
+        out({"uid": uid, "name": profile.get("screen_name")})
+    else:
+        posts = call("statuses/user_timeline", uid=uid, count=max(1, min(100, args.limit)))
+        out({"posts": [_fmt(row) for row in posts["statuses"]]})
+
+
 def main() -> None:
     p = argparse.ArgumentParser(prog="weibo.py", description="weibo cookie CLI")
     sub = p.add_subparsers(dest="command", required=True)
@@ -271,6 +310,9 @@ def main() -> None:
     sp.add_argument("--content", help="post text inline")
     sp.add_argument("--content-file", help="path to a text file")
     args = p.parse_args(ARGV)
+    if os.environ.get("WEIBO_ACCESS_TOKEN"):
+        oauth_command(args, os.environ["WEIBO_ACCESS_TOKEN"])
+        return
     jar = load_cookies()
     COMMANDS[args.command](jar, args)
 

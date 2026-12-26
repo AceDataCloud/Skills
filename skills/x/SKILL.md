@@ -138,6 +138,10 @@ python3 $X delete --id 123456 --confirm                        # delete one of M
 - **DMs are intentionally not exposed** by this skill.
 
 
+## Studio distribution
+
+For a Studio distribution request, use prepare_distribution. Studio executes scripts/distribute.py for the approved row with checked local copies of the selected images or video. A pending or uncertain result must be checked on the original account before any further action. Do not call a second posting command.
+
 ## Record the output
 
 After you successfully publish and obtain the live result URL, call the built-in

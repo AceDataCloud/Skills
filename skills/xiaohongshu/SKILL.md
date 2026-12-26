@@ -234,6 +234,10 @@ The facade-to-policy mapping is pinned by [the generated compact manifest contra
 - Like/unlike and favorite/unfavorite are reversible and may run directly only when the request and target are explicit. Inspect current state first and no-op when already correct.
 - Never repeat a write after timeout, disconnect, stale ref, or ambiguous result. Follow [reconciliation](./references/reconciliation.md).
 
+## Studio distribution
+
+A confirmed Studio row supplies the exact account, media and text. For that row the runtime validates the media and supplies the complete browser.upload.resources objects. Go to the creator editor, select 上传图文 or 上传视频, upload in order with fresh input refs and wait for all previews and processing. Check title, full caption, tags, public visibility and any required AI declaration. Use the default cover. Publish once and verify the matching note in 笔记管理. Never claim success from a click alone. If any field differs or the account is uncertain, stop. Do not request a second confirmation for an unchanged approved row.
+
 ## Workflow routing
 
 Read only the reference needed for the current request:

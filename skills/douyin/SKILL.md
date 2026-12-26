@@ -1,9 +1,9 @@
 ---
 name: douyin
-description: Prepare and publish 抖音 / Douyin long articles or image posts through the user's paired browser. Use for 抖音长文、抖音图文、抖音文章草稿. Does not cover TikTok, videos or live streaming.
+description: Prepare and publish 抖音 / Douyin videos, long articles or image posts through the user's paired browser. Use for 抖音长文、抖音视频、抖音图文、抖音文章草稿. Excludes TikTok and live streaming.
 connections:
   - douyin
-skill_revision: 1.0.0
+skill_revision: 1.1.0
 allowed_tools:
   - browser.snapshot
   - browser.get_text
@@ -26,7 +26,7 @@ allowed_tools:
   - browser.upload
 execution:
   browser:
-    skill_revision: 1.0.0
+    skill_revision: 1.1.0
     provider: douyin/douyin
     origins:
       - https://creator.douyin.com
@@ -137,7 +137,11 @@ Start at <https://creator.douyin.com/creator-micro/content/post/article?default-
 1. Distinguish 长文/文章 from 图文 before composing. The initial route is the long-article editor. If the account does not expose that entry, report the account limitation; do not substitute a video or image post.
 2. For 图文, use the creator's visible content-type selector. It needs approved images; verify their order and the actual uploaded count. Do not treat a text-only article as an image post.
 3. Fill title and body in the chosen editor, inspect the actual preview, then set the exposed cover, topics, visibility, and original-content declarations requested by the user. Music, products and monetization are separate choices; do not silently enable them.
-4. Read the content-management entry after submission. Report 审核中 as pending review, 草稿 as draft, and only 已发布 with an accessible returned link as published. This skill does not cover live streaming, private messages, or video publishing.
+4. Read the content-management entry after submission. Report 审核中 as pending review, 草稿 as draft, and only 已发布 with an accessible returned link as published. For videos follow the dedicated workflow below.
+
+## Publish a video
+
+Open https://creator.douyin.com/creator-micro/content/upload and select 视频. Verify the editor and the active creator. Attach exactly one approved MP4 to the observed video input with browser.upload. Wait for a real preview, processing and checks to finish. Use the platform default first frame unless a specific cover was approved. Enter the approved title, caption and topics once. Keep publishing immediate and public. Make any required AI declaration. Do not enable music, promotions, products or simultaneous publication to other services. If the visible account, caption, media or cover differs, stop before submitting. Submit once, then inspect 作品管理. Preserve the work ID while processing or under review.
 
 ## Browser execution
 

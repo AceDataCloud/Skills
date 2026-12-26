@@ -1,6 +1,6 @@
 ---
 name: weibo
-description: Read and post on 微博 / Weibo (weibo.com) with the user's own login cookies (BYOC) — list their recent posts with repost/comment/like counts and publish a new 微博. Use when the user mentions 微博 / Weibo, "我的微博", reading their post engagement, or 发微博 / posting to Weibo.
+description: Read and post on 微博 / Weibo (weibo.com) with the user's authorized OAuth connection or login cookies (BYOC) — list their recent posts with repost/comment/like counts and publish a new 微博. Use when the user mentions 微博 / Weibo, "我的微博", reading their post engagement, or 发微博 / posting to Weibo.
 when_to_use: |
   Trigger for anything on the user's 微博 (weibo.com) account driven by their own
   login cookie: show who they are, list their recent 微博 with repost / comment /
@@ -13,7 +13,7 @@ metadata:
   author: acedatacloud
   version: "1.0"
   connection_method_preferences:
-    weibo/weibo: [cookie]
+    weibo/weibo: [cookie, official]
 ---
 
 # weibo — read & post on 微博 via your own cookies
@@ -33,6 +33,10 @@ The connector injects the cookie jar as an env var:
 - `WEIBO_COOKIES` — a JSON array of cookies. **Secret — never echo or print it.**
   Writes send the `XSRF-TOKEN` cookie as both the `x-xsrf-token` header and the
   `st` form field (the CLI does this for you).
+
+## Connection methods
+
+When WEIBO_ACCESS_TOKEN is injected, the CLI uses OAuth for identity, posts and text publishing. Photo posts with an approved upload scope use scripts/distribute.py. Never print the token or substitute a different account after an error. For multiple images or a video use the paired browser method and acedatacloud/weibo-browser. A cookie connection alone provides text publishing here.
 
 ## CLI
 

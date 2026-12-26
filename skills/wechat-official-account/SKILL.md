@@ -32,6 +32,10 @@ The WeChat MP API returns standard JSON. **Errors are returned with HTTP 200**; 
 - **Group-send quota is harsh**: 服务号 = 4 sends/month, 订阅号 = 1 send/day. Treat `freepublish/submit` and `mass/sendall` like a **destructive operation** — *always* confirm with the user before calling them, even if instructions say "publish it". Default to creating a draft and pasting the draft URL.
 - **Customer-service window is 48 hours**: `message/custom/send` only works for a follower whose `openid` interacted with the account in the last 48 hours. Outside that window you get `errcode 45015`.
 
+## Studio distribution
+
+A confirmed Studio card authorizes only its exact selected account, article, images and audience. The distribution executor uses scripts/distribute.py for an article with inline images, checks publishing status and never sends a mass message. Native video posts require the separate paired browser method and acedatacloud/wechat-browser. Do not use a broadcast as a substitute.
+
 ## Recipes
 
 ### Step 0 — get an access_token (do this first, cache the result)

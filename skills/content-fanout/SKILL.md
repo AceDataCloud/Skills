@@ -14,6 +14,10 @@ metadata:
 
 # Supervised content fan-out
 
+## Studio photos and videos
+
+For immediate distribution to named supported channels in AI Chat, call prepare_distribution once with the original media and the complete adapted drafts. Leave account selection, confirmation, dispatch and result collection to Studio. Never issue parallel manual posts or repeat a submission when the card returns. This path has no schedule.
+
 ## Inputs
 
 Require a canonical source URL or complete source text, a campaign ID, and an
