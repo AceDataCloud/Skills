@@ -24,8 +24,12 @@ def script(slug, name="distribute"):
 class DistributionTests(unittest.TestCase):
     def test_browser_methods(self):
         for slug, provider, origin in [
-            ("weibo-browser", "weibo/weibo", "https://weibo.com"),
-            ("wechat-browser", "wechat/official-account", "https://mp.weixin.qq.com"),
+            ("weibo", "weibo/weibo", "https://weibo.com"),
+            (
+                "wechat-official-account",
+                "wechat/official-account",
+                "https://mp.weixin.qq.com",
+            ),
             ("douyin", "douyin/douyin", "https://creator.douyin.com"),
         ]:
             text = (ROOT / slug / "SKILL.md").read_text()
@@ -34,7 +38,20 @@ class DistributionTests(unittest.TestCase):
             self.assertEqual(settings["provider"], provider)
             self.assertEqual(settings["origins"], [origin])
             self.assertIn("browser.upload", data["allowed_tools"])
-            self.assertNotIn("Bash", data["allowed_tools"])
+            if slug == "douyin":
+                self.assertNotIn("Bash", data["allowed_tools"])
+            else:
+                self.assertIn("Bash", data["allowed_tools"])
+                self.assertEqual(data["name"], slug)
+                self.assertTrue((ROOT / slug / "scripts/distribute.py").exists())
+                self.assertIn("browser.upload.resources", settings["instructions"])
+                self.assertIn("prepare_distribution", text)
+                self.assertTrue(
+                    all(
+                        "Bash" not in op["allowed_tools"]
+                        for op in settings["operations"].values()
+                    )
+                )
             self.assertIn("MP4", text)
             for op in settings["operations"].values():
                 if "browser.click" in op["allowed_tools"]:
