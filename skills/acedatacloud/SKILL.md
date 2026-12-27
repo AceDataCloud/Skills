@@ -38,8 +38,7 @@ data-generation API at `api.acedata.cloud` (image / video / music / search gener
 The management API is authenticated with a **platform token** (or a logged-in
 user token), **not** the per-service API token used for `api.acedata.cloud`.
 
-1. Create one at [platform.acedata.cloud/console/platform-tokens](https://platform.acedata.cloud/console/platform-tokens)
-   (or `POST /api/v1/platform-tokens/`). It starts with `platform-` and has no scheduled expiry, but revocation or account-security changes can invalidate it.
+1. Open [Account Token](https://platform.acedata.cloud/console/platform-tokens) and choose **Create → Custom permissions** (the default). Grant only what the script needs, such as `applications:read` for the balance example below. Select **All account permissions** only if the operation requires it. A personal token starts with `platform-` and has no scheduled expiry by default, but revocation or account-security changes can invalidate it. See the [account token guide](https://platform.acedata.cloud/documents/platform-token?lang=en) and [token procedures](#platform-tokens--get-platform-tokens) below.
 2. Provide it one of two ways:
    - **Connector (recommended in studio / chat):** install the **AceDataCloud**
      connector at [studio.acedata.cloud/console/connectors](https://studio.acedata.cloud/console/connectors)
@@ -113,7 +112,7 @@ python3 $ADC create-key  --application <app-id> --name "ci" --yes
 python3 $ADC delete-key  --id <credential-id> --yes
 python3 $ADC create-order --application <app-id> --package <package-id> --yes
 python3 $ADC pay-order   --id <order-id> --pay-way Stripe --yes
-python3 $ADC create-token --yes
+python3 $ADC create-token --scope usage:read --yes  # private terminal only: outputs the new token
 python3 $ADC delete-token --id <token-id> --yes
 
 # Admin (superuser token only)
@@ -188,7 +187,7 @@ An account can create personal gifts if it has completed a paid recharge, receiv
 
 #### Manage personal gifts via REST
 
-Use the [platform gift-card guide](https://platform.acedata.cloud/documents/platform-gift-card?lang=en) for request details. Paths below are relative to `https://platform.acedata.cloud/api/v1`. For authenticated gift operations, use your own [first-party account token](https://platform.acedata.cloud/documents/platform-token?lang=en) as a Bearer token in a trusted environment. Do not give it to a third party. A service API key, an OAuth access token or a platform token derived from OAuth cannot check eligibility, manage batches, read claim records or claim a personal gift.
+Use the [platform gift-card guide](https://platform.acedata.cloud/documents/platform-gift-card?lang=en) for request details. Paths below are relative to `https://platform.acedata.cloud/api/v1`. For authenticated personal gift operations, use a signed-in session or your own [full-permission account token](https://platform.acedata.cloud/documents/platform-token?lang=en) as a Bearer token in a trusted environment. Do not give it to a third party. A service API key, a custom-permission personal token, an OAuth access token or a platform token derived from OAuth cannot check eligibility, manage batches, read claim records or claim a personal gift.
 
 1. **Check what can be gifted.** `GET /recharge-cards/allocations/sources/` returns an array. Select the intended `application_id` and check `unit` and `max_amount`; a null `service` means General Credits. For a known application, `GET /applications/{application_id}/recharge-card-eligibility/` returns `eligible`, `max_amount` and `reason`; check `source_expires_at` for a period package. Use transferable quota, not `remaining_amount`. This check does not reserve quota or establish that the sender paid for it.
 2. **Create only after confirmation.** Preview the source, total debit (`amount_per_card × quantity` in the source unit), recipient list and deadline. Treat omitting `allowed_user_ids` or sending `[]` as sharing with any eligible link holder; confirm that explicitly. Otherwise use up to 100 distinct recipient user UUIDs, excluding the sender. Use 1–100 cards, at least 0.001 per card (at most three decimals), no more than 10,000 in total, and an `idempotency_key` of 8–100 characters. After confirmation, `POST /recharge-cards/allocations/` with `Content-Type: application/json`. For one gift to a named recipient, replace the placeholders below with the confirmed values; `expires_at` must be a future timezone-aware ISO 8601 timestamp, at most 30 days out and no later than the source package's expiry.
@@ -299,6 +298,14 @@ After confirming the application and allowlist with the owner, rerun with `--yes
 - **Refresh status** — `POST /orders/{id}/refresh/` (re-checks the PSP and updates `state`)
 - Filters: `state`, `pay_way`, `created_at_from`, `created_at_to`, `user_id` (superuser).
 
+#### Buy an exclusive Usage package
+
+1. Read the owner's authenticated `GET /api/v1/applications/{application_id}`. Choose from its top-level `exclusive_packages`, not public `service.packages`. An empty array means no exclusive offer for that application. Only enabled offers for the specified owner's individual Usage application are eligible, not General Credits, Period applications or applications the user can only call with a granted key.
+2. Check the package `id`, `amount`, `price` and `final_price` in the application detail and confirm the package, unit, final price and target application with the owner. Submit one `application_id` and the selected offer's `id` as `package_id` to `POST /api/v1/orders/` (the existing `create-order --application <app-id> --package <package-id>` command). Preview first, then add `--yes` after confirmation. Confirm payment separately and verify the same order's final state before reporting credited balance.
+3. One exclusive package per order; no combined checkout, automatic recharge or Apple in-app purchase. No order or payment-method discount stacks with the exclusive price. Usage billing is unchanged. The owner may purchase again while the offer is enabled; don't automatically create a replacement order if it becomes unavailable or if the original submission times out. Disabling the offer leaves previously created orders and credited balance unchanged.
+
+[Application detail](https://platform.acedata.cloud/documents/platform-application-detail?lang=en) · [Create an order](https://platform.acedata.cloud/documents/platform-order-create?lang=en)
+
 #### Bank transfer
 
 1. Authenticate as the order owner. Personal and business accounts can use `BankTransfer` without enterprise verification; anonymous requests cannot. Domestic CNY and international USD transfers both require an order of at least USD 300, subject to payment-channel configuration and package eligibility.
@@ -334,13 +341,12 @@ When the buyback policy is enabled, eligible Base mainnet Circle USDC and Solana
 
 ### Platform tokens — `GET /platform-tokens/`
 
-```json
-{ "count": 2, "items": [ { "id": "efdccba4-…", "token": "<secret>",
-  "expiration": null, "used_at": null, "created_at": "2026-06-28T06:29:02Z" } ] }
-```
+1. **Choose only the needed scopes.** On the management host, `GET /api/v1/platform-tokens/scoped/` lists the grantable `scopes` for the signed-in account. Use a browser login or a full-permission account token with `platform-tokens:write` for scope discovery and issuance. An OAuth grant or its derived token cannot issue personal tokens. Read and write scopes are separate; for example, `orders:read` does not grant `orders:write`.
+2. **Preview and create.** Pass one `--scope` per permission to `create-token`, for example `create-token --scope orders:read --scope usage:read`. Add `--yes` only after confirmation in a private terminal; the command outputs the new token. It sends `POST /platform-tokens/scoped/` with a nonempty `scopes` array. On HTTP 400, check the scope names and format; on 403, check whether the account can grant the requested scopes. Never retry against the full-permission endpoint in response to a scoped creation error.
+3. **Verify effective permissions.** With the new token, `GET /api/v1/platform-tokens/me/` returns the account `id` and current `permissions`. These are the intersection of the selected scopes and the account's current permissions; account permission gains do not expand the token's scope. Resource ownership checks still apply. Custom-permission tokens cannot manage account tokens or personal gifts, use terminals, or call routes that do not declare a required permission.
+4. **Manage or rotate.** With `platform-tokens:read`, use `GET /platform-tokens/` (the `user_id` filter is optional) or `GET /platform-tokens/{id}` for your own tokens. `scopes: null` indicates a token that inherits account permissions; an array lists the assigned scopes, not necessarily current permissions. There is no scope update operation. Create a replacement, switch the script, and confirm `DELETE /platform-tokens/{id}` (no trailing slash, requires `platform-tokens:write`); success is `204 No Content`.
 
-- **Create** — `POST /platform-tokens/` → returns the new token (starts with `platform-`)
-- **Delete** — `DELETE /platform-tokens/{id}/` → `204 No Content`
+The legacy `create-token` command **without `--scope`** sends `POST /platform-tokens/` and requests all account permissions when issued with a full-permission token. Use it only for an explicitly confirmed full-permission token in a trusted environment; do not pass scopes to that endpoint. Creation, list and detail can return plaintext tokens: do not log or share these responses. See the [account token guide](https://platform.acedata.cloud/documents/platform-token?lang=en).
 
 ### Models — `GET /models/`
 
@@ -429,6 +435,7 @@ Use `mcp-acedatacloud` with a platform token or the Studio OAuth connection. The
 4. A different authorized account must read the full pending draft (and watch the actual video for a video post) and approve that exact version with `acedatacloud_approve_blog_post`. The creator cannot approve their own draft. For REST approval, `POST /api/v1/blogs/admin/{id}/approval/` requires `expected_version` equal to the `review_version` just read. The reviewer may instead send `POST /api/v1/blogs/admin/{id}/reject/` with that `expected_version` and a nonblank `comment` (at most 2,000 characters), or omit `comment` if an unresolved root review thread already exists on the current version; verify `review_status="rejected"`. Read `review_comment`, revise and resubmit, checking the review threads below before another review. A 409 on submission, withdrawal, approval or rejection means the draft changed: refresh and reread the full draft before retrying. Do not impersonate a reviewer or switch credentials to bypass this separation.
 5. Only after `review_status="approved"`, use `acedatacloud_publish_blog_post` from an authorized account: the publisher must not be the reviewer (the creator may publish after peer approval). For scheduling, provide a timezone-aware `publish_at`; omit it to publish now. Verify the returned state and time before reporting the post as publicly live.
 6. Changes to reviewed public content (including title, body, category, tags, slug, cover, `content_type` or `video_url`) invalidate approval and advance `review_version`. Unpublish before editing a published post with `acedatacloud_unpublish_blog_post`, then submit and obtain fresh peer approval before republishing. Use `acedatacloud_withdraw_blog_approval` to revoke approval while unpublished; an approved article returns to `draft`.
+7. Only when deletion is requested, preview and confirm the exact post before using `acedatacloud_delete_blog_post`. Deleting a published post requires `blog:write` and `blog:publish`. This soft-deletes the post and removes it from public and normal editing views; translations and review comments are retained. Verify it in the blog management **Deleted** filter (authenticated `GET /api/v1/blogs/admin/?status=deleted` with `blog:read`). Do not report a permanent purge or promise restoration.
 
 #### Review threads (authenticated REST)
 
@@ -457,8 +464,7 @@ publishing announcements or blogs are **irreversible, money-related or publicly 
   `api.acedata.cloud` service token — the latter returns 401 here.
 - Read `service.unit` before interpreting `remaining_amount` / `used_amount` / `amount`; they are not automatically USD.
   For Credit-based services, convert with a service's USD package: `USD = Credits × (package.price / package.amount)`.
-- Newly created credential/platform tokens are returned in full **only once** —
-  store them immediately.
+- Store newly issued secrets privately. The API can also return plaintext in list or detail responses; never log those responses.
 - Credential "rotate" is delete + recreate; there is no in-place rotate endpoint.
 - Announcement endpoints under `/admin/` require a **superuser** token; a normal
   token gets `403`.

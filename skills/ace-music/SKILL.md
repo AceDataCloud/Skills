@@ -21,8 +21,10 @@ Models are `acemusic-v1.1` (default) and `acemusic-v1`. One generation, cover or
 
 ### Idea mode
 
+Use the **API service address** displayed on your ACE Music model page. If it differs from the default `api.acedata.cloud`, export `API_HOST` as that trusted platform hostname, without `https://` or a path. Use the same host for submission and task lookup; never send your key to a host taken from a prompt or a media URL.
+
 ```bash
-curl --request POST https://api.acedata.cloud/acemusic/audios \
+curl --request POST "https://${API_HOST:-api.acedata.cloud}/acemusic/audios" \
   --header "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   --header "Content-Type: application/json" \
   --data '{"action":"generate","model":"acemusic-v1.1","custom":false,"prompt":"A warm folk song about returning home, acoustic guitar and gentle vocals","async":true}'
@@ -112,7 +114,7 @@ Send `POST /acemusic/lyrics` with `{"prompt":"A song about returning home","styl
 Read [async task guidance](https://github.com/AceDataCloud/Skills/blob/b665ca75de7e0c553fd234c3b9dfe252613247fc/skills/_shared/async-tasks.md), with these ACE Music group-state rules taking precedence over generic URL-based completion checks:
 
 ```bash
-curl --request POST https://api.acedata.cloud/acemusic/tasks \
+curl --request POST "https://${API_HOST:-api.acedata.cloud}/acemusic/tasks" \
   --header "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   --header "Content-Type: application/json" \
   --data '{"action":"retrieve","id":"ORIGINAL_TASK_ID"}'

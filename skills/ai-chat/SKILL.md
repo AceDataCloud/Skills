@@ -37,7 +37,7 @@ AceDataCloud exposes the following documented chat surfaces:
 3. On the OpenClaw Gateway host, put `ACEDATACLOUD_API_TOKEN=your_api_key_here` in `~/.openclaw/.env`, then restart the Gateway and start a new session. For a direct terminal test, run `export ACEDATACLOUD_API_TOKEN="your_api_key_here"` in that shell. Never put the key in a prompt or commit an `.env` file.
 4. Check [current model pricing](https://platform.acedata.cloud/models) and run the **Quick Start** below. It returns an answer and conversation ID synchronously; that ID is not a generation task ID.
 
-[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create)
+[Illustrated key setup, first run, and troubleshooting](https://github.com/AceDataCloud/Skills#first-run-with-clawhub-and-openclaw) · [Detailed API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en)
 
 ## Quick Start
 
@@ -147,6 +147,27 @@ POST /v1/chat/completions
 > endpoints, such as `POST /v1/models/{model}:generateContent` or
 > `/nano-banana/images`; a name suffix does not establish endpoint support.
 
+## Compatibility IDs across Chat Completions, Messages and Responses
+
+Use the exact public ID the user selected, after checking the current catalog, [model pricing](https://platform.acedata.cloud/models) and the key's **Allowed APIs**. These IDs support text requests and streaming on all three protocols. They can be served by a different model; the returned `model` preserves the ID you requested and does not identify the model that actually served it. Do not assume native-model features based on the name.
+
+| Public model ID | Chat Completions path (all also use `POST /v1/chat/completions`) |
+|---|---|
+| `claude-opus-5-6`, `claude-sonnet-5-6` | `/claude/chat/completions` |
+| `gemini-helium` | `/gemini/chat/completions` |
+| `deepseek-v4.1-flash-1214` | `/deepseek/chat/completions` |
+| `MiniMax-M4` (case-sensitive) | `/minimax/chat/completions` |
+
+Send the same AceDataCloud service Bearer token on the chosen route. Replace the example model with the exact ID from the table, and keep the request fields for that protocol:
+
+| Route | Minimal text body | Read the actual reply |
+|---|---|---|
+| `POST /v1/chat/completions` | `{"model":"claude-sonnet-5-6","messages":[{"role":"user","content":"Reply OK only"}]}` | `choices[0].message.content`; stream `choices[].delta.content` |
+| `POST /v1/messages` (alias `/claude/messages`) | `{"model":"claude-sonnet-5-6","max_tokens":256,"messages":[{"role":"user","content":"Reply OK only"}]}` | `content` blocks of type `text`; stream text deltas through `message_stop` |
+| `POST /v1/responses` (alias `/openai/responses`) | `{"model":"claude-sonnet-5-6","input":"Reply OK only","store":false}` | `output` message items' `output_text` blocks; stream `response.output_text.delta` |
+
+Set `stream:true` for SSE and use the returned `usage` and [protocol-specific billing rules](#token-billing-across-compatible-protocols). On DeepSeek Chat Completions, Flash 1214 uses the same rates as `deepseek-flash`. Don't assume Count Tokens, Gemini-native Generate Content, server-side Responses continuation or other advanced features are available for these IDs. For Gemini Helium, `/aichat2/conversations` also lists the ID; DeepSeek Flash 1214 is listed on both `/aichat2/conversations` and legacy `/aichat/conversations`. Use those routes' `model` and `question` fields rather than a stateless payload. See the [Messages guide](https://platform.acedata.cloud/documents/claude-messages?lang=en) and [Responses guide](https://platform.acedata.cloud/documents/openai-responses?lang=en).
+
 ## GLM text and image input
 
 Use `glm-5.4` for complex reasoning, coding and image analysis, `glm-5.3-flash` for cost-sensitive extraction/classification, or `glm-5.3-flashx` for its separate input/cache/output pricing tier. All three support text/image input and text output. Check account access, **Allowed APIs** and [current pricing](https://platform.acedata.cloud/models) before submitting; use the exact public ID without silently substituting another model.
@@ -213,7 +234,7 @@ Common parameters:
 ## MiniMax M4 Chat Completions
 
 1. Check MiniMax service access, **Allowed APIs** for `/minimax/chat/completions`, and [current MiniMax pricing](https://platform.acedata.cloud/services/minimax?tab=pricing). Use the same AceDataCloud service Bearer token as other generation APIs, not a platform-management token. The dedicated route and public `/v1/chat/completions` alias use the same MiniMax permissions and pricing.
-2. Send the case-sensitive `model: "MiniMax-M4"` and nonempty `messages`. For an OpenAI SDK client, use Base URL `https://api.acedata.cloud/v1` with that exact model ID. Text, `image_url` and `video_url` user content blocks are supported; do not infer Responses, Messages or conversation support from shared pricing rules.
+2. Send the case-sensitive `model: "MiniMax-M4"` and nonempty `messages`. For an OpenAI SDK client, use Base URL `https://api.acedata.cloud/v1` with that exact model ID. Text, `image_url` and `video_url` user content blocks are supported on Chat Completions. For text in Responses or Messages, use the [compatibility procedure](#compatibility-ids-across-chat-completions-messages-and-responses); do not carry over Chat multimodal fields or assume conversation support.
 
 ```bash
 curl -X POST https://api.acedata.cloud/minimax/chat/completions \
@@ -226,19 +247,19 @@ curl -X POST https://api.acedata.cloud/minimax/chat/completions \
 4. Continue by sending history in `messages`. Declare client-executed functions in `tools`; execute only authorized calls, preserve the complete assistant message including `reasoning_content` and `tool_calls`, and append `tool` messages with matching `tool_call_id` values.
 5. Set `reasoning_effort` to `low`, `medium`, `high`, `xhigh` or `max`. `max_completion_tokens` limits reasoning plus final output together. `usage.prompt_tokens` includes cache hits; `usage.prompt_tokens_details.cached_tokens` is a subset billed at the cache-read rate. `usage.completion_tokens` already includes reasoning tokens; do not add them again. Check actual usage and charges instead of assuming a cache hit.
 
-See the [MiniMax chat integration guide (简体中文)](https://platform.acedata.cloud/documents/minimax-chat-completions-integration). MiniMax H3 video generation remains in the separate [MiniMax video Skill](../minimax-video/SKILL.md).
+See the [MiniMax chat integration guide (简体中文)](https://platform.acedata.cloud/documents/minimax-chat-completions-integration?lang=zh-CN). MiniMax H3 video generation remains in the separate [MiniMax video Skill](../minimax-video/SKILL.md).
 
 ## MiMo
 
 Use `mimo-v2.6-pro` or `mimo-v2.6-flash` with the MiMo service. Check the live catalog, account permissions and current service status before submitting requests.
 
-Use `POST /mimo/chat/completions` (or its permitted `/v1/chat/completions` alias) with standard `model` and `messages` fields. The initial contract covers text, streaming, reasoning via `thinking.type`, and client-executed `type=function` tools with `tool_choice=auto`. Use `max_completion_tokens` to bound reasoning plus final output. Preserve assistant `reasoning_content`, tool calls and matching tool-result IDs across turns. Request stream usage with `stream_options.include_usage=true` when needed.
+Use the **API service address** displayed on your MiMo model page as the HTTPS host. Send `POST /mimo/chat/completions` (or its permitted `/v1/chat/completions` alias) with standard `model` and `messages` fields. For an OpenAI SDK client, append `/mimo` to that HTTPS address as the Base URL. The initial contract covers text, streaming, reasoning via `thinking.type`, and client-executed `type=function` tools with `tool_choice=auto`. Use `max_completion_tokens` to bound reasoning plus final output. Preserve assistant `reasoning_content`, tool calls and matching tool-result IDs across turns. Request stream usage with `stream_options.include_usage=true` when needed.
 
 `/aichat2/conversations` uses its own conversation payload and the `mimo` group. Do not assume Chat Completions-specific options exist on that route. Built-in web search, multimodal inputs, Responses, Messages, Batch and UltraSpeed are outside this service contract. Query current prices; reasoning output is already included in completion tokens, and cached input must not be billed twice.
 
 ## Gemini through Responses and Messages
 
-The public Gemini contract also supports `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-4-neon` on Responses and Messages. Check the selected route's access, current pricing and key restrictions; do not infer Count Tokens or other model support from this list.
+The public Gemini contract also supports `gemini-3.8-flash`, `gemini-4-argon`, `gemini-4-carbon`, `gemini-4-hydrogen`, and `gemini-4-neon` on Responses and Messages. For `gemini-helium`, use the [compatibility text procedure](#compatibility-ids-across-chat-completions-messages-and-responses). Check the selected route's access, current pricing and key restrictions; do not infer Count Tokens or other model support from this list.
 
 For Responses, use `POST /openai/responses` (public alias `/v1/responses`) with the same AceDataCloud Bearer token. Omit `background`; it is not part of the public Responses request schema. Use the normal response or `stream:true` for SSE, not an asynchronous task workflow.
 
@@ -361,7 +382,7 @@ Rebuild existing indexes with the selected supported model before querying them;
 
 Use `POST /v1/messages` (public alias `/claude/messages`) for native Claude calls, including `claude-opus-5-5` and `claude-sonnet-5-5`, or another model published on this Messages route. Authenticate with the same AceDataCloud Bearer token. Required fields are `model`, `messages`, and `max_tokens`; use top-level `system` for system instructions.
 
-The published Messages and Count Tokens lists also include `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6-astra`, `gpt-5.6-sol-fast`, `gpt-5.6-sol`, `glm-5.4`, `glm-5.3-flash`, `glm-5.3-flashx`, `glm-5.3`, `glm-5.2`, `glm-5.1`, `glm-5-turbo`, `glm-5`, and `gemini-3.6-flash`. Messages additionally publishes `grok-4.7`, `grok-4.5`, `grok-4`, `grok-3` and the five Gemini models in the Responses/Messages workflow above; this does not add them to Count Tokens. Check the current route list, account access and pricing before selecting one. Keep Messages fields and response handling when switching models; do not send Chat Completions or Responses payloads to this route.
+The published Messages and Count Tokens lists also include `gpt-6.3-astra`, `gpt-6.2-astra`, `gpt-6.2-sol`, `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-sol`, `gpt-6-luna`, `gpt-6-astra`, `gpt-5.6-sol-fast`, `gpt-5.6-sol`, `glm-5.4`, `glm-5.3-flash`, `glm-5.3-flashx`, `glm-5.3`, `glm-5.2`, `glm-5.1`, `glm-5-turbo`, `glm-5`, and `gemini-3.6-flash`. Messages additionally publishes `grok-4.7`, `grok-4.5`, `grok-4`, `grok-3`, the five Gemini models in the Responses/Messages workflow above, and the [cross-protocol compatibility IDs](#compatibility-ids-across-chat-completions-messages-and-responses); this does not add them to Count Tokens. Check the current route list, account access and pricing before selecting one. Keep Messages fields and response handling when switching models; do not send Chat Completions or Responses payloads to this route.
 
 ```bash
 curl -X POST https://api.acedata.cloud/v1/messages \

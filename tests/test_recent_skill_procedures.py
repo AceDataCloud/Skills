@@ -2312,6 +2312,77 @@ class DatasetReferencePricingTests(unittest.TestCase):
                 self.assertIn(requirement, text)
 
 
+class PersonalPlatformTokenTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        script = ROOT / "skills/acedatacloud/scripts/acedatacloud.py"
+        spec = importlib.util.spec_from_file_location("acedatacloud_personal_tokens", script)
+        cls.cli = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.cli)
+
+    def test_scoped_creation_previews_the_exact_request_without_sending(self):
+        argv = ["acedatacloud.py", "create-token", "--scope", "orders:read", "--scope", "usage:read"]
+        with patch.object(self.cli.sys, "argv", argv), patch.object(self.cli, "_request") as request, redirect_stdout(io.StringIO()) as out:
+            self.cli.main()
+        request.assert_not_called()
+        self.assertIn("POST /platform-tokens/scoped/", out.getvalue())
+        self.assertIn('{"scopes": ["orders:read", "usage:read"]}', out.getvalue())
+
+    def test_scoped_creation_uses_distinct_route_and_never_falls_back_on_error(self):
+        argv = ["acedatacloud.py", "create-token", "--scope", "usage:read", "--yes", "--json"]
+        for status, payload in ((201, {"scopes": ["usage:read"], "token": "EXAMPLE"}),
+                                (400, {"detail": "Invalid scope"}), (403, {"detail": "Denied"})):
+            with self.subTest(status=status), patch.object(self.cli.sys, "argv", argv), patch.object(
+                self.cli.sys, "stderr", io.StringIO()
+            ), patch.object(self.cli, "_request", return_value=(status, payload)) as request, redirect_stdout(io.StringIO()) as out:
+                if status == 201:
+                    self.cli.main()
+                    self.assertEqual(json.loads(out.getvalue()), payload)
+                else:
+                    with self.assertRaises(SystemExit) as error:
+                        self.cli.main()
+                    self.assertEqual(error.exception.code, 2)
+                self.assertEqual(request.call_count, 1)
+                self.assertEqual(request.call_args.args[1:], ("POST", "/platform-tokens/scoped/"))
+                self.assertEqual(request.call_args.kwargs, {"body": {"scopes": ["usage:read"]}})
+
+    def test_legacy_issuance_and_revocation_keep_their_own_routes(self):
+        for argv, result, method, path, kwargs in (
+            (["create-token"], (201, {"scopes": None}), "POST", "/platform-tokens/", {"body": {}}),
+            (["delete-token", "--id", "TOKEN_ID"], (204, None), "DELETE", "/platform-tokens/TOKEN_ID", {}),
+        ):
+            with self.subTest(argv=argv), patch.object(self.cli.sys, "argv", ["acedatacloud.py", *argv, "--yes"]), patch.object(
+                self.cli.sys, "stderr", io.StringIO()
+            ), patch.object(self.cli, "_request", return_value=result) as request, redirect_stdout(io.StringIO()):
+                self.cli.main()
+                self.assertEqual(request.call_count, 1)
+                self.assertEqual(request.call_args.args[1:], (method, path))
+                self.assertEqual(request.call_args.kwargs, kwargs)
+
+    def test_list_displays_scope_metadata_not_token_values(self):
+        items = [{"id": "scoped", "scopes": ["usage:read"], "token": "EXAMPLE"},
+                 {"id": "full", "scopes": None, "token": "EXAMPLE"}]
+        args = self.cli.build_parser().parse_args(["tokens"])
+        args.json = False
+        with patch.object(self.cli, "_request", return_value=(200, {"items": items})), redirect_stdout(io.StringIO()) as out:
+            self.cli.cmd_tokens(args)
+        self.assertIn("usage:read", out.getvalue())
+        self.assertIn("inherits account", out.getvalue())
+        self.assertNotIn("EXAMPLE", out.getvalue())
+
+    def test_order_and_blog_procedures_keep_owner_and_delete_boundaries(self):
+        text = read_skill("acedatacloud")
+        order = text.split("#### Buy an exclusive Usage package\n", 1)[1].split("#### Bank transfer", 1)[0]
+        for requirement in ("GET /api/v1/applications/{application_id}", "top-level `exclusive_packages`",
+                            "not public `service.packages`", "one `application_id`", "as `package_id`",
+                            "confirm", "no combined checkout, automatic recharge or Apple in-app purchase"):
+            self.assertIn(requirement, order)
+        blog = text.split("### Blog drafts, review submission and publication", 1)[1]
+        for requirement in ("acedatacloud_delete_blog_post", "soft-deletes", "translations and review comments are retained",
+                            "**Deleted**", "?status=deleted", "Do not report a permanent purge"):
+            self.assertIn(requirement, blog)
+
+
 class BlogReviewProcedureTests(unittest.TestCase):
     def test_peer_review_and_write_safety(self):
         text = read_skill("acedatacloud")
@@ -3013,12 +3084,49 @@ class RecentBackendChatProcedureTests(unittest.TestCase):
             "reasoning plus final output", "subset billed at the cache-read rate",
             "already includes reasoning tokens", "do not add them again",
             "/documents/minimax-chat-completions-integration",
-            "no matching response example", "do not infer Responses, Messages or conversation support",
+            "no matching response example", "For text in Responses or Messages",
+            "do not carry over Chat multimodal fields or assume conversation support",
         ):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, text)
         self.assertNotIn('"choices":', text)
         self.assertNotIn('"usage":', text)
+
+
+    def test_compatibility_models_use_published_routes_and_protocol_bodies(self):
+        text = read_skill("ai-chat").split("## Compatibility IDs across Chat Completions, Messages and Responses\n", 1)[1]
+        text = text.split("## GLM text and image input\n", 1)[0]
+        for models, path in (
+            (("claude-opus-5-6", "claude-sonnet-5-6"), "/claude/chat/completions"),
+            (("gemini-helium",), "/gemini/chat/completions"),
+            (("deepseek-v4.1-flash-1214",), "/deepseek/chat/completions"),
+            (("MiniMax-M4",), "/minimax/chat/completions"),
+        ):
+            row = next(line for line in text.splitlines() if f"`{path}`" in line)
+            for model in models:
+                self.assertIn(f"`{model}`", row)
+        requests = {path: json.loads(body) for path, body in re.findall(r"\| `POST (/v1/[^`]+)`[^|]*\| `(\{[^`]+\})`", text)}
+        self.assertEqual(set(requests), {"/v1/chat/completions", "/v1/messages", "/v1/responses"})
+        prompt = [{"role": "user", "content": "Reply OK only"}]
+        self.assertEqual(requests["/v1/chat/completions"], {"model": "claude-sonnet-5-6", "messages": prompt})
+        self.assertEqual(requests["/v1/messages"], {"model": "claude-sonnet-5-6", "messages": prompt, "max_tokens": 256})
+        self.assertEqual(requests["/v1/responses"], {"model": "claude-sonnet-5-6", "input": "Reply OK only", "store": False})
+        for requirement in ("`/claude/messages`", "`/openai/responses`", "preserves the ID you requested",
+                            "`message_stop`", "`response.output_text.delta`", "`choices[].delta.content`",
+                            "Don't assume Count Tokens", "`/aichat2/conversations`", "`/aichat/conversations`"):
+            self.assertIn(requirement, text)
+        self.assertNotIn("/documents/deepseek-chat-completions", text)
+
+    def test_model_page_host_is_used_for_mimo_and_both_ace_music_calls(self):
+        mimo = read_skill("ai-chat").split("## MiMo\n", 1)[1].split("## Gemini through", 1)[0]
+        self.assertIn("**API service address**", mimo)
+        self.assertIn("append `/mimo`", mimo)
+        self.assertIn("`/v1/chat/completions` alias", mimo)
+        music = read_skill("ace-music")
+        self.assertIn("**API service address**", music)
+        self.assertEqual(re.findall(r'curl --request POST "https://\$\{API_HOST:-api\.acedata\.cloud\}(/acemusic/[^"\n]+)"', music),
+                         ["/acemusic/audios", "/acemusic/tasks"])
+        self.assertIn('"id":"ORIGINAL_TASK_ID"', music)
 
 
 class RecentBackendVideoProcedureTests(unittest.TestCase):
@@ -3253,6 +3361,8 @@ class PersonalGiftCardRESTTests(unittest.TestCase):
     def test_oauth_code_redemption_does_not_authorize_personal_gifting(self):
         gift, redemption = self.text.split("**Keep code redemption separate.**", 1)
         self.assertIn("https://platform.acedata.cloud/documents/platform-gift-card?lang=en", gift)
+        self.assertIn("full-permission account token", gift)
+        self.assertIn("a custom-permission personal token", gift)
         self.assertIn("OAuth access token or a platform token derived from OAuth cannot", gift)
         self.assertIn("POST /recharge-cards/redeem/` takes a JSON `code`", redemption)
         self.assertIn("`recharge-cards:redeem` (including that scope when using OAuth)", redemption)
