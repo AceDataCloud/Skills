@@ -188,14 +188,14 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 
 | Skill | Description |
 |-------|-------------|
-| [ai-chat](skills/ai-chat/) | Unified LLM gateway — General/Coding Plan key setup for coding clients, Claude Sonnet 5.5/Opus 5.5 Chat Completions, native Claude Messages and compatible Messages models, native Gemini audio analysis with opt-in thinking summaries and Gemini Responses/Messages workflows, OpenAI-compatible chat with public `/v1` aliases, GPT-6.3 Astra reasoning, GLM 5.4/5.3 Flash/FlashX text and image inputs, and MiniMax M4 Chat Completions, embeddings, stateful conversations with free management and confirmed public snapshot sharing, and searchable, account-bound scheduled agent tasks with timing jitter, automatic trigger probability and selected-account manual runs (50+ models) |
+| [ai-chat](skills/ai-chat/) | Unified LLM gateway — General/Coding Plan key setup for coding clients; Claude Opus/Sonnet 5.6, Gemini Helium, DeepSeek Flash 1214 and MiniMax M4 compatibility across Chat Completions, Messages and Responses; native Claude Messages, native Gemini audio analysis with opt-in thinking summaries and Gemini Responses/Messages workflows, OpenAI-compatible chat with public `/v1` aliases, GPT-6.3 Astra reasoning, GLM 5.4/5.3 Flash/FlashX text and image inputs, embeddings, stateful conversations with free management and confirmed public snapshot sharing, and searchable, account-bound scheduled agent tasks with timing jitter, automatic trigger probability and selected-account manual runs (50+ models) |
 | [google-search](skills/google-search/) | Search the web, images, news, maps, places, and videos via Google, with optional destination-link resolution |
 | [tgstat](skills/tgstat/) | Discover and analyze public Telegram channels/groups using a connected username as the default target |
 | [face-transform](skills/face-transform/) | Face analysis, beautification, age/gender transform, swap, cartoon |
 | [short-url](skills/short-url/) | Create short URLs |
 | [onepage-pdf](skills/onepage-pdf/) | Convert an HTML page into one tall single-page PDF — no pagination breaks (local, no token) |
 | [apple-notes](skills/apple-notes/) | Manage Apple Notes on macOS — create, search, read, export, and organize notes (macOS-only, local, no token) |
-| [acedatacloud](skills/acedatacloud/) | Manage your AceDataCloud account — scoped OAuth access, balance, usage/spend, API keys, services, region-aware public catalog discovery and document navigation, personal gift-card batches (console or REST), orders, announcements, and submitted, peer-reviewed blog publishing via MCP / REST (article/video drafts and review threads) |
+| [acedatacloud](skills/acedatacloud/) | Manage your AceDataCloud account — scoped OAuth access and scoped personal tokens, balance, usage/spend, API keys, services, region-aware public catalog discovery and document navigation, personal gift-card batches (console or REST), orders including eligible exclusive packages, announcements, and submitted, peer-reviewed blog publishing via MCP / REST (article/video drafts and review threads) |
 | [ace-recharge-card](skills/ace-recharge-card/) | Fulfill a configured seller’s paid Envar order with one unused recharge key and redemption instructions |
 
 ### Connectors

@@ -261,8 +261,15 @@ def cmd_tokens(args):
     status, payload = _request(args, "GET", "/platform-tokens/", {"limit": args.limit})
     _check_ok(status, payload)
     items = payload.get("items", []) if isinstance(payload, dict) else []
-    rows = [(it.get("id", "")[:8], (it.get("used_at") or "never")[:19], (it.get("created_at") or "")[:19]) for it in items]
-    _emit(args, payload, rows, ("id", "last_used", "created"))
+    rows = []
+    for item in items:
+        scopes = item.get("scopes")
+        if isinstance(scopes, list):
+            scope_label = ", ".join(scopes) or "none"
+        else:
+            scope_label = "inherits account" if "scopes" in item else "unknown"
+        rows.append((item.get("id", "")[:8], scope_label, (item.get("used_at") or "never")[:19], (item.get("created_at") or "")[:19]))
+    _emit(args, payload, rows, ("id", "scopes", "last_used", "created"))
 
 
 def cmd_models(args):
@@ -524,18 +531,21 @@ def cmd_pay_order(args):
 
 
 def cmd_create_token(args):
-    if not _guard(args, "POST /platform-tokens/", {}):
+    path = "/platform-tokens/scoped/" if args.scope else "/platform-tokens/"
+    body = {"scopes": args.scope} if args.scope else {}
+    if not _guard(args, f"POST {path}", body):
         return
-    status, payload = _request(args, "POST", "/platform-tokens/", body={})
+    status, payload = _request(args, "POST", path, body=body)
     _check_ok(status, payload)
-    print("# new platform token — store it now, it is shown in full only once")
+    print("# new platform token — store it privately; the output contains the token", file=sys.stderr)
     _emit(args, payload, force_reveal=True)
 
 
 def cmd_delete_token(args):
-    if not _guard(args, f"DELETE /platform-tokens/{args.id}/", {"id": args.id}):
+    path = f"/platform-tokens/{args.id}"
+    if not _guard(args, f"DELETE {path}", {"id": args.id}):
         return
-    status, payload = _request(args, "DELETE", f"/platform-tokens/{args.id}/")
+    status, payload = _request(args, "DELETE", path)
     _check_ok(status, payload)
     print(f"deleted platform token {args.id} (HTTP {status})")
 
@@ -679,6 +689,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--yes", action="store_true")
 
     sp = add("create-token", cmd_create_token, "create a platform token (needs --yes)")
+    sp.add_argument("--scope", action="append", help="grant this permission (repeat for each scope; omission requests all account permissions)")
     sp.add_argument("--yes", action="store_true")
 
     sp = add("delete-token", cmd_delete_token, "delete a platform token (needs --yes)")
