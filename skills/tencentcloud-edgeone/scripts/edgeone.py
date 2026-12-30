@@ -22,21 +22,17 @@ Usage:
   python3 $SKILL_DIR/scripts/edgeone.py waf <zone_id>
 
 Environment:
-  Reads TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY from
-  sandbox env vars (TENCENTCLOUD_SECRET_ID / SECRET_KEY)
+  See SKILL.md for EDGEONE credentials and connector setup.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 from datetime import datetime, timedelta
-from pathlib import Path
 
-
-
+from tencent_credentials import credentials
 
 
 def get_client():
@@ -51,14 +47,7 @@ def get_client():
         )
         sys.exit(1)
 
-    secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID")
-    secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY")
-    if not secret_id or not secret_key:
-        print(
-            "ERROR: TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY must be set.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    secret_id, secret_key = credentials("EDGEONE")
 
     cred = credential.Credential(secret_id, secret_key)
     return teo_client.TeoClient(cred, "")

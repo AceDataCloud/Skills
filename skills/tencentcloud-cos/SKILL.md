@@ -17,16 +17,15 @@ connections: [tencentcloud]
 
 Manage Tencent Cloud COS buckets and objects via the official `cos-python-sdk-v5` client.
 
-> **Setup:** See [tencentcloud authentication](../_shared/tencentcloud.md) for SecretId / SecretKey / region setup. The SDK reads `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` / `TENCENTCLOUD_REGION` from the environment.
+> **Setup:** Put `TENCENT_CLOUD_COS_SECRET_ID` and `TENCENT_CLOUD_COS_SECRET_KEY` in `~/.config/acedatacloud/tencent-cloud/cos.env` or set both in the environment. See [Tencent Cloud authentication](../_shared/tencentcloud.md) for connector support.
 
 ## CLI (preferred)
 
 The skill ships [`scripts/cos.py`](scripts/cos.py) — a self-contained CLI that wraps every COS operation below. **Prefer this over hand-rolled SDK calls** when the user's request maps cleanly onto one of its subcommands; it's what the maintained code paths exercise.
 
 ```bash
-# $SKILL_DIR can point at another skill loaded this turn — anchor on our own
-# script (re-run this at the top of every fresh-shell Bash block).
-COS="$SKILL_DIR/scripts/cos.py"; [ -f "$COS" ] || COS=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/cos.py' 2>/dev/null | head -1)
+# Set SKILL_DIR to the trusted installation of this skill.
+COS="${SKILL_DIR:?Set SKILL_DIR}/scripts/cos.py"
 [ -f "$COS" ] || { echo "tencentcloud-cos script not found (SKILL_DIR=$SKILL_DIR)" >&2; exit 1; }
 
 python3 $COS buckets                                  # list all buckets
@@ -65,17 +64,12 @@ Tencent Cloud bucket names always end in `-<APPID>`, e.g. `mydata-1250000000`. T
 
 ## Quick start
 
-```python
-import os
-from qcloud_cos import CosConfig, CosS3Client
+Run this Python example from the skill’s `scripts/` directory.
 
-config = CosConfig(
-    Region=os.environ["TENCENTCLOUD_REGION"],
-    SecretId=os.environ["TENCENTCLOUD_SECRET_ID"],
-    SecretKey=os.environ["TENCENTCLOUD_SECRET_KEY"],
-    Scheme="https",
-)
-client = CosS3Client(config)
+```python
+from cos import DEFAULT_REGION, get_client
+
+client = get_client(DEFAULT_REGION)
 ```
 
 ## Workflows
@@ -197,7 +191,7 @@ client.copy_object(
     CopySource={
         "Bucket": "mydata-1250000000",
         "Key": "old/path.txt",
-        "Region": os.environ["TENCENTCLOUD_REGION"],
+        "Region": DEFAULT_REGION,
     },
 )
 ```

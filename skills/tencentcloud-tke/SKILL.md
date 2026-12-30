@@ -18,16 +18,15 @@ connections: [tencentcloud]
 
 Manage TKE clusters and the workloads inside them.
 
-> **Setup:** See [tencentcloud authentication](../_shared/tencentcloud.md). Cluster discovery and kubeconfig retrieval go through the SDK; everything inside the cluster (pods, services, scale, restart) goes through `kubectl` against the kubeconfig we fetch.
+> **Setup:** Put `TENCENT_CLOUD_TKE_SECRET_ID` and `TENCENT_CLOUD_TKE_SECRET_KEY` in `~/.config/acedatacloud/tencent-cloud/tke.env` or set both in the environment. See [Tencent Cloud authentication](../_shared/tencentcloud.md) for connector support. Cluster operations use `kubectl` with the kubeconfig fetched by the SDK.
 
 ## CLI (preferred)
 
 The skill ships [`scripts/tke.py`](scripts/tke.py) — wraps cluster discovery, kubeconfig retrieval, and the most common in-cluster operations.
 
 ```bash
-# $SKILL_DIR can point at another skill loaded this turn — anchor on our own
-# script (re-run this at the top of every fresh-shell Bash block).
-TKE="$SKILL_DIR/scripts/tke.py"; [ -f "$TKE" ] || TKE=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/tke.py' 2>/dev/null | head -1)
+# Set SKILL_DIR to the trusted installation of this skill.
+TKE="${SKILL_DIR:?Set SKILL_DIR}/scripts/tke.py"
 [ -f "$TKE" ] || { echo "tencentcloud-tke script not found (SKILL_DIR=$SKILL_DIR)" >&2; exit 1; }
 
 python3 $TKE clusters                                              # list clusters
@@ -63,13 +62,14 @@ brew install kubectl   # macOS;  apt install kubectl on Debian/Ubuntu
 
 ## Quick start — list clusters
 
+Run this Python example from the skill’s `scripts/` directory.
+
 ```python
 import os
-from tencentcloud.common import credential
-from tencentcloud.tke.v20180525 import tke_client, models
+from tencentcloud.tke.v20180525 import models
+from tke import DEFAULT_REGION, get_client
 
-cred = credential.EnvironmentVariableCredential().get_credential()
-client = tke_client.TkeClient(cred, os.environ["TENCENTCLOUD_REGION"])
+client = get_client(DEFAULT_REGION)
 
 req = models.DescribeClustersRequest()
 req.Limit = 100

@@ -17,7 +17,7 @@ connections: [tencentcloud]
 
 Manage DNS records via the DNSPod API.
 
-> **Setup:** See [tencentcloud authentication](../_shared/tencentcloud.md). DNSPod uses the **same** Tencent Cloud SecretId / SecretKey as the rest of the platform — there's no separate `DP_Id` / `DP_Key` for the v3 API. The SDK client below auto-reads `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` from env.
+> **Setup:** Put `TENCENT_CLOUD_DNSPOD_SECRET_ID` and `TENCENT_CLOUD_DNSPOD_SECRET_KEY` in `~/.config/acedatacloud/tencent-cloud/dnspod.env` or set both in the environment. See [Tencent Cloud authentication](../_shared/tencentcloud.md) for connector support.
 >
 > The legacy v2 DNSPod API used a different key format; this skill targets the v3 SDK exclusively.
 
@@ -26,9 +26,8 @@ Manage DNS records via the DNSPod API.
 The skill ships [`scripts/dns.py`](scripts/dns.py) — wraps every common DNSPod v3 operation.
 
 ```bash
-# $SKILL_DIR can point at another skill loaded this turn — anchor on our own
-# script (re-run this at the top of every fresh-shell Bash block).
-DNS="$SKILL_DIR/scripts/dns.py"; [ -f "$DNS" ] || DNS=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/dns.py' 2>/dev/null | head -1)
+# Set SKILL_DIR to the trusted installation of this skill.
+DNS="${SKILL_DIR:?Set SKILL_DIR}/scripts/dns.py"
 [ -f "$DNS" ] || { echo "tencentcloud-dns script not found (SKILL_DIR=$SKILL_DIR)" >&2; exit 1; }
 
 python3 $DNS domains                                       # list domains
@@ -61,14 +60,13 @@ pip install tencentcloud-sdk-python
 
 ## Quick start
 
-```python
-import os
-from tencentcloud.common import credential
-from tencentcloud.dnspod.v20210323 import dnspod_client, models
+Run this Python example from the skill’s `scripts/` directory.
 
-cred = credential.EnvironmentVariableCredential().get_credential()
-# DNSPod is global — region is ignored, but the SDK still requires one.
-client = dnspod_client.DnspodClient(cred, "")
+```python
+from tencentcloud.dnspod.v20210323 import models
+from dns import get_client
+
+client = get_client()
 ```
 
 ## Workflows

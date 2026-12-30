@@ -16,8 +16,7 @@ Quick examples:
   python3 $SKILL_DIR/scripts/cls_alarm.py alarm-log --time 1d
 
 Environment:
-  Reads TENCENTCLOUD_SECRET_ID, TENCENTCLOUD_SECRET_KEY, TENCENTCLOUD_REGION
-  from the environment.
+  See SKILL.md for CLS credentials and connector setup.
 """
 
 from __future__ import annotations
@@ -29,6 +28,7 @@ import sys
 import time
 from datetime import datetime, timedelta
 
+from tencent_credentials import credentials
 
 DEFAULT_REGION = os.environ.get("TENCENTCLOUD_REGION", "ap-hongkong")
 
@@ -45,14 +45,7 @@ def get_client(region: str = DEFAULT_REGION):
         )
         sys.exit(1)
 
-    secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID")
-    secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY")
-    if not secret_id or not secret_key:
-        print(
-            "ERROR: TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY must be set in env",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    secret_id, secret_key = credentials("CLS")
 
     cred = credential.Credential(secret_id, secret_key)
     return cls_client.ClsClient(cred, region)

@@ -18,7 +18,7 @@ connections: [tencentcloud]
 
 CRUD on CLS alarm policies, notice groups, mute shields, and the alarm execution log.
 
-> **Setup:** See [tencentcloud authentication](../_shared/tencentcloud.md). Defaults to `TENCENTCLOUD_REGION` from env; CLS alarms live per-region.
+> **Setup:** Put `TENCENT_CLOUD_CLS_SECRET_ID` and `TENCENT_CLOUD_CLS_SECRET_KEY` in `~/.config/acedatacloud/tencent-cloud/cls.env` or set both in the environment. See [Tencent Cloud authentication](../_shared/tencentcloud.md) for connector support.
 >
 > **Companion skill:** `tencentcloud-cls` for log content search.
 
@@ -27,9 +27,8 @@ CRUD on CLS alarm policies, notice groups, mute shields, and the alarm execution
 The skill ships [`scripts/cls_alarm.py`](scripts/cls_alarm.py) — wraps every alarm / notice / shield operation as a subcommand.
 
 ```bash
-# $SKILL_DIR can point at another skill loaded this turn — anchor on our own
-# script (re-run this at the top of every fresh-shell Bash block).
-CLSA="$SKILL_DIR/scripts/cls_alarm.py"; [ -f "$CLSA" ] || CLSA=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/cls_alarm.py' 2>/dev/null | head -1)
+# Set SKILL_DIR to the trusted installation of this skill.
+CLSA="${SKILL_DIR:?Set SKILL_DIR}/scripts/cls_alarm.py"
 [ -f "$CLSA" ] || { echo "tencentcloud-cls-alarm script not found (SKILL_DIR=$SKILL_DIR)" >&2; exit 1; }
 
 python3 "$CLSA" alarms                          # list policies
@@ -69,14 +68,14 @@ pip install tencentcloud-sdk-python
 
 ## Quick start
 
-```python
-import os
-import json
-from tencentcloud.common import credential
-from tencentcloud.cls.v20201016 import cls_client, models
+Run this Python example from the skill’s `scripts/` directory.
 
-cred = credential.EnvironmentVariableCredential().get_credential()
-client = cls_client.ClsClient(cred, os.environ["TENCENTCLOUD_REGION"])
+```python
+import json
+from tencentcloud.cls.v20201016 import models
+from cls_alarm import get_client
+
+client = get_client()
 ```
 
 ## Key concepts
@@ -243,7 +242,7 @@ print(client.CreateAlarm(req).AlarmId)
 - Destructive ops (`DeleteAlarm`, `DeleteAlarmNotice`, `DeleteAlarmShield`) need explicit user confirmation in chat before running.
 - `Enable` (archived?) vs `Status` (currently on?) are *different* fields. Use `Status` for everyday muting.
 - Shield rules are scoped to a single `AlarmNoticeId`. Iterate over all notice IDs to list all shields globally.
-- Default region is `ap-hongkong`; pass another region via `cls_client.ClsClient(cred, "ap-singapore")` if needed.
+- Default region is `ap-hongkong`; pass another region via `get_client("ap-singapore")` if needed.
 
 ## Console links
 

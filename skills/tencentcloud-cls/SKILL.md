@@ -17,7 +17,7 @@ connections: [tencentcloud]
 
 Search and run CQL / SQL analytics over Tencent Cloud CLS log topics.
 
-> **Setup:** See [tencentcloud authentication](../_shared/tencentcloud.md). The SDK reads `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` / `TENCENTCLOUD_REGION` from the environment.
+> **Setup:** Put `TENCENT_CLOUD_CLS_SECRET_ID` and `TENCENT_CLOUD_CLS_SECRET_KEY` in `~/.config/acedatacloud/tencent-cloud/cls.env` or set both in the environment. See [Tencent Cloud authentication](../_shared/tencentcloud.md) for connector support.
 >
 > **Companion skill:** Use `tencentcloud-cls-alarm` for alarm policy / notice group / shield management. This skill is only about searching log content.
 
@@ -26,9 +26,8 @@ Search and run CQL / SQL analytics over Tencent Cloud CLS log topics.
 The skill ships [`scripts/cls.py`](scripts/cls.py) — a self-contained CLI for the most common operations.
 
 ```bash
-# $SKILL_DIR can point at another skill loaded this turn — anchor on our own
-# script (re-run this at the top of every fresh-shell Bash block).
-CLS="$SKILL_DIR/scripts/cls.py"; [ -f "$CLS" ] || CLS=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/cls.py' 2>/dev/null | head -1)
+# Set SKILL_DIR to the trusted installation of this skill.
+CLS="${SKILL_DIR:?Set SKILL_DIR}/scripts/cls.py"
 [ -f "$CLS" ] || { echo "tencentcloud-cls script not found (SKILL_DIR=$SKILL_DIR)" >&2; exit 1; }
 
 python3 $CLS topics                                              # list topics
@@ -60,14 +59,14 @@ pip install tencentcloud-sdk-python
 
 ## Quick start
 
-```python
-import os
-import json
-from tencentcloud.common import credential
-from tencentcloud.cls.v20201016 import cls_client, models
+Run this Python example from the skill’s `scripts/` directory.
 
-cred = credential.EnvironmentVariableCredential().get_credential()
-client = cls_client.ClsClient(cred, os.environ["TENCENTCLOUD_REGION"])
+```python
+import json
+from tencentcloud.cls.v20201016 import models
+from cls import get_client
+
+client = get_client()
 ```
 
 ## Workflows

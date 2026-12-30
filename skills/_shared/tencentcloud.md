@@ -1,42 +1,32 @@
 # Tencent Cloud Authentication
 
-All `tencentcloud-*` skills authenticate with the same SecretId / SecretKey pair via the official Tencent Cloud Python SDK.
+## Credentials for cloud APIs
 
-## Get Your Credentials
+Use a dedicated CAM sub-user for each product with access only to the actions and resources you need. Save each SecretId and SecretKey when creating the pair in [Access Management](https://console.cloud.tencent.com/cam/capi).
 
-1. Sign in to [Tencent Cloud Console](https://console.cloud.tencent.com/cam/capi)
-2. Navigate to **Access Management → API Keys → Create Key**
-3. You'll get a **SecretId** (starts with `AKID...`) and a **SecretKey** that's displayed exactly once — save it before closing the page.
+The bundled CLIs select one pair in this order.
 
-> ⚠️ **Use a sub-account, not your main account.** Create a CAM sub-user with only the policies the skill needs (e.g. `QcloudCOSReadOnlyAccess` for read-only COS, `QcloudCLSReadOnlyAccess` for log queries) and generate the keys for that sub-account. Limits the blast radius if the credentials leak.
+1. Set both `TENCENT_CLOUD_<PRODUCT>_SECRET_ID` and `TENCENT_CLOUD_<PRODUCT>_SECRET_KEY` in the process environment.
+2. Alternatively, set `TENCENT_CLOUD_ENV_FILE` to a file containing those product fields.
+3. For local use, put one pair per file under `~/.config/acedatacloud/tencent-cloud/`. Use mode 0700 for the directory and 0600 for files. Use plain `NAME=value` lines. The loader reads only the requested fields without evaluating shell commands.
+4. Without that directory or an explicit configuration, the [Tencent Cloud connector](https://studio.acedata.cloud/console/connectors) or a standalone shell can provide `TENCENTCLOUD_SECRET_ID` and `TENCENTCLOUD_SECRET_KEY`.
 
-## Setup
-
-The Tencent Cloud SDK reads credentials from these environment variables:
-
-| Variable | Description | Example |
+| Skill | Product | Local file |
 |---|---|---|
-| `TENCENTCLOUD_SECRET_ID` | API SecretId | `AKIDxxxxxxxxxxxx` |
-| `TENCENTCLOUD_SECRET_KEY` | API SecretKey (sensitive) | `xxxxxxxxxxxxxxxx` |
-| `TENCENTCLOUD_REGION` | Default region | `ap-hongkong`, `ap-guangzhou`, ... |
+| CLS search and alarms | CLS | `cls.env` |
+| COS | COS | `cos.env` |
+| DNSPod | DNSPOD | `dnspod.env` |
+| EdgeOne | EDGEONE | `edgeone.env` |
+| TKE | TKE | `tke.env` |
 
-**Local dev — `.env` file**:
+For example, `cls.env` contains only these two fields.
 
-```bash
-TENCENTCLOUD_SECRET_ID=AKID...
-TENCENTCLOUD_SECRET_KEY=...
-TENCENTCLOUD_REGION=ap-hongkong
+```dotenv
+TENCENT_CLOUD_CLS_SECRET_ID=<CLS sub-user ID>
+TENCENT_CLOUD_CLS_SECRET_KEY=<CLS sub-user key>
 ```
 
-Load it before running any tool:
-
-```bash
-set -a; source .env; set +a
-```
-
-> ⚠️ **Important:** Add `.env` to your `.gitignore` — never commit credentials to git.
-
-**Agent usage** (Claude / Studio / etc.): If you've installed the [腾讯云 connector](https://studio.acedata.cloud/console/connectors) on AceDataCloud, your encrypted credentials are auto-injected as the env vars above when the agent runs any `tencentcloud-*` skill — no manual `.env` setup needed.
+A missing or incomplete selected pair stops the command. The loader never reads generic `TENCENT_CLOUD_SECRET_*` variables. Keep credentials outside repositories. Use `TENCENTCLOUD_REGION` for regional services (default `ap-hongkong`).
 
 ## Common regions
 
@@ -56,19 +46,7 @@ Full list: [Tencent Cloud regions and AZs](https://www.tencentcloud.com/document
 
 ## Verifying credentials
 
-A quick sanity check that doesn't cost anything:
-
-```python
-from tencentcloud.common import credential
-from tencentcloud.cam.v20190116 import cam_client, models
-
-cred = credential.EnvironmentVariableCredential().get_credential()
-client = cam_client.CamClient(cred, "ap-guangzhou")
-resp = client.GetUserAppId(models.GetUserAppIdRequest())
-print("OK, AppId =", resp.AppId)
-```
-
-Returns your Tencent Cloud `AppId` (a numeric account identifier). Any 4xx tells you the keys are wrong / expired / lack `QcloudCamReadOnlyAccess`.
+Run a read-only command on a known authorized resource, such as a search on one log topic. A scoped account may be unable to list all resources or inspect CAM even when the resource query works.
 
 ## Dependencies
 
