@@ -2,8 +2,7 @@
 """
 DNSPod (Tencent Cloud DNS) — record management CLI.
 
-Uses the v3 DNSPod API via tencentcloud-sdk-python — same TENCENTCLOUD_*
-credentials as every other tencentcloud-* skill.
+Uses the v3 DNSPod API via tencentcloud-sdk-python.
 
 Quick examples:
   python3 $SKILL_DIR/scripts/dns.py domains
@@ -15,16 +14,16 @@ Quick examples:
   python3 $SKILL_DIR/scripts/dns.py delete example.com <record_id>
 
 Environment:
-  TENCENTCLOUD_SECRET_ID   — required
-  TENCENTCLOUD_SECRET_KEY  — required
+  See SKILL.md for DNSPOD credentials and connector setup.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
+
+from tencent_credentials import credentials
 
 
 def get_client():
@@ -37,14 +36,7 @@ def get_client():
             file=sys.stderr,
         )
         sys.exit(1)
-    secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID")
-    secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY")
-    if not secret_id or not secret_key:
-        print(
-            "ERROR: TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY must be set in env",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    secret_id, secret_key = credentials("DNSPOD")
     cred = credential.Credential(secret_id, secret_key)
     # DNSPod is global — region is ignored, pass empty string.
     return dnspod_client.DnspodClient(cred, "")

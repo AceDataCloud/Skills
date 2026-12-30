@@ -18,16 +18,15 @@ connections: [tencentcloud]
 
 Manage EdgeOne zones — purge cache, prefetch URLs, manage DNS records on the zone, check WAF settings.
 
-> **Setup:** See [tencentcloud authentication](../_shared/tencentcloud.md). The SDK reads `TENCENTCLOUD_SECRET_ID` / `TENCENTCLOUD_SECRET_KEY` from env. EdgeOne is global — `Region=""` is fine.
+> **Setup:** Put `TENCENT_CLOUD_EDGEONE_SECRET_ID` and `TENCENT_CLOUD_EDGEONE_SECRET_KEY` in `~/.config/acedatacloud/tencent-cloud/edgeone.env` or set both in the environment. See [Tencent Cloud authentication](../_shared/tencentcloud.md) for connector support.
 
 ## CLI (preferred)
 
 The skill ships [`scripts/edgeone.py`](scripts/edgeone.py) — wraps zone discovery, purge / prefetch, task tracking, EdgeOne DNS records, and WAF inspection.
 
 ```bash
-# $SKILL_DIR can point at another skill loaded this turn — anchor on our own
-# script (re-run this at the top of every fresh-shell Bash block).
-EO="$SKILL_DIR/scripts/edgeone.py"; [ -f "$EO" ] || EO=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/edgeone.py' 2>/dev/null | head -1)
+# Set SKILL_DIR to the trusted installation of this skill.
+EO="${SKILL_DIR:?Set SKILL_DIR}/scripts/edgeone.py"
 [ -f "$EO" ] || { echo "tencentcloud-edgeone script not found (SKILL_DIR=$SKILL_DIR)" >&2; exit 1; }
 
 python3 $EO zones                                                  # list zones
@@ -66,13 +65,13 @@ pip install tencentcloud-sdk-python
 
 ## Quick start
 
-```python
-import os
-from tencentcloud.common import credential
-from tencentcloud.teo.v20220901 import teo_client, models
+Run this Python example from the skill’s `scripts/` directory.
 
-cred = credential.EnvironmentVariableCredential().get_credential()
-client = teo_client.TeoClient(cred, "")
+```python
+from tencentcloud.teo.v20220901 import models
+from edgeone import get_client
+
+client = get_client()
 ```
 
 ## Workflows

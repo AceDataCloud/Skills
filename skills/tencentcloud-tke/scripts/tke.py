@@ -18,8 +18,7 @@ Usage:
   python3 $SKILL_DIR/scripts/tke.py restart <cluster_id> --namespace <ns> --name <name> [--region REGION] [--kind Deployment]
 
 Environment:
-  Reads TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY from
-  sandbox env vars (TENCENTCLOUD_SECRET_ID / SECRET_KEY)
+  See SKILL.md for TKE credentials and connector setup.
 """
 
 from __future__ import annotations
@@ -33,9 +32,9 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from tencent_credentials import credentials
+
 DEFAULT_REGION = os.environ.get("TENCENTCLOUD_REGION", "ap-hongkong")
-
-
 
 
 def get_client(region):
@@ -50,14 +49,7 @@ def get_client(region):
         )
         sys.exit(1)
 
-    secret_id = os.environ.get("TENCENTCLOUD_SECRET_ID")
-    secret_key = os.environ.get("TENCENTCLOUD_SECRET_KEY")
-    if not secret_id or not secret_key:
-        print(
-            "ERROR: TENCENTCLOUD_SECRET_ID and TENCENTCLOUD_SECRET_KEY must be set.",
-            file=sys.stderr,
-        )
-        sys.exit(1)
+    secret_id, secret_key = credentials("TKE")
 
     cred = credential.Credential(secret_id, secret_key)
     return tke_client.TkeClient(cred, region)
