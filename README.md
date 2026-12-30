@@ -36,7 +36,7 @@ npx --yes skills@1.7.2 list
 
 Replace `codex` with your supported agent, such as `claude-code` or `cursor`. For Codex the files are copied to `.agents/skills/suno-music/`; start a fresh assistant session. No ClawHub account, OpenClaw installation or paired MCP server is required for this path. Installation itself does not generate media.
 
-Follow the selected service's guide: **Ace registration/sign-in → Applications / General application → copy its API key → make it available to the assistant process → check current price and submit once → query the same task ID if asynchronous**. The guides include real redacted Ace key-management images and service-specific request examples. A Skill cannot configure an environment variable or load `.env` automatically; follow your assistant's environment/secret settings. Never paste a key into a prompt.
+Follow the selected service's guide: **Ace registration/sign-in → Applications / General application → use a saved key or save one at issuance → make it available to the assistant process → check current price and submit once → query the same task ID if asynchronous**. The guides include real redacted Ace key-management images and service-specific request examples. A Skill cannot configure an environment variable or load `.env` automatically; follow your assistant's environment/secret settings. Never paste a key into a prompt.
 
 The optional [`acedatacloud` account Skill](skills/acedatacloud/) can read public catalog/pricing without a key. Account-resource reads such as balance use the separate `ACEDATACLOUD_PLATFORM_TOKEN`; service generation uses `ACEDATACLOUD_API_TOKEN`. Neither the account Skill nor a model-provider configuration is a prerequisite for these service Skills.
 
@@ -62,7 +62,7 @@ New account? Register and sign in first. If the Applications page has no General
 
 1. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Create an account first if needed.
 2. Open **General application** (initialize it if the console prompts you).
-3. Click the copy button beside **API KEY** on the General application card (marked **1** below).
+3. Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests.
 
 ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
@@ -124,7 +124,7 @@ For async submission or an interrupted connection, keep the original task ID and
 
 | Symptom | Check |
 |---|---|
-| 401 / unauthorized | Copy the complete API key again. Confirm `ACEDATACLOUD_API_TOKEN` is available to the Gateway, and do not put `Bearer ` inside the key value. |
+| 401 / unauthorized | Check your saved application key. If you lost it, issue a replacement and verify it before revoking the old one. Confirm `ACEDATACLOUD_API_TOKEN` is available to the Gateway, and do not put `Bearer ` inside the key value. |
 | 403 / no access | Check service access, key expiry and **Allowed APIs** for both submit and task lookup. If the key restricts source IPs, check the Gateway's or poller's public egress IP. A moderation rejection can also return 403; read the response before changing keys. |
 | 400 / invalid request | Use the exact model and request shape in the Skill's current Quick Start. |
 | 429 | Check the endpoint's rate limit and reduce request rate or concurrency. Trial accounts can run concurrent requests, subject to [available balance and rate limits](skills/_shared/authentication.md#concurrency-and-available-balance). Do not automatically retry a billable submit. |
@@ -195,7 +195,7 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 | [short-url](skills/short-url/) | Create short URLs |
 | [onepage-pdf](skills/onepage-pdf/) | Convert an HTML page into one tall single-page PDF — no pagination breaks (local, no token) |
 | [apple-notes](skills/apple-notes/) | Manage Apple Notes on macOS — create, search, read, export, and organize notes (macOS-only, local, no token) |
-| [acedatacloud](skills/acedatacloud/) | Manage your AceDataCloud account — scoped OAuth access and scoped personal tokens, balance, usage/spend, API keys, services, region-aware public catalog discovery and document navigation, personal gift-card batches (console or REST), orders including eligible exclusive packages, announcements, and submitted, peer-reviewed blog publishing via MCP / REST (article/video drafts and review threads) |
+| [acedatacloud](skills/acedatacloud/) | Manage your AceDataCloud account — scoped OAuth access and scoped personal tokens, balance, usage/spend, API key inventory and opt-in private console handoff, services, region-aware public catalog discovery and document navigation, personal gift-card batches (console or REST), orders including eligible exclusive packages, announcements, and submitted, peer-reviewed blog publishing via MCP / REST (article/video drafts and review threads) |
 | [ace-recharge-card](skills/ace-recharge-card/) | Fulfill a configured seller’s paid Envar order with one unused recharge key and redemption instructions |
 
 ### Connectors

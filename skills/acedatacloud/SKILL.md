@@ -52,7 +52,7 @@ ACEDATACLOUD_PLATFORM_TOKEN=platform-v1-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
 ```bash
 curl -H "authorization: Bearer $ACEDATACLOUD_PLATFORM_TOKEN" \
-  https://platform.acedata.cloud/api/v1/applications/
+  "https://platform.acedata.cloud/api/v1/applications/?credential_metadata_only=1" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("count"))'
 ```
 
 > A normal token only ever sees **its own** account data. A superuser token sees
@@ -64,7 +64,7 @@ OAuth access tokens authorize account-resource access; they are not model API Ke
 
 1. Register the app at `https://auth.acedata.cloud/user/oauth-apps`. Read `available_scopes` from the authenticated `GET https://auth.acedata.cloud/api/v1/oauth2/applications/`, not the broader Discovery `scopes_supported` list. Request only registered permissions the user has: e.g., `profile:read credentials:read`, adding `credentials:write` only for confirmed Key changes and `offline_access` only if refresh is needed. Old `profile`, `email`, `phone`, and `platform` scopes are not accepted aliases; use explicit current scopes such as `profile:read` and `email:read`. The `account` selector is reserved for the designated official account MCP, not a third-party all-permissions scope.
 2. Open `https://auth.acedata.cloud/oauth2/authorize` with `response_type=code`, `client_id`, the exact registered `redirect_uri`, space-separated `scope`, a fresh random `state`, and S256 PKCE. Public clients must use S256, not `plain`; keep the verifier in the application's own session. Verify callback state before exchanging the single-use code (valid for 10 minutes). Use `POST https://auth.acedata.cloud/oauth2/token` with form fields `grant_type=authorization_code`, `client_id`, `redirect_uri`, `code`, and `code_verifier`. Confidential clients also send server-side `client_secret` (`client_secret_post`, not HTTP Basic); never put a secret in a browser page. Read the actual granted `scope` and `expires_in`; no `id_token` is returned.
-3. With the OAuth Bearer token, read `GET https://auth.acedata.cloud/api/v1/users/me`, then use its real `id` in `GET https://platform.acedata.cloud/api/v1/credentials/?user_id=<id>&limit=100&offset=0` if granted `credentials:read`. Read `items[*].token`, page with `offset`/`limit`, and choose a valid Key for the intended application/service rather than taking the first item. `user_id=me` is invalid. An empty list is not an authorization failure. Never display or log Keys, codes, tokens, or PKCE verifiers.
+3. With the OAuth Bearer token, read `GET https://auth.acedata.cloud/api/v1/users/me`, then use its real `id` in `GET https://platform.acedata.cloud/api/v1/credentials/?user_id=<id>&limit=100&offset=0` if granted `credentials:read`. Page with `offset`/`limit` and choose the intended application and credential by `id` rather than taking the first item. Treat `items[*].token` as nullable and sensitive. Do not extract a service key from list responses. Use a previously saved key in the caller’s private environment or a supported service-specific authorization. `user_id=me` is invalid. An empty list is not an authorization failure. Never display or log Keys, codes, tokens, or PKCE verifiers.
 4. For a Studio website component using the current Studio account, configure the app ID and callback under Settings → Home → Website. Website and callback must share an HTTPS origin distinct from Studio; never configure a client secret. The page must implement `acedatacloud:oauth:ready`, `acedatacloud:oauth:init`, `acedatacloud:oauth:authorize`, and `acedatacloud:oauth:result`, validating the exact parent origin, parent window, and state; retain the verifier locally and exchange the returned code. This component requests `profile:read credentials:read`, not `offline_access` or blog permissions; each visitor must consent separately. It does not inject Studio's login token or a Key. Standard OAuth redirects do not require this message protocol or `embed=studio`/`embed_origin`; ordinary iframe first-login continuation has a known gap, so verify logged-out/expired sessions or use an independent page instead. On denial or `login_required`, restore a retryable connection state rather than looping authorization.
 5. Refresh only if `offline_access` was granted, using the token endpoint with `grant_type=refresh_token` and the saved refresh token; retain the latest response. Refresh does not guarantee the old refresh token immediately becomes invalid. `POST https://auth.acedata.cloud/oauth2/revoke` with form field `token` currently returns HTTP 200 without immediate invalidation of issued JWTs. Clear your own saved connection state, but do not report that all tokens are revoked. Copied API Keys must be separately revoked or rotated in credential management.
 
@@ -77,7 +77,15 @@ The bundled CLI does not register OAuth apps or perform the browser/PKCE exchang
 The skill ships [`scripts/acedatacloud.py`](scripts/acedatacloud.py) — a self-contained
 CLI (stdlib only) for the most common operations.
 
+For agent runs, set `ACEDATACLOUD_API_KEY_ONCE=true` in each shell that runs
+the command. This local privacy mode requests metadata for application and
+credential lists and masks secrets even with older servers. It rejects
+`--reveal` and returns a console link instead of creating API keys or account
+tokens. Never run legacy issuance from a model, shared terminal or transcript.
+Use the script for account reads rather than printing raw REST responses.
+
 ```bash
+export ACEDATACLOUD_API_KEY_ONCE=true
 # $SKILL_DIR can point at another skill loaded this turn — anchor on our own
 # script (re-run this at the top of every fresh-shell Bash block).
 ADC="$SKILL_DIR/scripts/acedatacloud.py"; [ -f "$ADC" ] || ADC=$(find /tmp -maxdepth 8 -path '*/skills/*/scripts/acedatacloud.py' 2>/dev/null | head -1)
@@ -108,11 +116,11 @@ python3 $ADC model-catalog --modality chat    # rich model catalog + credit pric
 python3 $ADC model --model claude             # look up a model by id/name
 
 # Safe write (require --yes to actually execute)
-python3 $ADC create-key  --application <app-id> --name "ci" --yes
+python3 $ADC create-key  --application <app-id> --name "ci"  # dry run
 python3 $ADC delete-key  --id <credential-id> --yes
 python3 $ADC create-order --application <app-id> --package <package-id> --yes
 python3 $ADC pay-order   --id <order-id> --pay-way Stripe --yes
-python3 $ADC create-token --scope usage:read --yes  # private terminal only: outputs the new token
+python3 $ADC create-token --scope usage:read  # dry run
 python3 $ADC delete-token --id <token-id> --yes
 
 # Admin (superuser token only)
@@ -258,14 +266,14 @@ Filters: `api_id`, `application_id`, `status_code`, `created_at_from`,
 
 ```json
 { "count": 2, "items": [ { "id": "dae4899f-…", "name": "ci", "type": "Token",
-  "token": "<secret>", "limited_amount": null, "used_amount": 1.1,
+  "token": null, "token_once": true, "token_part": "ab****9f", "limited_amount": null, "used_amount": 1.1,
   "host": null, "created_at": "2026-06-28T09:15:44Z" } ] }
 ```
 
-- **Create** — `POST /credentials/` with `application_id` and optional restrictions. Use the platform-management token (OAuth requires `credentials:write`), not the service key. Save the returned `token` privately. Current list/detail responses can also contain plaintext tokens; do not rely on that behavior or log those responses. See the [API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
+- **Create** — `POST /credentials/` with `application_id` and optional restrictions. Use the platform-management token (OAuth requires `credentials:write`), not the service key. Save the returned `token` privately. Current list/detail responses can also contain plaintext tokens on legacy accounts. For compatibility, do not rely on that behavior or log those responses. Protected keys are shown only once at issuance. The `token_part` display hint cannot authorize any call. See the [API key guide](https://platform.acedata.cloud/documents/platform-credential-create?lang=en).
 - **Delete** — `DELETE /credentials/{id}` → `204 No Content`
 - Filters: `application_id`, `host`, `granted` (`true`/`false`), `user_id` (superuser).
-- To "rotate" a key, delete it and create a new one.
+- **Rotation** with `POST /credentials/{id}/rotate/` invalidates the previous key immediately. For a gradual change, create a replacement in the console, switch and verify callers, then revoke the old key. Never replay creation or rotation after a lost response.
 
 #### Restrict a key by source IP
 
@@ -280,7 +288,7 @@ python3 "$ADC" create-key --application YOUR_APPLICATION_ID --name ci \
   --allowed-ip 192.0.2.10 --allowed-ip 2001:db8::/32
 ```
 
-After confirming the application and allowlist with the owner, rerun with `--yes`; the CLI prints the new key, so do not run it in a shared or logged session. The CLI flag is for creation only.
+After confirming the application and allowlist with the owner, hand off to [the console](https://platform.acedata.cloud/console/credentials). In a private human-operated terminal only, legacy mode with `--yes` prints the issued key. The CLI flag is for creation only.
 
 ### Orders (recharge) — `GET /orders/`
 
@@ -342,7 +350,7 @@ When the buyback policy is enabled, eligible Base mainnet Circle USDC and Solana
 ### Platform tokens — `GET /platform-tokens/`
 
 1. **Choose only the needed scopes.** On the management host, `GET /api/v1/platform-tokens/scoped/` lists the grantable `scopes` for the signed-in account. Use a browser login or a full-permission account token with `platform-tokens:write` for scope discovery and issuance. An OAuth grant or its derived token cannot issue personal tokens. Read and write scopes are separate; for example, `orders:read` does not grant `orders:write`.
-2. **Preview and create.** Pass one `--scope` per permission to `create-token`, for example `create-token --scope orders:read --scope usage:read`. Add `--yes` only after confirmation in a private terminal; the command outputs the new token. It sends `POST /platform-tokens/scoped/` with a nonempty `scopes` array. On HTTP 400, check the scope names and format; on 403, check whether the account can grant the requested scopes. Never retry against the full-permission endpoint in response to a scoped creation error.
+2. **Preview and create.** Pass one `--scope` per permission to `create-token`, for example `create-token --scope orders:read --scope usage:read`. In agent privacy mode, `--yes` directs the user to the console without issuing a token. Only a human in a private terminal may use the legacy path with `--yes`, which prints the new token. It sends `POST /platform-tokens/scoped/` with a nonempty `scopes` array. On HTTP 400, check the scope names and format; on 403, check whether the account can grant the requested scopes. Never retry against the full-permission endpoint in response to a scoped creation error.
 3. **Verify effective permissions.** With the new token, `GET /api/v1/platform-tokens/me/` returns the account `id` and current `permissions`. These are the intersection of the selected scopes and the account's current permissions; account permission gains do not expand the token's scope. Resource ownership checks still apply. Custom-permission tokens cannot manage account tokens or personal gifts, use terminals, or call routes that do not declare a required permission.
 4. **Manage or rotate.** With `platform-tokens:read`, use `GET /platform-tokens/` (the `user_id` filter is optional) or `GET /platform-tokens/{id}` for your own tokens. `scopes: null` indicates a token that inherits account permissions; an array lists the assigned scopes, not necessarily current permissions. There is no scope update operation. Create a replacement, switch the script, and confirm `DELETE /platform-tokens/{id}` (no trailing slash, requires `platform-tokens:write`); success is `204 No Content`.
 

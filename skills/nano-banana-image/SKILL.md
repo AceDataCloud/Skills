@@ -21,7 +21,7 @@ Read the [illustrated first-run guide](README.md) ([简体中文](readme.zh-CN.m
 ## ClawHub / OpenClaw setup
 
 1. Install the official Skill with `clawhub install @acedatacloud/nano-banana`. Check that the ClawHub publisher is **@acedatacloud**.
-2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy the key beside **API KEY**. Check Nano Banana access, balance and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing). Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
+2. Sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted). Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. Check Nano Banana access, balance and [current pricing](https://platform.acedata.cloud/services/nano-banana?tab=pricing). Copy the key value without `Bearer `; a `platform-...` management token is not a service API key.
 
    ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

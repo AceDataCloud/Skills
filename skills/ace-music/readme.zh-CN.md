@@ -8,7 +8,7 @@ npx skills add acedatacloud/skills --skill ace-music
 
 1. 登录[应用管理](https://platform.acedata.cloud/console/applications)，如无账号先注册。
 2. 打开**通用应用**，如有提示先初始化通用应用。
-3. 点击下图标注 **1** 的 **API KEY** 复制按钮，将原始密钥通过环境变量 `ACEDATACLOUD_API_TOKEN` 提供给助手进程。不要把密钥粘贴进对话或提交到代码仓库。
+3. 使用已保存的 Key。需要新 Key 时，请在通用应用中选择**创建 API Key**。受保护的 Key 只显示一次，请立即保存原始值。掩码无法用于调用。将原始密钥通过环境变量 `ACEDATACLOUD_API_TOKEN` 提供给助手进程。不要把密钥粘贴进对话或提交到代码仓库。
 
 ![通用应用 API KEY 复制按钮，标注 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

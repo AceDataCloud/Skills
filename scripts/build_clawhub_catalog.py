@@ -52,7 +52,7 @@ openclaw skills install {ref}
 ## 2. 注册并取得服务密钥
 
 [注册或登录 Ace]({link('/')}) → [Applications]({link()}) → **General application**（没有则先 Initialize General Application）。检查该服务的权限、余额和[当前价格]({link('/models')})。
-点击通用应用 **API KEY** 旁标注 **1** 的复制按钮。若限制 Allowed APIs，需放行：{routes}。
+使用已保存的 Key。需要新 Key 时，请在通用应用中选择**创建 API Key**。受保护的 Key 只显示一次，请立即保存原始值。掩码无法用于调用。若限制 Allowed APIs，需放行：{routes}。
 只复制 Key 值，不加 `Bearer `。`platform-...` 管理 token 不能代替服务密钥。不要把 Key 发到聊天、截图或 Git。
 
 ![通用应用 API KEY 复制按钮，标注 1]({SCREENSHOT}get-api-key-en.png)
@@ -111,7 +111,7 @@ This historical Suno Skill 1.0.1 page shows the publisher and install entry only
 ## 2. Register and copy a service key
 
 [Register or sign in to Ace]({link('/')}) → [Applications]({link()}) → **General application**. Choose **Initialize General Application** if needed. Check service access, balance and [current pricing]({link('/models')}).
-Click the copy button beside **API KEY** on the General application card, marked **1** below. If **Allowed APIs** is restricted, include: {routes}.
+Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. If **Allowed APIs** is restricted, include: {routes}.
 Copy the raw value without `Bearer `. A `platform-...` account token is not a service key. Never put a real key in a prompt, screenshot or repository.
 
 ![General application API KEY copy button, marked 1]({SCREENSHOT}get-api-key-en.png)

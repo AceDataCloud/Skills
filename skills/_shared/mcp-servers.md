@@ -2,6 +2,15 @@
 
 Each AceDataCloud service has a corresponding MCP server that provides tool-use capabilities for AI agents. Skills provide **knowledge** (when to use, parameters, gotchas); MCP servers provide **tools** (executable functions).
 
+## Choose the connection type
+
+Use your privately saved application key for local stdio or an existing endpoint
+that explicitly supports direct keys. On a new hosted endpoint that advertises
+OAuth token exchange, complete browser authorization for its own resource URL.
+The host handles the MCP token. Never paste it into the API key field or use it
+at another service. After consent expires, reauthorize through the same host.
+Account-management tools require a separate account authorization.
+
 ## Available Servers
 
 | Skill | Package | Hosted Endpoint |

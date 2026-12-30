@@ -12,7 +12,7 @@ compatibility: Requires ACEDATACLOUD_API_TOKEN in .env file (see _shared/authent
 
 Generate 8-second 720p or 1080p videos through AceDataCloud's Google Veo API. Use `veo31-lite` explicitly for new calls.
 
-> **Setup:** See [authentication](../_shared/authentication.md). Sign in at [Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted), and copy the key beside **API KEY**, marked **1** below. Make `ACEDATACLOUD_API_TOKEN` available to the assistant process; never paste a key into a prompt.
+> **Setup:** See [authentication](../_shared/authentication.md). Sign in at [Applications](https://platform.acedata.cloud/console/applications), open **General application** (initialize it if prompted). Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. Make `ACEDATACLOUD_API_TOKEN` available to the assistant process; never paste a key into a prompt.
 
 ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

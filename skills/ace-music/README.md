@@ -8,7 +8,7 @@ Select your agent and start a fresh session.
 
 1. Sign in at [Applications](https://platform.acedata.cloud/console/applications), registering first if needed.
 2. Open **General application** (initialize it if prompted).
-3. Copy **API KEY** using the button marked **1** below, then provide the raw key to the agent process as `ACEDATACLOUD_API_TOKEN`. Never paste it into a prompt or commit it.
+3. Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. Then provide the raw key to the agent process as `ACEDATACLOUD_API_TOKEN`. Never paste it into a prompt or commit it.
 
 ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 

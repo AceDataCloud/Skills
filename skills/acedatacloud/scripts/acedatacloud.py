@@ -28,6 +28,22 @@ DEFAULT_BASE_URL = os.environ.get("PLATFORM_API_BASE_URL", "https://platform.ace
 SECRET_KEYS = {"token", "password", "pay_url", "pay_id"}
 
 
+def _private_mode() -> bool:
+    """Agent-safe output is opt-in for existing private-terminal users."""
+    flag = os.getenv("ACEDATACLOUD_API_KEY_ONCE", "").strip().lower()
+    if flag not in {"", "0", "false", "1", "true"}:
+        _die("ACEDATACLOUD_API_KEY_ONCE must be true or false")
+    return flag in {"true", "1"}
+
+
+def _console_handoff(args: argparse.Namespace, page: str) -> None:
+    _emit(args, {
+        "status": "console_required",
+        "message": "No changes were made. Complete issuance in the console and save the secret there.",
+        "url": f"https://platform.acedata.cloud/console/{page}",
+    })
+
+
 def _die(msg: str, code: int = 1) -> None:
     print(f"error: {msg}", file=sys.stderr)
     sys.exit(code)
@@ -38,6 +54,8 @@ def _request(args: argparse.Namespace, method: str, path: str,
              auth_required: bool = True) -> tuple[int, object]:
     base = args.base_url.rstrip("/")
     url = f"{base}/api/v1{path}"
+    if _private_mode() and method == "GET" and path in {"/applications/", "/credentials/"}:
+        params = {**(params or {}), "credential_metadata_only": "1"}
     if params:
         clean = {k: v for k, v in params.items() if v is not None}
         if clean:
@@ -89,12 +107,19 @@ def _get_all(args: argparse.Namespace, path: str, params: dict | None = None,
 
 
 def _mask(obj: object, reveal: bool) -> object:
-    if reveal:
+    private = _private_mode()
+    if reveal and not private:
         return obj
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
-            if k in SECRET_KEYS and isinstance(v, str) and v:
+            if private and (k.lower() in SECRET_KEYS or k.lower().endswith(
+                ("_token", "_password", "_secret", "_api_key", "_digest")
+            ) or k.lower() in {"authorization", "api_key", "secret"}):
+                out[k] = None
+            elif private and k == "token_part":
+                out[k] = v if isinstance(v, str) and re.fullmatch(r"[0-9a-fA-F]{2}[*]{4}[0-9a-fA-F]{2}", v) else None
+            elif k in SECRET_KEYS and isinstance(v, str) and v:
                 out[k] = v[:10] + "…" + f"({len(v)} chars)" if len(v) > 10 else "***"
             else:
                 out[k] = _mask(v, reveal)
@@ -126,6 +151,8 @@ def _emit(args: argparse.Namespace, payload: object, rows: list[tuple] | None = 
 
 def _check_ok(status: int, payload: object) -> None:
     if status >= 400:
+        if _private_mode():
+            _die(f"HTTP {status}: request failed. Check the account and operation in the console.", code=2)
         msg = payload
         if isinstance(payload, dict):
             err = payload.get("error")
@@ -494,6 +521,8 @@ def cmd_create_key(args):
         body["expired_at"] = args.expired_at
     if args.allowed_ip is not None:
         body["allowed_ips"] = args.allowed_ip
+    if _private_mode() and args.yes:
+        return _console_handoff(args, "credentials")
     if not _guard(args, "POST /credentials/", body):
         return
     status, payload = _request(args, "POST", "/credentials/", body=body)
@@ -531,6 +560,8 @@ def cmd_pay_order(args):
 
 
 def cmd_create_token(args):
+    if _private_mode() and args.yes:
+        return _console_handoff(args, "platform-tokens")
     path = "/platform-tokens/scoped/" if args.scope else "/platform-tokens/"
     body = {"scopes": args.scope} if args.scope else {}
     if not _guard(args, f"POST {path}", body):
@@ -723,6 +754,8 @@ def main() -> None:
     for attr, default in _GLOBAL_DEFAULTS.items():
         if not hasattr(args, attr):
             setattr(args, attr, default)
+    if _private_mode() and args.reveal:
+        _die("--reveal is unavailable in private mode")
     args.func(args)
 
 

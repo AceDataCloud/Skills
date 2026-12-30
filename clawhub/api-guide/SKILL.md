@@ -39,8 +39,7 @@ contains its exact request fields, models, and task endpoint.
    access multiple services enabled for your account. A service-specific
    application key is limited to that service. Check access, balance, and the
    current price of the service you want to call.
-3. Click the copy button beside **API KEY** on the General application card,
-   marked **1** below. If **Allowed APIs** is restricted, include every route
+3. Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. If **Allowed APIs** is restricted, include every route
    needed for your first workflow. Asynchronous generation needs both the
    submit and task-query routes.
 

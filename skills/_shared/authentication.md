@@ -8,8 +8,7 @@ Skills; it is not an AceDataCloud API key.
 
 1. Register an account if needed, then sign in at [AceDataCloud → Applications](https://platform.acedata.cloud/console/applications?utm_source=agent_skill&utm_medium=referral&utm_campaign=evergreen).
 2. Open **General application**; if it is missing, choose **Initialize General Application**.
-3. Click the copy button beside **API KEY** on the General application card,
-   marked **1** below. Copy only the raw key value.
+3. Use your saved key. If you need a new key, select **Create API Key** in your application. Protected keys are shown only once. Save the raw value privately when issued. A masked preview cannot authenticate requests. Copy only the raw key value.
 
 ![General application API KEY copy button, marked 1](https://raw.githubusercontent.com/AceDataCloud/NanoBananaDify/2522b2f57210597af2db866445319334a1677a23/_assets/tutorial/get-api-key-en.png)
 
