@@ -140,7 +140,6 @@ The general [ClawHub API guide](https://clawhub.ai/acedatacloud/skills/api-guide
 | Skill | Description |
 |-------|-------------|
 | [luma-video](../skills/luma-video/) | Generate videos with Luma Dream Machine |
-| [sora-video](../skills/sora-video/) | Retired integration guidance; not currently published |
 | [veo-video](../skills/veo-video/) | Generate videos with Google Veo (native audio) |
 | [kling-video](../skills/kling-video/) | Generate Kling videos, Turbo, multishot, commerce and owned asset references |
 | [hailuo-video](../skills/hailuo-video/) | Generate videos with Hailuo / MiniMax |
