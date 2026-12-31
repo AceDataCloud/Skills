@@ -10,7 +10,6 @@ Each entry is one service maintained by **Ace Data Cloud**. Users search the ser
 | GPT Image by Ace Data Cloud | `skills/gpt-image` | `@acedatacloud/gpt-image` | No public text Skill verified; prepared candidate |
 | Nano Banana by Ace Data Cloud | `skills/nano-banana-image` | `@acedatacloud/nano-banana` | Existing 1.0.1; new branded bundle is a preview |
 | ACE Music by Ace Data Cloud | `skills/ace-music` | `@acedatacloud/ace-music` | Prepared candidate, exact public listing absent |
-| Tripo 3D by Ace Data Cloud | `skills/tripo-3d` | `@acedatacloud/tripo-3d` | Existing 1.0.1 |
 | Veo by Ace Data Cloud | `skills/veo-video` | `@acedatacloud/veo` | Prepared candidate, exact public listing absent |
 | Wan by Ace Data Cloud | `skills/wan-video` | `@acedatacloud/wan` | Prepared candidate, exact public listing absent |
 

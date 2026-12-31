@@ -15,9 +15,19 @@ CATALOG = json.loads((ROOT / "clawhub/catalog.json").read_text())
 
 
 class NativeCatalogTests(unittest.TestCase):
+    def test_unlisted_sources_are_not_featured(self):
+        marketplace = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text())
+        entries = {skill for plugin in marketplace["plugins"] for skill in plugin.get("skills", [])}
+        readme = (ROOT / "README.md").read_text()
+        for alias in ("sora-video", "luma-video", "producer-music", "tripo-3d", "hailuo-video"):
+            self.assertNotIn(f"./skills/{alias}", entries)
+            self.assertNotIn(f"skills/{alias}/", readme)
+            self.assertTrue((ROOT / "skills" / alias / "SKILL.md").exists())
+        self.assertIn("./skills/suno-music", entries)
+
     def test_independent_services_have_unique_existing_source(self):
         services = CATALOG["services"]
-        self.assertEqual({s["id"] for s in services}, {"ace-music", "suno", "seedance", "happyhorse", "gpt-image", "nano-banana", "tripo-3d", "veo", "wan"})
+        self.assertEqual({s["id"] for s in services}, {"ace-music", "suno", "seedance", "happyhorse", "gpt-image", "nano-banana", "veo", "wan"})
         self.assertEqual(len({s["source"] for s in services}), len(services))
         self.assertEqual(len({s["slug"] for s in services}), len(services))
         for service in services:

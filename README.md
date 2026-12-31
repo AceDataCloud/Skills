@@ -146,14 +146,12 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 |-------|-------------|
 | [ace-music](skills/ace-music/) | Generate songs and lyrics, import MIDI, image or video references, cover or blend owned tracks, and retrieve ACE Music tasks and assets |
 | [suno-music](skills/suno-music/) | Generate Suno music, lyrics, voice-linked covers, vocals, check audio availability or cloned-voice availability before follow-up processing, and edit/render versioned multitrack Studio projects |
-| [producer-music](skills/producer-music/) | Generate music, covers, extend tracks, swap vocals with Producer |
 | [fish-audio](skills/fish-audio/) | Fish text-to-speech, one-shot cloning, and persistent public voice models with account-scoped listing |
 
 ### 3D Modeling and Animation
 
 | Skill | Description |
 |-------|-------------|
-| [tripo-3d](skills/tripo-3d/) | Generate, import, texture and convert 3D models, rig characters, retarget animations and retrieve tasks |
 
 ### AI Image Generation
 
@@ -170,11 +168,8 @@ After the first run, choose **Manage Keys → Create** if a project needs its ow
 
 | Skill | Description |
 |-------|-------------|
-| [luma-video](skills/luma-video/) | Generate videos with Luma Dream Machine |
-| [sora-video](skills/sora-video/) | Retired integration guidance; not currently published |
 | [veo-video](skills/veo-video/) | Generate videos with Google Veo (native audio) |
 | [kling-video](skills/kling-video/) | Generate Kling videos, Turbo, multishot, commerce and owned asset references |
-| [hailuo-video](skills/hailuo-video/) | Generate videos with Hailuo / MiniMax |
 | [minimax-video](skills/minimax-video/) | Generate MiniMax-H3 videos (768P/2K) and poll tasks to confirmed success |
 | [grok-video](skills/grok-video/) | Generate Grok videos from text or images and query the final task |
 | [magi](skills/magi/) | Generate MAGI-2 videos from text, frames or mixed reference media and retrieve existing tasks |
@@ -392,13 +387,11 @@ Skills provide **knowledge** (when to use, parameters, gotchas). MCP servers pro
 
 | Skill | MCP Server | Install | Hosted Endpoint |
 |-------|-----------|---------|-----------------|
-| tripo-3d | [mcp-tripo](https://pypi.org/project/mcp-tripo/) | `uvx mcp-tripo` | — |
 | ace-music | [mcp-acemusic](https://pypi.org/project/mcp-acemusic/) | `uvx mcp-acemusic` | `https://acemusic.mcp.acedata.cloud/mcp` |
 | suno-music | [mcp-suno](https://pypi.org/project/mcp-suno/) | `pip install mcp-suno` | `https://suno.mcp.acedata.cloud/mcp` |
 | google-search | [mcp-serp](https://pypi.org/project/mcp-serp/) | `pip install mcp-serp` | `https://serp.mcp.acedata.cloud/mcp` |
 | flux-image | [mcp-flux-pro](https://pypi.org/project/mcp-flux-pro/) | `pip install mcp-flux-pro` | `https://flux.mcp.acedata.cloud/mcp` |
 | kling-video | [mcp-kling](https://pypi.org/project/mcp-kling/) | `pip install mcp-kling` | `https://kling.mcp.acedata.cloud/mcp` |
-| luma-video | [mcp-luma](https://pypi.org/project/mcp-luma/) | `pip install mcp-luma` | `https://luma.mcp.acedata.cloud/mcp` |
 | veo-video | [mcp-veo](https://pypi.org/project/mcp-veo/) | `pip install mcp-veo` | `https://veo.mcp.acedata.cloud/mcp` |
 | qwen-image | [mcp-qwen-image](https://pypi.org/project/mcp-qwen-image/) | `pip install mcp-qwen-image` | `https://qwen-image.mcp.acedata.cloud/mcp` |
 | grok-video | [mcp-grok](https://pypi.org/project/mcp-grok/) | `pip install mcp-grok` | `https://grok.mcp.acedata.cloud/mcp` |
