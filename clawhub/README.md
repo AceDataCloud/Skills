@@ -1,6 +1,6 @@
 # Maintaining existing ClawHub listings
 
-Use the current [ClawHub publishing contract](https://github.com/openclaw/clawhub/blob/main/docs/publishing.md). Skill folders and registry names differ: `skills/suno-music` is `@acedatacloud/suno`; `clawhub/api-guide` is `@acedatacloud/api-guide`. Do not recreate old aliases or publish every source folder. Sora is retired.
+Use the current [ClawHub publishing contract](https://github.com/openclaw/clawhub/blob/main/docs/publishing.md). Skill folders and registry names differ: `skills/suno-music` is `@acedatacloud/suno`; `clawhub/api-guide` is `@acedatacloud/api-guide`. Do not recreate old aliases or publish every source folder.
 
 Preview one existing listing from committed source:
 

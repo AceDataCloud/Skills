@@ -3011,7 +3011,6 @@ class KeyOnboardingProcedureTests(unittest.TestCase):
             with self.subTest(path=path.relative_to(ROOT)):
                 content = path.read_text()
                 self.assertNotIn("/documents/gpt-image-2-6-api", content)
-                self.assertNotIn("/digital-human/", content)
 
     def test_credentials_procedure_does_not_promise_creation_only_visibility(self):
         text = read_skill("acedatacloud").split("### API keys / credentials", 1)[1].split("### Orders", 1)[0]

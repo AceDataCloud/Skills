@@ -119,9 +119,9 @@ class PublishClawHubTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "frontmatter"):
             publisher.manifest_name("---\ndescription: Example\n---\nname: suno-music\n")
 
-    def test_retired_sora_is_rejected_before_any_command(self):
+    def test_missing_source_is_rejected_before_any_command(self):
         with patch.object(publisher, "run", self.fake_run), contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            publisher.main(["--skill", "sora-video", "--slug", "sora", "--changelog", "notes"])
+            publisher.main(["--skill", "missing-video", "--slug", "missing", "--changelog", "notes"])
         self.assertEqual(self.calls, [])
 
 

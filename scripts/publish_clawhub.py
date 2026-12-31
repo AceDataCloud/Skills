@@ -49,8 +49,6 @@ def main(argv=None):
     name_pattern = r"[a-z0-9]+(?:-[a-z0-9]+)*"
     if not re.fullmatch(name_pattern, args.skill) or not re.fullmatch(name_pattern, args.slug):
         parser.error("--skill and --slug must be unscoped folder names")
-    if args.skill == "sora-video" or args.slug == "sora":
-        parser.error("Sora is retired; do not republish it")
     if args.version and not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?", args.version):
         parser.error("--version must be semver")
     paths = [REPO / "skills" / args.skill, REPO / "clawhub" / args.skill]
