@@ -15,7 +15,7 @@
   "example": {
     "binding": "Generate video",
     "arguments": {
-      "model": "grok-imagine-video-1.5-fast:reverse",
+      "model": "grok-imagine-video:reverse",
       "prompt": "A small sailboat crosses a calm lake. Static wide shot.",
       "duration": 6,
       "resolution": "480p",

@@ -482,7 +482,7 @@ class GrokVideoProcedureTests(unittest.TestCase):
         self.assertNotIn("/grok/tasks", quickstart)
         self.assertIn("platform.acedata.cloud/documents/grok-videos-integration?lang=zh-CN", quickstart)
         request = json.loads(quickstart.split("-d '", 1)[1].split("'\n", 1)[0])
-        self.assertEqual(request["model"], "grok-imagine-video-1.5-fast:reverse")
+        self.assertEqual(request["model"], "grok-imagine-video:reverse")
         self.assertEqual(request["duration"], 6)
         self.assertTrue(request["prompt"])
         self.assertNotIn("async", request)
@@ -493,13 +493,16 @@ class GrokVideoProcedureTests(unittest.TestCase):
         self.assertEqual(video["state"], "succeeded")
         self.assertTrue(video["video_url"].endswith(".mp4"))
 
-    def test_reverse_prices_are_per_tier_or_per_second(self):
+    def test_reverse_prices_and_openclaw_default(self):
         text = read_skill("grok-video")
-        tiers = next(line for line in text.splitlines() if line.startswith("| `grok-imagine-video-1.5-fast:reverse`"))
-        for price in ("0.77 Credits** for 6–10s", "1.97 Credits** for 11–20s", "3.06 Credits** for 21–30s"):
-            self.assertIn(price, tiers)
+        self.assertNotIn("1.5-fast", text)
+        path = ROOT / "platforms/openclaw/grok/contract.json"
+        video = json.loads(path.read_text())["endpoints"]["grok_generate_video"]
+        self.assertNotIn("1.5-fast", json.dumps(video))
+        self.assertEqual(video["defaults"]["model"], "grok-imagine-video:reverse")
+        self.assertEqual(video["properties"]["duration"]["maximum"], 15)
         per_second = next(line for line in text.splitlines() if line.startswith("| `grok-imagine-video:reverse`"))
-        self.assertIn("0.126 Credits per output second", per_second)
+        self.assertIn("0.132 Credits per output second", per_second)
         self.assertNotIn("best value", text.lower())
         self.assertIn("/services/grok?tab=pricing", text)
 
