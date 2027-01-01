@@ -20,14 +20,14 @@ Generate AI videos through AceDataCloud's Grok (xAI) API.
 
    [Detailed key guide](https://platform.acedata.cloud/documents/platform-credential-create)
 2. Set `ACEDATACLOUD_API_TOKEN` in the shell that will run `curl`; for agent setup, see [shared authentication](../_shared/authentication.md). Keep the key out of chat and omit the `Bearer ` prefix from its value.
-3. Check [current Grok pricing](https://platform.acedata.cloud/services/grok?tab=pricing) and get the user's approval before submitting one billable request. The synchronous example and result below are from the [Grok Videos integration guide (简体中文)](https://platform.acedata.cloud/documents/grok-videos-integration?lang=zh-CN).
+3. Check [current Grok pricing](https://platform.acedata.cloud/services/grok?tab=pricing) and get the user's approval before submitting one billable request. For the synchronous example and response format, see the [Grok Videos integration guide (简体中文)](https://platform.acedata.cloud/documents/grok-videos-integration?lang=zh-CN).
 
 ```bash
 curl -X POST https://api.acedata.cloud/grok/videos \
   -H "Authorization: Bearer $ACEDATACLOUD_API_TOKEN" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"A cinematic shot of a kitten chasing a butterfly in a sunlit garden","model":"grok-imagine-video-1.5-fast:reverse","resolution":"480p","duration":6}'
+  -d '{"prompt":"A cinematic shot of a kitten chasing a butterfly in a sunlit garden","model":"grok-imagine-video:reverse","resolution":"480p","duration":6}'
 ```
 
 ```json
@@ -37,7 +37,7 @@ curl -X POST https://api.acedata.cloud/grok/videos \
   "trace_id": "fb751e1e-4705-49ea-9fd4-5024b7865ea2",
   "data": [
     {
-      "id": "grok-imagine-video-1.5-fast:reverse:41eb9a5f-3b2d-4d1e-9f5a-6c2f1a0b9e77",
+      "id": "grok-imagine-video:reverse:41eb9a5f-3b2d-4d1e-9f5a-6c2f1a0b9e77",
       "video_url": "https://cdn.acedata.cloud/c8cbf53aa0.mp4",
       "state": "succeeded"
     }
@@ -51,13 +51,12 @@ Open the actual returned `data[].video_url` for a `succeeded` video. Keep the re
 
 | Model | Resolution | Duration | Input and billing |
 |-------|-----------|----------|-------------------|
-| `grok-imagine-video-1.5-fast:reverse` (default) | up to 1080p | 6–30s | Text or image. Per video: **0.77 Credits** for 6–10s, **1.97 Credits** for 11–20s, **3.06 Credits** for 21–30s. The rate does not vary by resolution. |
-| `grok-imagine-video:reverse` | up to 1080p | 1–15s | Text or image. **0.126 Credits per output second** (e.g., 1.26 Credits for 10s). |
+| `grok-imagine-video:reverse` | up to 1080p | 1–15s | Text or image. **0.132 Credits per output second** (e.g., 1.32 Credits for 10s). |
 | `grok-imagine-video:official` | up to 1080p | 1–15s | Text or image. Billed per output second at the selected resolution. |
 | `grok-imagine-video-1.5:official` | up to 1080p | 1–15s | **Image-to-video only** (`image_url` required). Billed per output second at the selected resolution. |
-| `grok-imagine-video` | up to 720p | 1–15s | Base model, text-to-video only. |
+| `grok-imagine-video` | up to 720p | 1–15s | Compatibility alias for `grok-imagine-video:official`. |
 
-Compare prices at the requested duration rather than assuming the default is always cheaper. Official variants can still bill a request rejected by content moderation. Confirm rates on the [pricing page](https://platform.acedata.cloud/services/grok?tab=pricing) before quoting or submitting.
+Confirm the chosen model and duration before submitting. Official variants can still bill a request rejected by content moderation. Confirm rates on the [pricing page](https://platform.acedata.cloud/services/grok?tab=pricing) before quoting or submitting.
 
 ## Workflows
 
@@ -69,7 +68,7 @@ Generate a video from a text description.
 POST /grok/videos
 {
   "prompt": "a majestic eagle soaring over snow-capped mountains at dawn",
-  "model": "grok-imagine-video-1.5-fast:reverse",
+  "model": "grok-imagine-video:reverse",
   "resolution": "720p",
   "aspect_ratio": "16:9",
   "duration": 6
@@ -103,7 +102,7 @@ POST /grok/videos
     "https://example.com/character.jpg",
     "https://example.com/style.jpg"
   ],
-  "model": "grok-imagine-video-1.5-fast:reverse",
+  "model": "grok-imagine-video:reverse",
   "resolution": "1080p"
 }
 ```
@@ -113,12 +112,12 @@ POST /grok/videos
 | Parameter | Values | Description |
 |-----------|--------|-------------|
 | `prompt` | string | Text description of the desired video |
-| `model` | see Models table | Model to use (default: `grok-imagine-video-1.5-fast:reverse`) |
+| `model` | see Models table | Always send an explicit model (recommended: `grok-imagine-video:reverse`) |
 | `image_url` | URL | Single reference image for image-to-video |
 | `reference_image_urls` | array of URLs | Multiple reference images for style/subject guidance |
 | `aspect_ratio` | `"1:1"`, `"16:9"`, `"9:16"`, `"4:3"`, `"3:4"`, `"3:2"`, `"2:3"` | Output aspect ratio |
 | `resolution` | `"480p"`, `"720p"`, `"1080p"` | Output resolution (default: `480p`; `1080p` only for `:reverse`/`:official` models) |
-| `duration` | integer | Duration in seconds (default: 6) |
+| `duration` | integer | Duration in seconds, 1–15 (default: 6) |
 | `callback_url` | URL | Webhook URL for async delivery |
 | `async` | boolean | Return a task ID immediately for polling |
 
