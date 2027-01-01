@@ -231,6 +231,11 @@ drafts from a canonical source and uses only explicitly selected, connected
 publishing skills. It requires human review and does not provide unattended
 bulk posting.
 
+The [personal-media](skills/personal-media/) Skill keeps a generic private
+`~/Documents/PersonalContent` workspace and a lightweight workflow for saving,
+editing, previewing, and distributing personal articles and media. It contains
+no person-specific account data or credentials.
+
 ### Chinese article publishing
 
 HTTP skills use encrypted login cookies and execute directly in the cloud sandbox;
