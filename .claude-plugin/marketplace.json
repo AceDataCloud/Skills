@@ -64,6 +64,7 @@
       "skills": [
         "./skills/xiaohongshu",
         "./skills/content-fanout",
+        "./skills/personal-media",
         "./skills/jianshu",
         "./skills/douyin",
         "./skills/weibo",
